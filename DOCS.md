@@ -362,9 +362,9 @@ systemctl restart minecraft-server-<name>
 
 The RCON password is `minecraft/rcon_password` in `secrets/eli.yaml`, on port 10003.
 
-The JVM settings and `server.properties` come from `nix/services/minecraft.nix`: a 5 GiB heap with G1 and Aikar's flags. Don't go above 5 GiB, since the host only has 8 GiB and ZFS' cache is capped at 1 GiB to leave room for it.
+Each server has its own file in `nix/services/minecraft-servers/`, imported by `default.nix` there, which holds the shared setup (EULA, RCON secret, management socket, backups). The `wiki` server's JVM settings and `server.properties` are in `wiki.nix`: a 5 GiB heap with G1 and Aikar's flags. Don't go above 5 GiB, since the host only has 8 GiB and ZFS' cache is capped at 1 GiB to leave room for it.
 
-Updating the modpack means replacing the `.mrpack` in `assets/` and updating `packHash` in `minecraft.nix`. The build prints the right hash if it's wrong. Mods that crash on startup can go in `excludedMods`.
+Updating the modpack means replacing the `.mrpack` in `assets/` and updating `packHash` in the server's file. The build prints the right hash if it's wrong. Mods that crash on startup can go in `excludedMods`.
 
 ## Routine maintenance
 

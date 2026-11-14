@@ -1,7 +1,7 @@
 {
   imports = [
     ../../services/garage.nix
-    ../../services/minecraft.nix
+    ../../services/minecraft-servers
   ];
 
   # ZFS' cache can grow to most of the RAM by default, leaving the 5 GiB Minecraft heap
