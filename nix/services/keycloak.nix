@@ -23,6 +23,8 @@
       http-port = 6000;
       http-enabled = true;
       proxy-headers = "xforwarded";
+      # Single node: skip the JGroups cluster stack. Sessions are persisted in the database
+      cache = "local";
     };
   };
 
