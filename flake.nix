@@ -1,9 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # libflux (InfluxDB 1.x) fails to compile with the current Rust toolchain in nixpkgs,
-    # so InfluxDB comes from the last revision where it built. Remove once it's fixed
-    nixpkgs-influxdb.url = "github:NixOS/nixpkgs/a7868a727837f3c09cee2ce0ca671c76b1589fed";
     colmena = {
       url = "github:zhaofengli/colmena";
       # Its own nixpkgs are only needed for its integration tests

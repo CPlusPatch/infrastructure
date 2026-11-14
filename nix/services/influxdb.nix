@@ -1,13 +1,6 @@
-{
-  config,
-  inputs,
-  pkgs,
-  ...
-}: {
+{config, ...}: {
   services.influxdb = {
     enable = true;
-    # See the nixpkgs-influxdb input in flake.nix
-    package = inputs.nixpkgs-influxdb.legacyPackages.${pkgs.stdenv.hostPlatform.system}.influxdb;
     settings = {
       index-version = "tsi1";
     };
