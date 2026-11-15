@@ -61,6 +61,12 @@
         music
         twofactor_webauthn
         ;
+      # Not in nixpkgs, so pinned by hand. Bump from https://apps.nextcloud.com/apps/budget
+      budget = pkgs.fetchNextcloudApp {
+        url = "https://github.com/otherworld-dev/Budget/releases/download/v3.4.0/budget.tar.gz";
+        hash = "sha256-VqnDNPZkVrmt8K+4osmNFGMkuJ07/H1i4C1CkT+9eQ4=";
+        license = "agpl3Plus";
+      };
     };
 
     config = {
