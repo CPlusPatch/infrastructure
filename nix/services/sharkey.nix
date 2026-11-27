@@ -1,7 +1,9 @@
 {
   config,
   infra,
+  inputs,
   nodes,
+  pkgs,
   ...
 }: let
   # Databases on freeman
@@ -14,10 +16,14 @@ in {
     '';
   };
 
-  services.sharkey = {
+  modules.sharkey = {
     enable = true;
-    setupRedis = false;
-    setupPostgresql = false;
+    # With this host's nixpkgs.config, which permits the insecure pnpm Sharkey builds with
+    package =
+      (import inputs.nixpkgs-sharkey {
+        inherit (pkgs.stdenv.hostPlatform) system;
+        inherit (config.nixpkgs) config;
+      }).sharkey;
 
     environmentFiles = [
       config.sops.templates."sharkey.env".path
@@ -29,6 +35,9 @@ in {
       address = "127.0.0.1";
       id = "aidx";
       url = "https://mk.cpluspatch.com/";
+      # Defaults of the removed nixpkgs module, kept so default.yml doesn't change
+      socket = null;
+      mediaDirectory = "/var/lib/sharkey";
       fulltextSearch.provider = "sqlLike";
 
       db = {
@@ -49,6 +58,6 @@ in {
 
   modules.haproxy.vhosts.sharkey = {
     domain = "mk.cpluspatch.com";
-    server = "127.0.0.1:${toString config.services.sharkey.settings.port}";
+    server = "127.0.0.1:${toString config.modules.sharkey.settings.port}";
   };
 }

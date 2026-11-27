@@ -123,6 +123,8 @@ colmena apply --on eli    # least important host first
 
 nixpkgs tracks `nixos-unstable`. Read the NixOS evaluation warnings after an update.
 
+nixpkgs dropped Sharkey on 2026-11-14, so its package comes from `nixpkgs-sharkey`, a second nixpkgs input pinned to the last revision that had it. `nix flake update` doesn't move it. The module is kept in `nix/modules/sharkey.nix` as `modules.sharkey`. To update Sharkey, package it in this repo.
+
 ## Adding a service or domain
 
 1. Write `nix/services/<name>.nix`. For anything behind HTTPS, add a `modules.haproxy.vhosts.<name>` block like the one above, and a `services.backups.jobs.<name>.source` line if it keeps state.

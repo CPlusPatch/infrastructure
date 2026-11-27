@@ -1,6 +1,8 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Last nixpkgs with pkgs.sharkey (removed 2026-11-14). Pinned in the URL so updates don't move it
+    nixpkgs-sharkey.url = "github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e";
     colmena = {
       url = "github:zhaofengli/colmena";
       # Its own nixpkgs are only needed for its integration tests

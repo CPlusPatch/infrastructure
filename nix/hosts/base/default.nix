@@ -15,6 +15,7 @@
     ../../modules/dns.nix
     ../../modules/haproxy.nix
     ../../modules/secrets.nix
+    ../../modules/sharkey.nix
   ];
 
   nix = {
