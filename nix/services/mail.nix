@@ -47,10 +47,6 @@
     };
   };
 
-  # The DNSSEC-validating resolver the mail server needs. nixos-mailserver used to enable it
-  # (localDnsResolver) until 26.11
-  services.kresd.enable = true;
-
   services.rspamd = {
     enable = true;
     workers.controller = {
