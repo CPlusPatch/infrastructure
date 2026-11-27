@@ -34,18 +34,22 @@
     # Set hierarchy separator to / as recommended by dovecot
     hierarchySeparator = "/";
 
-    # Disbale POP3 (it's old and not used much)
-    enableImap = true;
-    enableImapSsl = true;
-    enablePop3 = false;
-    enablePop3Ssl = false;
-    enableSubmission = true;
-    enableSubmissionSsl = true;
-
-    # Enable ManageSieve for client-side filtering
-    # Opens port 4190
-    enableManageSieve = true;
+    listeners = {
+      imap.enable = true;
+      imaps.enable = true;
+      # Disable POP3 (it's old and not used much)
+      pop3.enable = false;
+      pop3s.enable = false;
+      submission.enable = true;
+      submissions.enable = true;
+      # For client-side filtering. Opens port 4190
+      manageSieve.enable = true;
+    };
   };
+
+  # The DNSSEC-validating resolver the mail server needs. nixos-mailserver used to enable it
+  # (localDnsResolver) until 26.11
+  services.kresd.enable = true;
 
   services.rspamd = {
     enable = true;
