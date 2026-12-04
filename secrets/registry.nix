@@ -17,7 +17,9 @@
   faithplate-freeman = {
     hosts = ["faithplate" "freeman"];
     secrets = [
+      "clickhouse/grafana_password"
       "clickhouse/plausible_password"
+      "clickhouse/vector_password"
       "postgresql/grafana"
       "postgresql/immich"
       "postgresql/keycloak"

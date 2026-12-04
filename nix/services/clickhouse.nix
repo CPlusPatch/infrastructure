@@ -8,6 +8,8 @@
   # Users declared by the services on every node
   users = lib.foldl' (all: node: all // node.config.modules.databases.clickhouse) {} (lib.attrValues nodes);
 
+  grantsXml = grants: "\n  <grants>\n${lib.concatMapStringsSep "\n" (grant: "    <query>${grant}</query>") grants}\n  </grants>";
+
   userXml = name: user: ''
     <${name}>
       <password>${config.sops.placeholder.${user.password.name}}</password>
@@ -15,7 +17,7 @@
         <ip>${user.client}</ip>
       </networks>
       <profile>default</profile>
-      <quota>default</quota>
+      <quota>default</quota>${lib.optionalString (user.grants != []) (grantsXml user.grants)}
     </${name}>'';
 
   # Indented to sit inside <users>

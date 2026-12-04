@@ -45,14 +45,37 @@
   protectedDomains = lib.mapAttrsToList (name: vhost: vhost.domain) (lib.filterAttrs (name: vhost: vhost.protected) cfg.vhosts);
   challenge = protectedDomains != [];
 
-  # Only errors, slow responses and TLS 1.2 requests are logged: 5xx, connection errors (no response),
-  # responses whose headers took over 2 seconds except Matrix' long-polling /sync, and TLS 1.2 to see who still needs it
+  # The journal only gets notice and above: 5xx, connection errors (no response), responses whose
+  # headers took over 2 seconds except Matrix' long-polling /sync, and TLS 1.2 to see who still
+  # needs it. Every other request is lowered to info, which only requestLog receives
   logFormat = ''
-    http-request capture req.hdr(Host) len 20
-    http-request capture req.hdr(User-Agent) len 80
+    http-request set-log-level notice
+    http-request capture req.hdr(Host) len 64
+    http-request capture req.hdr(User-Agent) len 256
     log-format "%ci:%cp [%tr] %ft %b/%s %ST %TR/%Tw/%Tc/%Tr/%Ta %ac/%fc/%bc/%sc/%rc %[capture.req.hdr(0)] %HM %{+Q}HU %sslv %{+Q}[capture.req.hdr(1)]"
     http-request set-var(txn.long_poll) bool(1) if { path_beg /_matrix/ } { path_end /sync }
-    http-after-response set-log-level silent if !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { res.timer.hdr lt 2000 } || !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { var(txn.long_poll) -m bool }
+    http-after-response set-log-level info if !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { res.timer.hdr lt 2000 } || !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { var(txn.long_poll) -m bool }
+  '';
+
+  # Field names are the columns of haproxy.requests. HM and HPO are empty unless the frontends'
+  # log-format also uses a request item like %HM
+  requestLogFields = [
+    "%(time)[accept_date(ms)]"
+    "%(ip)ci"
+    "%(host)[capture.req.hdr(0)]"
+    "%(method)HM"
+    "%(path)HPO"
+    "%(status)ST"
+    "%(backend)b"
+    "%(user_agent)[capture.req.hdr(1)]"
+    "%(bytes)B"
+    "%(duration_ms)Ta"
+    "%(tls_version)sslv"
+  ];
+
+  requestLogProfile = ''
+    log-profile request-log
+      on any format "%{+json}o ${lib.concatStringsSep " " requestLogFields}"
   '';
 
   indent = lib.replaceStrings ["\n"] ["\n  "];
@@ -102,6 +125,13 @@ in {
       type = lib.types.attrsOf lib.types.lines;
       default = {};
       description = "Like acls, but placed before them, so their use_backend lines win over every vhost's";
+    };
+
+    requestLog = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "127.0.0.1:5140";
+      description = "Syslog address that receives every request as JSON, with the query string stripped from the path";
     };
 
     httpsDomains = lib.mkOption {
@@ -235,8 +265,9 @@ in {
       enable = true;
       config = ''
         global
-          # Requests are logged at info, see logFormat
-          log /dev/log local0 info
+          # Requests are logged at notice or info, see logFormat
+          log /dev/log local0 notice
+          ${lib.optionalString (cfg.requestLog != null) "log ${cfg.requestLog} len 8192 format rfc5424 profile request-log local1 info"}
           stats timeout 30s
           daemon
           limited-quic
@@ -278,6 +309,7 @@ in {
           compression algo gzip
           compression type text/html text/plain text/css application/javascript application/json
 
+        ${lib.optionalString (cfg.requestLog != null) requestLogProfile}
         ${cfg.extraConfig}
 
         frontend metrics

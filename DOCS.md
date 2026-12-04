@@ -239,7 +239,8 @@ The servers have delete and rebuild protection on. Removing a server means turni
 - **Prometheus:** port 9090 on `freeman`, reachable over the mesh, including from `kleiner`.
 - **Probes:** every HTTPS vhost, `matrix.cpluspatch.dev`, the Minecraft port, SMTP (STARTTLS on 25, over the mesh) and submission and IMAP over TLS (465, 993) are probed from `freeman` every 20 seconds. The HTTPS list comes from HAProxy's vhosts, so new services are picked up automatically.
 - **Scraped:** node exporters, HAProxy, Garage, PostgreSQL, ClickHouse, every Redis server (through one `redis_exporter`), and Synapse. A service on another host is scraped when its `modules.endpoints` entry sets `metrics`. The PostgreSQL exporter includes the 50 most expensive queries, from `pg_stat_statements`.
-- **HAProxy's log** (`journalctl -u haproxy` on `faithplate`) only has errors: 5xx responses, failed connections, and responses that took over 2 seconds to start. Logging every request would mostly be noise.
+- **HAProxy's log** (`journalctl -u haproxy` on `faithplate`) only has errors: 5xx responses, failed connections, and responses that took over 2 seconds to start. Logging every request would mostly be noise, so those go to ClickHouse instead.
+- **Request log:** every request HAProxy logs is stored in the `haproxy.requests` table of ClickHouse on `freeman` for 30 days, with the client's AS number, AS name and country, to find bots to ban. The banlist's silent drops aren't. Vector on `faithplate` receives the requests from HAProxy and inserts them (`nix/services/request-log.nix`). The network comes from the iptoasn.com list, which `freeman` reloads every week (`nix/services/request-log-db.nix`). Query strings are stripped from the stored paths, as they can hold tokens.
 
 Alert rules are in `nix/services/prometheus.nix`:
 

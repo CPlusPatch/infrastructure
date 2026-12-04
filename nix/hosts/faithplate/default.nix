@@ -20,6 +20,7 @@
     ../../services/garage-proxy.nix
     ../../services/minecraft-proxy.nix
     ../../services/banlist.nix
+    ../../services/request-log.nix
   ];
 
   # ZFS' cache can grow to most of the RAM by default. Walking a large directory, like Synapse's

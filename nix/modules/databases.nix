@@ -81,6 +81,13 @@ in {
             description = "sops secret holding the password, as `config.sops.secrets.<name>`";
           };
 
+          grants = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [];
+            example = ["GRANT SELECT ON db.*"];
+            description = "GRANT queries, without a TO clause, that give the user its privileges";
+          };
+
           client = lib.mkOption {
             type = lib.types.str;
             default = infra.ips.${hostConfig.networking.hostName};
