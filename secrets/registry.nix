@@ -81,7 +81,6 @@
   eli = {
     hosts = ["eli"];
     secrets = [
-      "garage/admin_token"
       "garage/rpc_secret"
       "minecraft/rcon_password"
     ];

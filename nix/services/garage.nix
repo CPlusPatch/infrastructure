@@ -8,9 +8,7 @@
 in {
   sops.templates."garage.env" = {
     content = ''
-      GARAGE_RPC_SECRET=${config.sops.placeholder."garage/rpc_secret"}
-      GARAGE_ADMIN_TOKEN=${config.sops.placeholder."garage/admin_token"}
-    '';
+      GARAGE_RPC_SECRET=${config.sops.placeholder."garage/rpc_secret"}    '';
   };
 
   services.garage = {
@@ -44,8 +42,7 @@ in {
         root_domain = ".web.internal";
       };
 
-      # The admin token comes from the environment file. /metrics has no token, as it's only
-      # reachable from the private network, where Prometheus on freeman scrapes it
+      # No admin token: Prometheus on freeman only needs /metrics, which is tokenless on the private network
       admin.api_bind_addr = "${address}:3903";
     };
   };
