@@ -34,11 +34,15 @@
         elements = { ${lib.concatStringsSep ", " ipv6} }
       }
 
+      # Exported to Prometheus by banlist-metrics
+      counter dropped_ipv4 {}
+      counter dropped_ipv6 {}
+
       # Before the NixOS firewall (iptables, at priority 0)
       chain input {
         type filter hook input priority -10; policy accept;
-        iifname "enp1s0" ip saddr @ipv4 meta l4proto { tcp, udp } th dport { 80, 443 } drop
-        iifname "enp1s0" ip6 saddr @ipv6 meta l4proto { tcp, udp } th dport { 80, 443 } drop
+        iifname "enp1s0" ip saddr @ipv4 meta l4proto { tcp, udp } th dport { 80, 443 } counter name dropped_ipv4 drop
+        iifname "enp1s0" ip6 saddr @ipv6 meta l4proto { tcp, udp } th dport { 80, 443 } counter name dropped_ipv6 drop
       }
     }
   '';
@@ -58,11 +62,16 @@
     Disallow: /
   '';
 
-  # Requests whose connection is closed: banned user agents and headers, Google's crawlers
-  dropped = lib.concatStringsSep " || " (
-    ["banned_agent" "googlebot_agent googlebot_ip"]
-    ++ lib.optional (banlist.headers.include != []) ("banned_header" + lib.optionalString (banlist.headers.exclude != []) " !allowed_header")
-  );
+  bannedHeader = "banned_header" + lib.optionalString (banlist.headers.exclude != []) " !allowed_header";
+
+  # Closes the connection without an answer, unlogged
+  dropBackend = name: ''
+    backend ${name}
+      http-request set-log-level silent
+      http-request silent-drop
+  '';
+
+  textfileDir = "/var/lib/prometheus-node-exporter-text";
 
   headerAcl = acl: header:
     if header.value == "*"
@@ -93,12 +102,12 @@ in {
     '')
   ];
 
-  # Handled before routing, so they never reach a service, and without telling them they're
+  # Routed ahead of every vhost, so they never reach a service, and without telling them they're
   # blocked, which would only make them come back disguised: scanners get an empty 404, as if
   # there was nothing there, and crawlers a closed connection, like a network error. The drops
   # aren't logged, they would fill the log. Each list is a file, as HAProxy's configuration
   # lines have a length limit
-  modules.haproxy.acls.banlist = ''
+  modules.haproxy.earlyAcls.banlist = ''
     acl banned_path path -m reg -f ${patterns "paths" (map globToRegex banlist.paths)}
     acl banned_agent hdr(User-Agent) -m reg -i -f ${patterns "user-agents" [(caseInsensitive banlist.userAgents)]}
     ${lib.concatMapStringsSep "\n" (headerAcl "banned_header") banlist.headers.include}
@@ -109,9 +118,51 @@ in {
 
     acl robots_txt path /robots.txt
 
-    http-request return status 200 content-type text/plain file ${robotsTxt} if robots_txt banned_agent || robots_txt googlebot_agent googlebot_ip
-    http-request return status 404 if banned_path
-    http-request set-log-level silent if ${dropped}
-    http-request silent-drop if ${dropped}
+    use_backend banlist-robots if robots_txt banned_agent || robots_txt googlebot_agent googlebot_ip
+    use_backend banlist-paths if banned_path
+    use_backend banlist-agents if banned_agent
+    use_backend banlist-googlebot if googlebot_agent googlebot_ip
+    ${lib.optionalString (banlist.headers.include != []) "use_backend banlist-headers if ${bannedHeader}"}
   '';
+
+  # One backend per kind of ban, so HAProxy's metrics count them apart
+  modules.haproxy.backends = {
+    banlist-robots = ''
+      backend banlist-robots
+        http-request return status 200 content-type text/plain file ${robotsTxt}
+    '';
+    banlist-paths = ''
+      backend banlist-paths
+        http-request return status 404
+    '';
+    banlist-agents = dropBackend "banlist-agents";
+    banlist-googlebot = dropBackend "banlist-googlebot";
+    banlist-headers = lib.mkIf (banlist.headers.include != []) (dropBackend "banlist-headers");
+  };
+
+  # The firewall's drop counters, for node_exporter's textfile collector
+  services.prometheus.exporters.node.extraFlags = ["--collector.textfile.directory=${textfileDir}"];
+  systemd.tmpfiles.rules = ["d ${textfileDir} 0755 root root -"];
+
+  systemd.services.banlist-metrics = {
+    description = "Export the banlist's drop counters to node_exporter";
+    wantedBy = ["multi-user.target"];
+    after = ["banlist.service"];
+    path = [pkgs.nftables pkgs.jq pkgs.coreutils];
+    # A loop instead of a timer, which would log every run
+    script = ''
+      while true; do
+        nft -j list counters table inet banlist | jq -r '
+          [.nftables[].counter | select(.) | {family: (.name | ltrimstr("dropped_")), packets, bytes}] as $c
+          | "# TYPE banlist_dropped_packets_total counter",
+            ($c[] | "banlist_dropped_packets_total{family=\"\(.family)\"} \(.packets)"),
+            "# TYPE banlist_dropped_bytes_total counter",
+            ($c[] | "banlist_dropped_bytes_total{family=\"\(.family)\"} \(.bytes)")
+        ' > ${textfileDir}/banlist.prom.tmp
+        mv ${textfileDir}/banlist.prom.tmp ${textfileDir}/banlist.prom
+        sleep 15
+      done
+    '';
+    serviceConfig.Restart = "always";
+  };
 }
