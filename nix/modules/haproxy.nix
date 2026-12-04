@@ -274,7 +274,7 @@ in {
         ${cfg.extraConfig}
 
         frontend metrics
-          bind :::${toString cfg.metrics.port} v4v6
+          bind ${config.modules.endpoints.haproxy-metrics.address}
           mode http
           http-request use-service prometheus-exporter if { path /metrics }
           no log

@@ -46,6 +46,9 @@ in {
     environment.DATABASE_URL = lib.mkForce null;
     # Credentials can't go in the Nix store
     environment.CLICKHOUSE_DATABASE_URL = lib.mkForce null;
+    # The databases are on an IPv6 address, which Plausible only connects to with these set
+    environment.ECTO_IPV6 = "true";
+    environment.ECTO_CH_IPV6 = "true";
     serviceConfig = {
       EnvironmentFile = config.sops.templates."plausible.env".path;
     };

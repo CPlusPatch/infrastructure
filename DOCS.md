@@ -20,15 +20,15 @@
 
 Three Hetzner Cloud servers in Falkenstein (`fsn1`), all running NixOS on a single ZFS pool. Data that needs other settings than the defaults has its own dataset, declared in the host's `default.nix`: PostgreSQL's (`zroot/postgresql`, 32K records) on `freeman`, and Synapse's media (`zroot/synapse`, 1M records) on `faithplate`. Disko only creates datasets at install time, so on a running host create them by hand before deploying, or the mount fails.
 
-| Host | Type | Private IP | Role |
-|------|------|------------|------|
-| `freeman` | cx23 | 10.0.1.1 | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager |
-| `eli` | cx33 | 10.0.1.2 | Minecraft |
-| `faithplate` | cx33 | 10.0.1.3 | HAProxy and every public service |
+| Host | Type | Mesh IP | Role |
+|------|------|---------|------|
+| `freeman` | cx23 | `fd4b:3012:8da1:1::1` | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager |
+| `eli` | cx33 | `fd4b:3012:8da1:1::2` | Minecraft |
+| `faithplate` | cx33 | `fd4b:3012:8da1:1::3` | HAProxy and every public service |
 
 `freeman` has no public IPv4 address, only IPv6. The others are dual stack.
 
-The hosts talk to each other over Hetzner's private network (`10.0.0.0/8`, interface `enp7s0`), which the firewall trusts. Tailscale is also trusted, and is how HAProxy reaches the media services (Jellyfin, Seer, Radarr, Sonarr) running on `kleiner`, my machine at home. `kleiner` is also the second backup target.
+The hosts talk to each other over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`), which runs over Hetzner's private network (`enp7s0`). The private network only carries the mesh's UDP port. On the mesh, the firewall only opens the ports in `modules.endpoints`, so a service another host connects to must declare one there. Every host also resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich). Tailscale is trusted, and is how HAProxy reaches the media services (Jellyfin, Seer, Radarr, Sonarr) running on `kleiner`, my machine at home. `kleiner` is also the second backup target.
 
 > [!WARNING]
 > The servers are on grandfathered prices. Never change `server_type` in `terraform/servers.tf`: resizing moves the server to current pricing for good.
@@ -59,7 +59,7 @@ flake.nix              Inputs, the Colmena hive, checks, dev shell, formatter
 
 - **The hive** : `flake.nix` defines one Colmena node per host. Every node gets the modules in `defaults` (disko, sops-nix, the base config, ...) plus its own list. A host's `default.nix` mostly just lists the services it runs.
 
-- **Host data from Terraform** : Terraform writes each server's addresses to `terraform/nixos-vars.json`. The flake reads that file and passes it to every module as the `infra` argument, so a service can say `infra.ips.freeman` instead of hardcoding `10.0.1.1`. The same data configures each host's static IPs in `nix/features/hetzner-network.nix`.
+- **Host data from Terraform** : Terraform writes each server's addresses to `terraform/nixos-vars.json`. The flake reads that file and passes it to every module as the `infra` argument, so a service can say `infra.ips.freeman` instead of hardcoding its mesh address. The same data configures each host's static IPs in `nix/features/hetzner-network.nix`.
 
 - **Other hosts' settings** : Colmena passes every host's configuration as `nodes`, so a service can read a value from the host that owns it instead of repeating it. A service that other hosts connect to declares its port in `modules.endpoints.<name>` (`nix/modules/endpoints.nix`), and consumers read its address from the host that runs it, like `nodes.eli.config.modules.endpoints.garage-s3.url`. Prometheus takes the list of vhosts to probe from `nodes.faithplate`.
 
@@ -193,8 +193,8 @@ The servers have delete and rebuild protection on. Removing a server means turni
 `freeman` runs Prometheus, Alertmanager and the blackbox exporter. Every host runs `node_exporter` on its private address.
 
 - **Dashboard:** [stats.cpluspatch.com](https://stats.cpluspatch.com), "Infrastructure" folder. It's provisioned from `nix/services/grafana-dashboards/infrastructure.json` and read-only in the UI, so change the JSON in the repo instead. Dashboards made in the UI live in "General" and aren't touched by deploys.
-- **Prometheus:** port 9090 on `freeman`, reachable over the private network or Tailscale.
-- **Probes:** every HTTPS vhost, `matrix.cpluspatch.dev`, the Minecraft port, SMTP (STARTTLS on 25, over the private network) and submission and IMAP over TLS (465, 993) are probed from `freeman` every 20 seconds. The HTTPS list comes from HAProxy's vhosts, so new services are picked up automatically.
+- **Prometheus:** port 9090 on `freeman`, reachable over the mesh or Tailscale.
+- **Probes:** every HTTPS vhost, `matrix.cpluspatch.dev`, the Minecraft port, SMTP (STARTTLS on 25, over the mesh) and submission and IMAP over TLS (465, 993) are probed from `freeman` every 20 seconds. The HTTPS list comes from HAProxy's vhosts, so new services are picked up automatically.
 - **Scraped:** node exporters, HAProxy, Garage, PostgreSQL, ClickHouse, every Redis server (through one `redis_exporter`), and Synapse. A service on another host is scraped when its `modules.endpoints` entry sets `metrics`. The PostgreSQL exporter includes the 50 most expensive queries, from `pg_stat_statements`.
 - **HAProxy's log** (`journalctl -u haproxy` on `faithplate`) only has errors: 5xx responses, failed connections, and responses that took over 2 seconds to start. Logging every request would mostly be noise.
 
@@ -354,7 +354,7 @@ To roll back before step 6, stop PostgreSQL, clone the snapshot (`zfs clone zroo
 
 ## Minecraft
 
-`eli` runs one server, `wiki`, with the Yuri-Aero modpack. Players connect to `mc.cpluspatch.com`, which is HAProxy on `faithplate` forwarding to `eli` over the private network, so `eli` doesn't expose the game port publicly. The other modpacks in `assets/` are from older servers.
+`eli` runs one server, `wiki`, with the Yuri-Aero modpack. Players connect to `mc.cpluspatch.com`, which is HAProxy on `faithplate` forwarding to `eli` over the mesh, so `eli` doesn't expose the game port publicly. The other modpacks in `assets/` are from older servers.
 
 ```bash
 journalctl -u minecraft-server-<name> -f                   # console output

@@ -35,7 +35,7 @@ in {
       rpc_bind_addr = "127.0.0.1:3901";
       rpc_public_addr = "127.0.0.1:3901";
 
-      # The services below are reached by HAProxy on faithplate, over the private network
+      # The services below are reached by HAProxy on faithplate, over the mesh
       s3_api = {
         api_bind_addr = endpoints.garage-s3.address;
         # Same as Fastly's, so legacy clients' region setting doesn't change
@@ -50,7 +50,7 @@ in {
         root_domain = ".web.internal";
       };
 
-      # No admin token: Prometheus on freeman only needs /metrics, which is tokenless on the private network
+      # No admin token: Prometheus on freeman only needs /metrics, which is tokenless on the mesh
       admin.api_bind_addr = endpoints.garage-admin.address;
     };
   };

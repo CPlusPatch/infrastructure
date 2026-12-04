@@ -23,6 +23,10 @@ When sending, Postfix uses DANE: if the receiving domain publishes TLSA records 
 
 sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, and only the ciphers `aes256-gcm@openssh.com` and `chacha20-poly1305@openssh.com`. Host keys and login keys must be `ssh-mldsa44-ed25519`, and the hosts pin kleiner's (`nix/keys/kleiner-host.pub`). The Ed25519 key in `terraform/keys.tf` only installs new servers: NixOS doesn't authorize it.
 
+## Traffic between hosts
+
+Traffic between the servers goes through a WireGuard mesh (`nix/features/mesh.nix`). Each pair of hosts also shares a pre-shared key from sops, so a quantum computer that breaks WireGuard's X25519 still can't decrypt it. Hetzner's private network only carries the mesh, and on the mesh the firewall only opens the ports of services another host uses.
+
 ## Certificates
 
 Every Let's Encrypt certificate uses a P-384 key (`security.acme.defaults.keyType` in `nix/hosts/base/default.nix`), and Let's Encrypt signs its chain with SHA-384. Let's Encrypt doesn't issue post-quantum certificates yet.

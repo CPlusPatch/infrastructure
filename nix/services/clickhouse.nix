@@ -21,9 +21,12 @@
   # Indented to sit inside <users>
   usersXml = lib.replaceStrings ["\n"] ["\n    "] (lib.concatStringsSep "\n" (lib.mapAttrsToList userXml users));
 in {
-  modules.endpoints.clickhouse-metrics = {
-    port = 9363;
-    metrics.job = "clickhouse";
+  modules.endpoints = {
+    clickhouse.port = 8123;
+    clickhouse-metrics = {
+      port = 9363;
+      metrics.job = "clickhouse";
+    };
   };
 
   services.clickhouse = {
@@ -32,8 +35,7 @@ in {
     serverConfig = {
       # Localhost for clickhouse-client on freeman, which is all the default user can use
       listen_host = ["::1" "127.0.0.1" infra.ips.freeman];
-      # The default, set here so databases.nix can read it
-      http_port = 8123;
+      http_port = config.modules.endpoints.clickhouse.port;
 
       # Collected every second by default, a good part of ClickHouse's CPU use while idle.
       # Prometheus scrapes them every 15 seconds anyway

@@ -59,8 +59,9 @@
         owner = "matrix-synapse";
       };
       "synapse/pgpass" = {
+        # Any host, as the colons of an IPv6 address would need escaping
         content = ''
-          ${config.services.matrix-synapse.settings.database.args.host}:*:${config.services.matrix-synapse.settings.database.args.database}:${config.services.matrix-synapse.settings.database.args.user}:${config.sops.placeholder."postgresql/synapse"}
+          *:*:${config.services.matrix-synapse.settings.database.args.database}:${config.services.matrix-synapse.settings.database.args.user}:${config.sops.placeholder."postgresql/synapse"}
         '';
         owner = "matrix-synapse";
       };
@@ -217,7 +218,7 @@
       };
       database = {
         type = "postgres";
-        uri = "postgres://mautrixsignal:$MAUTRIX_SIGNAL_BRIDGE_POSTGRES_PASSWORD@${config.modules.databases.postgresql.mautrixsignal.host}/mautrixsignal?sslmode=disable";
+        uri = "postgres://mautrixsignal:$MAUTRIX_SIGNAL_BRIDGE_POSTGRES_PASSWORD@${config.modules.databases.postgresql.mautrixsignal.address}/mautrixsignal?sslmode=disable";
       };
       direct_media = {
         enabled = false;

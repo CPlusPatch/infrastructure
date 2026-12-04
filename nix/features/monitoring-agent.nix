@@ -1,9 +1,5 @@
-# Exposes host metrics to Prometheus on freeman, over the private network
-{
-  config,
-  infra,
-  ...
-}: {
+# Exposes host metrics to Prometheus on freeman, over the WireGuard mesh
+{config, ...}: {
   modules.endpoints.node-exporter = {
     port = config.services.prometheus.exporters.node.port;
     metrics.job = "node";
@@ -11,7 +7,7 @@
 
   services.prometheus.exporters.node = {
     enable = true;
-    listenAddress = infra.ips.${config.networking.hostName};
+    listenAddress = "[${config.modules.endpoints.node-exporter.host}]";
     # systemd: failed units and backup timers. zfs: pool health and ARC (enabled by default)
     enabledCollectors = ["systemd"];
   };

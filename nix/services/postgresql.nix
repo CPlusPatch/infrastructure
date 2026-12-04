@@ -353,6 +353,8 @@ in {
       };
     };
 
+  modules.endpoints.postgresql.port = config.services.postgresql.settings.port;
+
   services.postgresql = {
     enable = true;
     package = pkgs.postgresql_18;
@@ -372,10 +374,10 @@ in {
       # Managed by a Nix module
       host  all       all      127.0.0.1/32     scram-sha-256
       host  all       all      ::1/128          scram-sha-256
-      # LAN network
-      host  all       all      10.0.0.0/8        scram-sha-256
       # Tailscale
       host  all       all      100.64.0.0/10     scram-sha-256
+      # The servers, over the WireGuard mesh
+      ${lib.concatMapStringsSep "\n" (ip: "host  all       all      ${ip}/128  scram-sha-256") (lib.attrValues infra.ips)}
     '';
 
     settings = {
@@ -405,7 +407,7 @@ in {
       archive_timeout = "300";
 
       # Every address, including Tailscale's whenever it comes up. The firewall only lets in
-      # the private network and Tailscale, and the rules above only accept those too
+      # the mesh and Tailscale, and the rules above only accept those too
       listen_addresses = lib.mkForce "*";
 
       # pgtune: 4 GB RAM, 2 CPUs, 100 connections, web workload, SSD. The cache size is

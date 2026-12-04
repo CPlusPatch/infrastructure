@@ -35,7 +35,7 @@
   ];
 
   # Redis servers, scraped through the exporter's multi-target endpoint
-  redisTargets = lib.mapAttrsToList (name: server: "redis://${server.bind}:${toString server.port}") (
+  redisTargets = lib.mapAttrsToList (name: server: "redis://[${server.bind}]:${toString server.port}") (
     lib.filterAttrs (name: server: server.enable) config.services.redis.servers
   );
 
@@ -305,14 +305,14 @@ in {
           relabel_configs = blackboxRelabel;
         }
         {
-          # Incoming mail. Over the private network, as Hetzner can block outgoing port 25
+          # Incoming mail. Over the mesh, as Hetzner can block outgoing port 25
           job_name = "blackbox-smtp";
           scrape_interval = probeInterval;
           metrics_path = "/probe";
           params.module = ["smtp_starttls"];
           static_configs = [
             {
-              targets = ["${ips.faithplate}:25"];
+              targets = ["[${ips.faithplate}]:25"];
               labels.instance = "${mailHost}:25";
             }
           ];
@@ -445,7 +445,7 @@ in {
 
   sops.templates."redis-exporter-passwords.json".content = builtins.toJSON (
     lib.mapAttrs' (name: server: {
-      name = "redis://${server.bind}:${toString server.port}";
+      name = "redis://[${server.bind}]:${toString server.port}";
       value = config.sops.placeholder.${redisInstances.${name}.password.name};
     })
     (lib.filterAttrs (name: server: server.enable) config.services.redis.servers)

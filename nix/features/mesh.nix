@@ -53,6 +53,9 @@ in {
 
   networking.firewall.interfaces.enp7s0.allowedUDPPorts = [port];
 
+  # For clients that can't take an IPv6 address, like Immich
+  networking.hosts = lib.mapAttrs' (name: address: lib.nameValuePair address ["${name}.mesh.internal"]) infra.mesh;
+
   # Services bind mesh addresses before wg-mesh has them
   boot.kernel.sysctl."net.ipv6.ip_nonlocal_bind" = 1;
 }

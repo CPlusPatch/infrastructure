@@ -1,4 +1,4 @@
-# Forwards Minecraft from mc.cpluspatch.com to the server on eli, over the private network
+# Forwards Minecraft from mc.cpluspatch.com to the server on eli, over the mesh
 {nodes, ...}: let
   minecraft = nodes.eli.config.modules.endpoints.minecraft;
   inherit (minecraft) port;

@@ -59,10 +59,12 @@ in {
       BACKUPS_LOCATION = "${config.services.immich.mediaLocation}/backups";
     };
 
-    # On freeman with the other databases, which sets up its extensions (setupSql above)
+    # On freeman with the other databases, which sets up its extensions (setupSql above).
+    # By name: Immich's client splits a bare IPv6 address at a colon, and pg_dump rejects brackets
     database = {
       enable = false;
-      inherit (config.modules.databases.postgresql.immich) host port;
+      host = "freeman.mesh.internal";
+      inherit (config.modules.databases.postgresql.immich) port;
       name = "immich";
       user = "immich";
     };

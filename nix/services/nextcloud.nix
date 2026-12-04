@@ -73,7 +73,8 @@ in {
     };
 
     config = {
-      dbhost = config.modules.databases.postgresql.nextcloud.host;
+      # Without brackets, which reach libpq as part of the name. Nextcloud splits the port off at the last colon
+      dbhost = with config.modules.databases.postgresql.nextcloud; "${host}:${toString port}";
       dbname = "nextcloud";
       dbpassFile = config.sops.secrets."postgresql/nextcloud".path;
       dbtype = "pgsql";
@@ -83,8 +84,8 @@ in {
         enable = true;
         bucket = "cloud";
         verify_bucket_exists = true;
-        # Garage on eli, over the private network
-        hostname = garage.host;
+        # Garage on eli, over the mesh. In brackets, as Nextcloud puts it in a URL
+        hostname = "[${garage.host}]";
         port = garage.port;
         useSsl = false;
         region = "eu-central";
@@ -102,9 +103,6 @@ in {
       trusted_proxies = [
         "127.0.0.1/32"
         "::1/128"
-        "10.0.0.0/8"
-        "192.168.0.0/16"
-        "172.16.0.0/12"
       ];
       # Non-file loggers aren't supported for whatever reason
       log_type = "file";

@@ -1,6 +1,6 @@
 # Network services that other hosts connect to. The host that runs a service declares its port,
 # and consumers read the address through `nodes.<host>.config.modules.endpoints.<name>`.
-# Prometheus scrapes the ones that set `metrics`
+# Their ports are open on the WireGuard mesh only. Prometheus scrapes the ones that set `metrics`
 {
   config,
   lib,
@@ -10,7 +10,7 @@
   hostConfig = config;
 in {
   options.modules.endpoints = lib.mkOption {
-    description = "Services reachable over the private network, by name";
+    description = "Services reachable over the WireGuard mesh, by name";
     default = {};
     type = lib.types.attrsOf (lib.types.submodule ({config, ...}: {
       options = {
@@ -26,7 +26,7 @@ in {
 
         address = lib.mkOption {
           type = lib.types.str;
-          default = "${config.host}:${toString config.port}";
+          default = "[${config.host}]:${toString config.port}";
           readOnly = true;
         };
 
@@ -55,4 +55,6 @@ in {
       };
     }));
   };
+
+  config.networking.firewall.interfaces.wg-mesh.allowedTCPPorts = lib.mapAttrsToList (name: endpoint: endpoint.port) config.modules.endpoints;
 }

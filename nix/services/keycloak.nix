@@ -9,7 +9,8 @@
       username = "keycloak";
       passwordFile = config.sops.secrets."postgresql/keycloak".path;
       name = "keycloak";
-      host = config.modules.databases.postgresql.keycloak.host;
+      # Goes into a JDBC URL, which needs IPv6 addresses in brackets
+      host = "[${config.modules.databases.postgresql.keycloak.host}]";
       useSSL = false;
       createLocally = false;
     };

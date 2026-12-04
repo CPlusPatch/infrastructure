@@ -8,6 +8,7 @@ in {
       DATABASE_URL=${pg.url}
     '';
     owner = "vaultwarden";
+    restartUnits = ["vaultwarden.service"];
   };
 
   services.vaultwarden = {

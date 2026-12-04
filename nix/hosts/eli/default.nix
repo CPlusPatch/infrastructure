@@ -29,7 +29,7 @@
     # head -c4 /dev/urandom | od -A none -t x4
     hostId = "3e9e1221";
 
-    # Players connect through HAProxy on faithplate, over the private network
+    # Players connect through HAProxy on faithplate, over the mesh
     firewall.allowedUDPPorts = [
       24454 # Minecraft Simple Voice Chat
     ];

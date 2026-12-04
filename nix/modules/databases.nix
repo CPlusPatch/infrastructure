@@ -9,6 +9,7 @@
 }: let
   hostConfig = config;
   sopsPlaceholder = config.sops.placeholder;
+  endpoints = nodes.freeman.config.modules.endpoints;
 in {
   options.modules.databases = {
     postgresql = lib.mkOption {
@@ -40,19 +41,19 @@ in {
 
           host = lib.mkOption {
             type = lib.types.str;
-            default = infra.ips.freeman;
+            default = endpoints.postgresql.host;
             readOnly = true;
           };
 
           port = lib.mkOption {
             type = lib.types.port;
-            default = nodes.freeman.config.services.postgresql.settings.port;
+            default = endpoints.postgresql.port;
             readOnly = true;
           };
 
           address = lib.mkOption {
             type = lib.types.str;
-            default = "${config.host}:${toString config.port}";
+            default = endpoints.postgresql.address;
             readOnly = true;
           };
 
@@ -88,19 +89,19 @@ in {
 
           host = lib.mkOption {
             type = lib.types.str;
-            default = infra.ips.freeman;
+            default = endpoints.clickhouse.host;
             readOnly = true;
           };
 
           port = lib.mkOption {
             type = lib.types.port;
-            default = nodes.freeman.config.services.clickhouse.serverConfig.http_port;
+            default = endpoints.clickhouse.port;
             readOnly = true;
           };
 
           address = lib.mkOption {
             type = lib.types.str;
-            default = "${config.host}:${toString config.port}";
+            default = endpoints.clickhouse.address;
             readOnly = true;
           };
 
@@ -117,7 +118,7 @@ in {
     redis = lib.mkOption {
       description = "Redis instances";
       default = {};
-      type = lib.types.attrsOf (lib.types.submodule ({...}: {
+      type = lib.types.attrsOf (lib.types.submodule ({name, ...}: {
         options = {
           port = lib.mkOption {
             type = lib.types.port;
@@ -130,7 +131,7 @@ in {
 
           host = lib.mkOption {
             type = lib.types.str;
-            default = infra.ips.freeman;
+            default = endpoints."redis-${name}".host;
             readOnly = true;
           };
         };
