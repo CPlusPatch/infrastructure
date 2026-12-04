@@ -24,6 +24,19 @@ creation_rules:
           - *admin_jesse
           - *faithplate
           - *freeman
+  # WireGuard pre-shared keys of eli's links
+  - path_regex: secrets/eli-faithplate\.yaml$
+    key_groups:
+      - age:
+          - *admin_jesse
+          - *eli
+          - *faithplate
+  - path_regex: secrets/eli-freeman\.yaml$
+    key_groups:
+      - age:
+          - *admin_jesse
+          - *eli
+          - *freeman
   - path_regex: secrets/faithplate\.yaml$
     key_groups:
       - age:

@@ -7,6 +7,7 @@
   imports = [
     ../../features/hetzner-network.nix
     ../../features/hetzner-vm.nix
+    ../../features/mesh.nix
     ../../features/monitoring-agent.nix
     ../../features/packages.nix
     ../../features/resolver.nix

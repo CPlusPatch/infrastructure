@@ -400,7 +400,8 @@ Updating the modpack means replacing the `.mrpack` in `assets/` and updating `pa
 2. Generate its age key: `./scripts/new-host-key.sh`. It prints the public key and a directory.
 3. Add the age key to `.sops.yaml`, plus a creation rule for `secrets/<host>.yaml` if it needs its own secrets. Then run `sops updatekeys secrets/common.yaml` (and any other file it should read).
 4. Create `nix/hosts/<host>/default.nix` with a new `networking.hostId` (`head -c4 /dev/urandom | od -A none -t x4`). The disk defaults to `/dev/sda` and the hardware config is shared, as every Hetzner VM is the same. Add `<host>.imports` to the hive in `flake.nix`, and the host to `hosts` in `secrets/registry.nix` for the files it reads.
-5. Install NixOS over the Ubuntu image:
+5. Add the host to the WireGuard mesh: a free address in `infra.mesh` in `flake.nix`, a key from `wg genkey` as `wireguard/private_key` in `secrets/<host>.yaml`, its public key (`wg pubkey`) in `nix/keys/wireguard-<host>.pub`, and a `wg genpsk` key for each other host as `wireguard/psk/<a>-<b>` (names sorted) in a file only those two hosts read.
+6. Install NixOS over the Ubuntu image:
 
    ```bash
    nix build .#colmenaHive.nodes.<host>.config.system.build.diskoScript -o disko
@@ -410,4 +411,4 @@ Updating the modpack means replacing the `.mrpack` in `assets/` and updating `pa
      --extra-files <directory from step 2> root@<public ip>
    ```
 
-6. Delete the key directory from step 2. From then on, deploy with `colmena apply --on <host>`.
+7. Delete the key directory from step 2. From then on, deploy with `colmena apply --on <host>`.

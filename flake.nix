@@ -56,6 +56,12 @@
       inherit hosts;
       # Private network addresses, used for inter-host traffic
       ips = builtins.mapAttrs (name: host: host.network_ipv4) hosts;
+      # IPv6 ULA addresses (fd4b:3012:8da1:1::/64) of each host on the WireGuard mesh
+      mesh = {
+        freeman = "fd4b:3012:8da1:1::1";
+        eli = "fd4b:3012:8da1:1::2";
+        faithplate = "fd4b:3012:8da1:1::3";
+      };
       # My PC at home, reached over Tailscale. Hosts media services and the second backup target
       kleiner = {
         address = "100.113.206.105";

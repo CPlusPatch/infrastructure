@@ -33,7 +33,19 @@
       "redis/sharkey"
       "redis/synapse"
       "redis/versia"
+      "wireguard/psk/faithplate-freeman"
     ];
+  };
+
+  # WireGuard pre-shared keys of eli's links
+  eli-faithplate = {
+    hosts = ["eli" "faithplate"];
+    secrets = ["wireguard/psk/eli-faithplate"];
+  };
+
+  eli-freeman = {
+    hosts = ["eli" "freeman"];
+    secrets = ["wireguard/psk/eli-freeman"];
   };
 
   faithplate = {
@@ -67,6 +79,7 @@
       "versia/sonic_password"
       "versia/vapid_private_key"
       "versia/vapid_public_key"
+      "wireguard/private_key"
     ];
   };
 
@@ -75,6 +88,7 @@
     secrets = [
       "ntfy/topic"
       "postgresql/root"
+      "wireguard/private_key"
     ];
   };
 
@@ -83,6 +97,7 @@
     secrets = [
       "garage/rpc_secret"
       "minecraft/rcon_password"
+      "wireguard/private_key"
     ];
   };
 }
