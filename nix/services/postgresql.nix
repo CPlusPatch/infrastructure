@@ -152,16 +152,19 @@ in {
     owner = "postgres";
   };
 
-  # The module disallows s3-key/s3-key-secret in the Nix config (would land in the store).
-  # Credentials are injected at runtime via systemd EnvironmentFile instead.
-  # postgres reads this file via its membership in the pgbackrest group (added by the module).
-  # archive_command (postgres user) and the backup service (pgbackrest user) both read this key.
-  # postgres is a member of the pgbackrest group, so 0440 gives both users access.
-  sops.secrets."sftp/backup_private_key" = {
-    owner = "pgbackrest";
-    mode = "0440";
-  };
+  sops.secrets =
+    # sops-nix restarts nothing when a value changes, so a rotated password would never be applied
+    lib.genAttrs (lib.attrValues roles) (_: {restartUnits = ["postgresql-set-passwords.service"];})
+    // {
+      # archive_command (postgres, in the pgbackrest group) and the backup service both read it
+      "sftp/backup_private_key" = {
+        owner = "pgbackrest";
+        mode = "0440";
+      };
+    };
 
+  # The module disallows s3-key/s3-key-secret in the Nix config (would land in the store),
+  # so they reach pgBackRest through an EnvironmentFile
   sops.templates."pgbackrest-s3-env" = {
     owner = "pgbackrest";
     group = "pgbackrest";

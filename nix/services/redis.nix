@@ -8,6 +8,9 @@
   # Instances declared by the services on every node
   instances = lib.foldl' (all: node: all // node.config.modules.databases.redis) {} (lib.attrValues nodes);
 in {
+  # sops-nix restarts nothing when a value changes, and Redis only reads its password at start
+  sops.secrets = lib.mapAttrs' (name: instance: lib.nameValuePair instance.password.name {restartUnits = ["redis-${name}.service"];}) instances;
+
   services.redis = {
     vmOverCommit = true;
 
