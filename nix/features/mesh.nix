@@ -14,14 +14,17 @@
   secret = name: config.sops.secrets.${name}.path;
   pairSecret = peer: "wireguard/psk/${lib.concatStringsSep "-" (lib.sort lib.lessThan [self peer])}";
 
-  peers =
-    lib.mapAttrsToList (peer: address: {
+  # Peers that aren't servers (kleiner) have no fixed address and dial in instead
+  peers = lib.mapAttrsToList (peer: address:
+    {
       PublicKey = lib.trim (builtins.readFile ../keys/wireguard-${peer}.pub);
       PresharedKeyFile = secret (pairSecret peer);
-      Endpoint = "${infra.hosts.${peer}.network_ipv4}:${toString port}";
       AllowedIPs = ["${address}/128"];
+    }
+    // lib.optionalAttrs (infra.hosts ? ${peer}) {
+      Endpoint = "${infra.hosts.${peer}.network_ipv4}:${toString port}";
     })
-    others;
+  others;
 in {
   systemd.network = {
     netdevs."40-wg-mesh" = {
@@ -51,7 +54,9 @@ in {
   # For `wg show`
   environment.systemPackages = [pkgs.wireguard-tools];
 
+  # The servers peer over the private network, kleiner over the public one
   networking.firewall.interfaces.enp7s0.allowedUDPPorts = [port];
+  networking.firewall.interfaces.enp1s0.allowedUDPPorts = [port];
 
   # For clients that can't take an IPv6 address, like Immich
   networking.hosts = lib.mapAttrs' (name: address: lib.nameValuePair address ["${name}.mesh.internal"]) infra.mesh;

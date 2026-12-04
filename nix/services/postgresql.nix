@@ -269,8 +269,6 @@ in {
           # Async archive-push runs inside the service's sandbox
           ReadWritePaths = ["/var/spool/pgbackrest"];
         };
-        # Stop before Tailscale on shutdown, so the last WAL can still reach kleiner
-        after = ["tailscaled.service"];
       };
 
       # pg_stat_statements' view, read by the Prometheus exporter from the postgres database
@@ -374,8 +372,8 @@ in {
       # Managed by a Nix module
       host  all       all      127.0.0.1/32     scram-sha-256
       host  all       all      ::1/128          scram-sha-256
-      # Tailscale
-      host  all       all      100.64.0.0/10     scram-sha-256
+      # kleiner, for admin access
+      host  all       all      ${infra.mesh.kleiner}/128  scram-sha-256
       # The servers, over the WireGuard mesh
       ${lib.concatMapStringsSep "\n" (ip: "host  all       all      ${ip}/128  scram-sha-256") (lib.attrValues infra.ips)}
     '';

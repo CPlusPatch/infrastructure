@@ -25,7 +25,7 @@ sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges
 
 ## Traffic between hosts
 
-Traffic between the servers goes through a WireGuard mesh (`nix/features/mesh.nix`). Each pair of hosts also shares a pre-shared key from sops, so a quantum computer that breaks WireGuard's X25519 still can't decrypt it. Hetzner's private network only carries the mesh, and on the mesh the firewall only opens the ports of services another host uses.
+Traffic between the servers, and to kleiner at home (media services and backups), goes through a WireGuard mesh (`nix/features/mesh.nix`). Each pair of hosts also shares a pre-shared key from sops, so a quantum computer that breaks WireGuard's X25519 still can't decrypt it. Hetzner's private network only carries the mesh, and on the mesh the firewall only opens the ports of services another host uses.
 
 ## Certificates
 

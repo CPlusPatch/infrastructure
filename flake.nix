@@ -57,14 +57,17 @@
       freeman = "fd4b:3012:8da1:1::1";
       eli = "fd4b:3012:8da1:1::2";
       faithplate = "fd4b:3012:8da1:1::3";
+      # Behind NAT, so it dials each server's public IPv6 address
+      kleiner = "fd4b:3012:8da1:1::10";
     };
     infra = {
       inherit hosts mesh;
       # Mesh addresses of the servers, used for inter-host traffic
       ips = builtins.mapAttrs (name: host: mesh.${name}) hosts;
-      # My PC at home, reached over Tailscale. Hosts media services and the second backup target
+      # My PC at home, on the mesh. Hosts media services and the second backup target
       kleiner = {
-        address = "100.113.206.105";
+        # From mesh.nix's /etc/hosts entries, so restic's sftp URL needs no IPv6 brackets
+        address = "kleiner.mesh.internal";
         hostKey = nixpkgs.lib.trim (builtins.readFile ./nix/keys/kleiner-host.pub);
       };
     };

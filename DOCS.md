@@ -28,7 +28,27 @@ Three Hetzner Cloud servers in Falkenstein (`fsn1`), all running NixOS on a sing
 
 `freeman` has no public IPv4 address, only IPv6. The others are dual stack.
 
-The hosts talk to each other over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`), which runs over Hetzner's private network (`enp7s0`). The private network only carries the mesh's UDP port. On the mesh, the firewall only opens the ports in `modules.endpoints`, so a service another host connects to must declare one there. Every host also resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich). Tailscale is trusted, and is how HAProxy reaches the media services (Jellyfin, Seer, Radarr, Sonarr) running on `kleiner`, my machine at home. `kleiner` is also the second backup target.
+The hosts talk to each other over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`), which runs over Hetzner's private network (`enp7s0`). The private network only carries the mesh's UDP port. On the mesh, the firewall only opens the ports in `modules.endpoints`, so a service another host connects to must declare one there. Every host also resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
+
+`kleiner`, my machine at home, is on the mesh too, at `fd4b:3012:8da1:1::10`. It runs the media services HAProxy forwards to (Jellyfin, Seer, Radarr, Sonarr) and is the second backup target. The servers reach it as `kleiner.mesh.internal`. It's behind NAT, so it dials each server's public IPv6 address, and the servers open the mesh's UDP port on `enp1s0` for it. Tailscale stays on the servers for admin access, but it isn't trusted, so it opens nothing that isn't public.
+
+`kleiner` isn't NixOS. Its `/etc/wireguard/wg-mesh.conf`, with the PSKs from `sops -d --extract '["wireguard"]["psk"]["<host>-kleiner"]' secrets/<host>.yaml`:
+
+```ini
+[Interface]
+Address = fd4b:3012:8da1:1::10/64
+PrivateKey = <wg genkey; its wg pubkey goes in nix/keys/wireguard-kleiner.pub>
+
+# One per server. Public keys from nix/keys/wireguard-<host>.pub, addresses from terraform/nixos-vars.json
+[Peer]
+PublicKey = <wireguard-freeman.pub>
+PresharedKey = <freeman-kleiner PSK>
+Endpoint = [2a01:4f8:1c17:738a::1]:51820
+AllowedIPs = fd4b:3012:8da1:1::1/128
+PersistentKeepalive = 25
+```
+
+Then `systemctl enable --now wg-quick@wg-mesh`. `kleiner`'s own firewall has to let the servers' mesh addresses reach SSH and the media ports.
 
 > [!WARNING]
 > The servers are on grandfathered prices. Never change `server_type` in `terraform/servers.tf`: resizing moves the server to current pricing for good.
@@ -193,7 +213,7 @@ The servers have delete and rebuild protection on. Removing a server means turni
 `freeman` runs Prometheus, Alertmanager and the blackbox exporter. Every host runs `node_exporter` on its private address.
 
 - **Dashboard:** [stats.cpluspatch.com](https://stats.cpluspatch.com), "Infrastructure" folder. It's provisioned from `nix/services/grafana-dashboards/infrastructure.json` and read-only in the UI, so change the JSON in the repo instead. Dashboards made in the UI live in "General" and aren't touched by deploys.
-- **Prometheus:** port 9090 on `freeman`, reachable over the mesh or Tailscale.
+- **Prometheus:** port 9090 on `freeman`, reachable over the mesh, including from `kleiner`.
 - **Probes:** every HTTPS vhost, `matrix.cpluspatch.dev`, the Minecraft port, SMTP (STARTTLS on 25, over the mesh) and submission and IMAP over TLS (465, 993) are probed from `freeman` every 20 seconds. The HTTPS list comes from HAProxy's vhosts, so new services are picked up automatically.
 - **Scraped:** node exporters, HAProxy, Garage, PostgreSQL, ClickHouse, every Redis server (through one `redis_exporter`), and Synapse. A service on another host is scraped when its `modules.endpoints` entry sets `metrics`. The PostgreSQL exporter includes the 50 most expensive queries, from `pg_stat_statements`.
 - **HAProxy's log** (`journalctl -u haproxy` on `faithplate`) only has errors: 5xx responses, failed connections, and responses that took over 2 seconds to start. Logging every request would mostly be noise.

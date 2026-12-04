@@ -80,6 +80,7 @@
       "versia/vapid_private_key"
       "versia/vapid_public_key"
       "wireguard/private_key"
+      "wireguard/psk/faithplate-kleiner"
     ];
   };
 
@@ -89,6 +90,7 @@
       "ntfy/topic"
       "postgresql/root"
       "wireguard/private_key"
+      "wireguard/psk/freeman-kleiner"
     ];
   };
 
@@ -98,6 +100,7 @@
       "garage/rpc_secret"
       "minecraft/rcon_password"
       "wireguard/private_key"
+      "wireguard/psk/eli-kleiner"
     ];
   };
 }

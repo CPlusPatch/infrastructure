@@ -5,7 +5,8 @@
   infra,
   ...
 }: let
-  kleiner = infra.kleiner.address;
+  # The address, as the config check's sandbox can't resolve kleiner.mesh.internal
+  kleiner = "[${infra.mesh.kleiner}]";
 in {
   modules.haproxy = {
     enable = true;
