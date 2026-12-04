@@ -177,7 +177,7 @@
           pkgs.nixd
           pkgs.opentofu
           pkgs.sops
-          pkgs.ssh-to-age
+          pkgs.age
         ];
       };
     });

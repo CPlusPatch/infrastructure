@@ -7,8 +7,10 @@
   hostFiles = lib.filterAttrs (name: file: lib.elem config.networking.hostName file.hosts) files;
 in {
   sops = {
-    # Hosts decrypt with their SSH host key, converted to an age key
-    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    # A post-quantum age key, made by scripts/new-host-key.sh. SSH-derived age keys are X25519 only
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+    age.sshKeyPaths = [];
+    gnupg.sshKeyPaths = [];
 
     # No defaultSopsFile: a secret that isn't in the registry for this host fails to evaluate
     secrets = lib.mkMerge (

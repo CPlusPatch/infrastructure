@@ -47,7 +47,7 @@ nix/
   packages/            The cpluspatch-pages package
   services/            One file per service, imported by the host that runs it
 scripts/    
-  new-host-key.sh      Generates a new host's SSH key before it's installed
+  new-host-key.sh      Generates a new host's age key before it's installed
   check-secrets.sh     Checks the sops files against the registry, run by nix flake check
 secrets/               Sops files, one per group of hosts
   registry.nix         Which secrets each file holds, and which hosts can read it
@@ -86,7 +86,7 @@ flake.nix              Inputs, the Colmena hive, checks, dev shell, formatter
 
 ## Deploying
 
-Everything below runs inside the dev shell (`nix develop`, or automatically with direnv), which has Colmena, OpenTofu, sops, ssh-to-age and the formatter.
+Everything below runs inside the dev shell (`nix develop`, or automatically with direnv), which has Colmena, OpenTofu, sops, age and the formatter.
 
 ```bash
 nix flake check                          # build all hosts, run every check
@@ -147,7 +147,7 @@ Domains that HAProxy serves through hand-written rules (`modules.haproxy.acls`) 
 
 ## Secrets
 
-Secrets are [sops](https://github.com/getsops/sops) files in `secrets/`, encrypted with age. Each host decrypts with its own SSH host key, converted to an age key, and only receives the files it needs:
+Secrets are [sops](https://github.com/getsops/sops) files in `secrets/`, encrypted with post-quantum age keys (`age1pq`). Each host decrypts with its own key in `/var/lib/sops-nix/key.txt`, and only receives the files it needs:
 
 | File | Readable by |
 |------|-------------|
@@ -157,7 +157,7 @@ Secrets are [sops](https://github.com/getsops/sops) files in `secrets/`, encrypt
 | `freeman.yaml` | `freeman` |
 | `eli.yaml` | `eli` |
 
-My personal age key (`~/.config/sops/age/keys.txt`) can read all of them. Recipients are set in `.sops.yaml`.
+My personal age key (`~/.config/sops/age/keys.txt`) can read all of them. Recipients are set in `.sops.yaml`. Make a new key with `age-keygen -pq`.
 
 ```bash
 sops secrets/faithplate.yaml                    # open in $EDITOR
@@ -174,7 +174,7 @@ A new secret also needs declaring in `secrets/registry.nix`, under the file it l
 - `.sops.yaml` encrypts each file for exactly the hosts the registry lists (plus admins)
 - each file is actually encrypted for those recipients, i.e. `sops updatekeys` was run
 
-After changing recipients in `.sops.yaml`, re-encrypt the affected files with `sops updatekeys secrets/<file>.yaml`.
+After changing recipients in `.sops.yaml`, re-encrypt the affected files with `sops updatekeys secrets/<file>.yaml`. When removing a recipient, also run `sops rotate -i secrets/<file>.yaml`: `updatekeys` keeps the file's data key, which the removed key can still read from the old ciphertext.
 
 ## Terraform
 
@@ -397,7 +397,7 @@ Updating the modpack means replacing the `.mrpack` in `assets/` and updating `pa
 > This hasn't been done end to end since the move to per-host secrets. Expect to adjust it.
 
 1. Add an entry to `local.servers` in `terraform/servers.tf`, then `tofu apply`. This creates the server with Ubuntu and adds its addresses to `nixos-vars.json`.
-2. Generate its SSH host key: `./scripts/new-host-key.sh <host>`. It prints an age key and a directory.
+2. Generate its age key: `./scripts/new-host-key.sh`. It prints the public key and a directory.
 3. Add the age key to `.sops.yaml`, plus a creation rule for `secrets/<host>.yaml` if it needs its own secrets. Then run `sops updatekeys secrets/common.yaml` (and any other file it should read).
 4. Create `nix/hosts/<host>/default.nix` with a new `networking.hostId` (`head -c4 /dev/urandom | od -A none -t x4`). The disk defaults to `/dev/sda` and the hardware config is shared, as every Hetzner VM is the same. Add `<host>.imports` to the hive in `flake.nix`, and the host to `hosts` in `secrets/registry.nix` for the files it reads.
 5. Install NixOS over the Ubuntu image:
