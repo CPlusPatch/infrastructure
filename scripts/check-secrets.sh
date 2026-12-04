@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Checks the sops files against the registry (secrets/registry.nix, passed as JSON):
-# every file holds exactly the registered keys, and is encrypted for exactly its hosts and the
-# admins, as .sops.yaml says. Key names and recipients are plaintext, so nothing is decrypted.
-#   check-secrets.sh <registry.json> <repository root>
+# Checks the sops files against secrets/registry.nix, see docs/secrets.md#checks.
+# Usage: check-secrets.sh <registry.json> <repository root>
 set -euo pipefail
 
 registry=$1

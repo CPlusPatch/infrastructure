@@ -35,10 +35,8 @@
     })
   (lib.filterAttrs (_: db: db.setupSql != null) databases);
 
-  # pgbackrest backs up to a single repo per run (repo1 unless --repo is given), so each
-  # repo needs its own jobs. Repos are numbered alphabetically: fastly=1, kleiner=2.
-  # Weekly full backups and daily incremental ones. kleiner's are offset from fastly's, as
-  # only one backup per stanza can run at a time
+  # pgbackrest backs up to one repo per run, numbered alphabetically (fastly=1, kleiner=2).
+  # kleiner's jobs are offset because only one backup per stanza can run at a time
   backupJobs = {
     full = {
       repo = 1;
@@ -76,8 +74,7 @@
       name = "upgrade-postgresql";
       runtimeInputs = [pkgs.util-linux pkgs.systemd pkgs.coreutils];
       text = ''
-        # upgrade-postgresql --check: dry run against the live cluster, changes nothing
-        # upgrade-postgresql:         stops PostgreSQL and upgrades it with pg_upgrade --link
+        # --check runs pg_upgrade --check against the live cluster and changes nothing
         old_data=${cfg.dataDir}
         old_bin=${cfg.finalPackage}/bin
         new_data=/var/lib/postgresql/${upgradeTo.psqlSchema}
@@ -135,8 +132,8 @@
       '';
     };
 in {
-  # The restic backups (Redis, ClickHouse...) run between pgBackRest's, which start at 00:00 and
-  # 03:00 and take up to ~35 minutes, rather than competing with them for freeman's 2 CPUs
+  # Between pgBackRest's backups (00:00 and 03:00, up to ~35 minutes each), so they don't
+  # compete for freeman's 2 CPUs
   services.backups = {
     schedule = "01:00";
     randomizedDelay = "90min";
@@ -164,8 +161,7 @@ in {
       "pgbackrest/repo2_cipher_pass" = {};
     };
 
-  # The module disallows s3-key/s3-key-secret and cipher-pass in the Nix config (would land
-  # in the store), so they reach pgBackRest through an EnvironmentFile
+  # The module refuses keys and cipher passes in the Nix config, as they'd land in the store
   sops.templates."pgbackrest-s3-env" = {
     owner = "pgbackrest";
     group = "pgbackrest";
@@ -184,7 +180,6 @@ in {
     enable = true;
 
     repos = {
-      # Primary S3 backup on Fastly eu-central
       fastly = {
         type = "s3";
         path = "/pgbackrest";
@@ -195,13 +190,11 @@ in {
         s3-uri-style = "path";
         # Retention is per repository, an unindexed retention-full only applies to repo1
         retention-full = 4;
-        # Incremental backups store the changed blocks instead of whole changed files (1 GB
-        # segments). Block incremental requires bundling, which also packs small files together
+        # Incremental backups store changed blocks of the 1 GB segments, which needs bundling
         bundle = true;
         block = true;
       };
 
-      # Secondary SFTP backup on kleiner
       kleiner = {
         type = "sftp";
         sftp-host = infra.kleiner.address;
@@ -236,18 +229,14 @@ in {
     settings = {
       # freeman has 2 CPUs, shared with PostgreSQL itself
       process-max = 2;
-      # Faster than the default gzip, and compresses better
       compress-type = "zst";
 
-      # archive-push fails whenever any repo fails, so that PostgreSQL keeps the WAL until
-      # every repo has it. Synchronously, that also stops WAL from reaching the other repos:
-      # kleiner being off for two weeks once left Fastly without WAL for two weeks. Async
-      # pushes every pending segment to each repo independently, so only kleiner falls behind
+      # Synchronous archive-push stops at the first failing repo, so an unreachable kleiner
+      # would leave Fastly without WAL. Async pushes to each repo independently
       archive-async = true;
       spool-path = "/var/spool/pgbackrest";
-      # Meanwhile PostgreSQL keeps the WAL. Past this much, pgbackrest drops it so the disk
-      # doesn't fill up, and kleiner can't restore past that point until its next full backup.
-      # Idle segments compress ~10x on ZFS, but busy ones don't, so it has to fit uncompressed
+      # WAL a down repo hasn't received, dropped past this to protect the disk. Busy segments
+      # don't compress on ZFS, so it has to fit uncompressed
       archive-push-queue-max = "8GiB";
       log-level-console = "warn";
       log-level-file = "off"; # journald captures all output
@@ -258,7 +247,6 @@ in {
     lib.mapAttrs' (name: job:
       lib.nameValuePair "pgbackrest-main-${name}" {
         serviceConfig = {
-          # S3 credentials, which the module doesn't allow in the Nix store
           EnvironmentFile = config.sops.templates."pgbackrest-s3-env".path;
           # stanza-create checks every repo and can't be limited to one, so don't let an
           # unreachable kleiner stop the backups to Fastly ("-" ignores failures)
@@ -300,15 +288,12 @@ in {
         '';
       };
 
-      # Compresses Synapse's state tables (state_groups_state), which otherwise only grow. Here
-      # rather than with Synapse, as the superuser connects through the socket without a password
-      # (the compressor only takes one on its command line). It works as the synapse role, so
-      # its own tables belong to Synapse
+      # Here rather than with Synapse so it connects as the superuser over the socket, since the
+      # compressor only takes a password on its command line. It works as the synapse role
       synapse-auto-compressor = {
         description = "Compress Synapse's state tables";
         requires = ["postgresql.target"];
         after = ["postgresql.target"];
-        # After the night's backups
         startAt = "04:00";
         serviceConfig = {
           Type = "oneshot";
@@ -329,8 +314,7 @@ in {
         };
       };
 
-      # Sets each role's password from its secret, so the databases can be recreated from
-      # this file alone. Runs on every boot and deploy, which also undoes manual changes
+      # Runs on every boot and deploy, so it also undoes manual password changes
       postgresql-set-passwords = {
         description = "Set PostgreSQL role passwords";
         wantedBy = ["multi-user.target"];
@@ -393,26 +377,23 @@ in {
       shared_preload_libraries = ["vchord" "pg_stat_statements"];
       track_io_timing = true;
 
-      # ZFS never writes part of a record, so pages can't be torn and full-page images in the
-      # WAL (~98% of it) are useless. Requires a recordsize of at least 8K (zroot/postgresql's is
-      # 32K), and PostgreSQL still writes them during backups. Being copy-on-write, ZFS also
-      # gains nothing from zero-filled or recycled WAL segments
+      # ZFS never tears a page with a recordsize of 8K or more (zroot/postgresql is 32K), and
+      # being copy-on-write gains nothing from zero-filled or recycled WAL segments
       full_page_writes = false;
       wal_init_zero = false;
       wal_recycle = false;
 
-      # Vacuum after 5% of a table changes rather than 20%, which for Misskey's notes means
-      # 400k instead of 1.5M dead rows
+      # 400k instead of 1.5M dead rows in Sharkey's notes before a vacuum
       autovacuum_vacuum_scale_factor = 0.05;
       autovacuum_vacuum_insert_scale_factor = 0.05;
 
-      # Override stanza name to main for legacy compat with old backup scripts
+      # The stanza is called main, not the module's default
       archive_command = lib.mkForce ''${lib.getExe pkgs.pgbackrest} --stanza=main archive-push "%p"'';
       archive_mode = "on";
       archive_timeout = "300";
 
-      # Every address, including Tailscale's whenever it comes up. The firewall only lets in
-      # the mesh and Tailscale, and the rules above only accept those too
+      # Includes Tailscale's address whenever it comes up. The firewall and the rules above
+      # only let in the mesh and Tailscale
       listen_addresses = lib.mkForce "*";
 
       # pgtune: 4 GB RAM, 2 CPUs, 100 connections, web workload, SSD. The cache size is
@@ -436,8 +417,8 @@ in {
   environment.systemPackages = [upgradePostgresql];
 
   systemd.tmpfiles.rules = [
-    # Lock directory for the backup jobs. PostgreSQL has a private /tmp, so archive-push uses
-    # its own, which is fine as archiving and backups take different locks
+    # Lock directory for the backup jobs. archive-push uses PostgreSQL's private /tmp, which is
+    # fine as it takes different locks
     "d /tmp/pgbackrest 1777 root root -"
     # Spool for async archive-push, which runs as postgres
     "d /var/spool/pgbackrest 0750 postgres postgres -"

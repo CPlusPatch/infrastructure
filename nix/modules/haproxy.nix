@@ -1,7 +1,5 @@
-# HAProxy as the HTTPS entry point: TLS termination with ACME certificates, routing by host
-# name, error pages and an optional bot challenge. Services add vhosts, rules and backends;
-# nix/services/haproxy.nix holds the site-wide policy
-# WARNING: This is easily the most complex module in this repo. It is a good idea to read the HAProxy documentation and understand how it works before trying to modify it. The module is designed to be flexible, but that flexibility comes at the cost of complexity.
+# HTTPS entry point: TLS with ACME certificates, routing by host name, error pages and a bot
+# challenge. Site-wide policy is in nix/services/haproxy.nix, see docs/architecture.md#https
 {
   config,
   lib,
@@ -10,9 +8,8 @@
 }: let
   cfg = config.modules.haproxy;
 
-  # Service rules for the https frontend, as a list of lines. Comments are dropped, as the
-  # lines get regrouped below. trim loses the store paths' context (e.g. pattern files), so
-  # it's added back, or those files wouldn't be built and copied
+  # Comments are dropped as the lines get regrouped below. trim loses the store paths' context
+  # (pattern files), so it's added back, or those files wouldn't be built
   aclSets = lib.attrValues cfg.earlyAcls ++ lib.attrValues cfg.acls;
   aclText = lib.concatStrings aclSets;
   aclLines = lib.filter (line: line != "" && !(lib.hasPrefix "#" line)) (
@@ -45,9 +42,8 @@
   protectedDomains = lib.mapAttrsToList (name: vhost: vhost.domain) (lib.filterAttrs (name: vhost: vhost.protected) cfg.vhosts);
   challenge = protectedDomains != [];
 
-  # The journal only gets notice and above: 5xx, connection errors (no response), responses whose
-  # headers took over 2 seconds except Matrix' long-polling /sync, and TLS 1.2 to see who still
-  # needs it. Every other request is lowered to info, which only requestLog receives
+  # Notice for the journal: 5xx, connection errors, headers over 2 seconds (except Matrix'
+  # long-polling /sync) and TLS 1.2. Everything else is info, which only requestLog receives
   logFormat = ''
     http-request set-log-level notice
     http-request capture req.hdr(Host) len 64

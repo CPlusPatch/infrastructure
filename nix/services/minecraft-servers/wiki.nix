@@ -33,14 +33,12 @@ in {
       "server-icon.png" = "${../../../assets/server-icon-wiki.png}";
     };
 
-    # Using collectFilesAt prevents an issue with mods that try to edit the mods folder
-    # # e.g. Sinytra Connector
+    # collectFilesAt lets mods that edit the mods folder (Sinytra Connector) work
     symlinks = filterOutMods (collectFilesAt wikiModpack "mods");
 
     package = pkgs.neoforgeServers.neoforge-1_21_1;
-    # 5 GiB leaves ~2 GiB for the system on this 8 GiB host. G1 with Aikar's flags, see
-    # https://docs.papermc.io/paper/aikars-flags: ZGC needs spare heap and maps it as shared
-    # memory that the kernel can't reclaim
+    # https://docs.papermc.io/paper/aikars-flags. Not ZGC: it needs spare heap and maps it as
+    # shared memory the kernel can't reclaim, and the host has 8 GiB
     jvmOpts = lib.concatStringsSep " " [
       "-Djava.net.preferIPv6Addresses=true"
       "-Xms5G"

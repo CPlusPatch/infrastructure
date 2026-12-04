@@ -102,11 +102,8 @@ in {
     '')
   ];
 
-  # Routed ahead of every vhost, so they never reach a service, and without telling them they're
-  # blocked, which would only make them come back disguised: scanners get an empty 404, as if
-  # there was nothing there, and crawlers a closed connection, like a network error. The drops
-  # aren't logged, they would fill the log. Each list is a file, as HAProxy's configuration
-  # lines have a length limit
+  # Ahead of every vhost and unlogged, see docs/banlist.md. Each list is a file, as HAProxy's
+  # config lines have a length limit
   modules.haproxy.earlyAcls.banlist = ''
     acl banned_path path -m reg -f ${patterns "paths" (map globToRegex banlist.paths)}
     acl banned_agent hdr(User-Agent) -m reg -i -f ${patterns "user-agents" [(caseInsensitive banlist.userAgents)]}

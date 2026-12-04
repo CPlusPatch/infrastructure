@@ -172,9 +172,8 @@
           annotations.summary = "Redis {{ $labels.instance }} is down";
         }
         {
-          # A segment is archived at least every 5 minutes (archive_timeout). Usually means a
-          # pgbackrest repo is unreachable: PostgreSQL keeps the WAL meanwhile, and drops it
-          # for that repo after archive-push-queue-max
+          # archive_timeout archives a segment at least every 5 minutes, so this usually means
+          # a pgbackrest repo is unreachable
           alert = "WalArchivingStalled";
           expr = "pg_stat_archiver_last_archive_age > 1800";
           labels.severity = "warning";

@@ -1,6 +1,5 @@
-# Network services that other hosts connect to. The host that runs a service declares its port,
-# and consumers read the address through `nodes.<host>.config.modules.endpoints.<name>`.
-# Their ports are open on the WireGuard mesh only. Prometheus scrapes the ones that set `metrics`
+# Services other hosts connect to, opened on the mesh only. See docs/architecture.md.
+# Prometheus scrapes the ones that set `metrics`
 {
   config,
   lib,

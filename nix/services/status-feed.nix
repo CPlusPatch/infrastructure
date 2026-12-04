@@ -1,6 +1,5 @@
-# Public status feed for cpluspatch.com's status board: a few fixed Prometheus queries written
-# to static.cpluspatch.com/status.json every 20 seconds. Prometheus itself stays private, as its
-# API runs any query and its labels hold private addresses, Redis URLs, unit names and mountpoints
+# Fixed Prometheus queries written to static.cpluspatch.com/status.json, so Prometheus stays
+# private. See docs/monitoring.md#public-status-feed
 {
   config,
   lib,

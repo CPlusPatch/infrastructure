@@ -1,6 +1,5 @@
-# Secrets by sops file. Each file is only encrypted for the hosts listed here, and each host
-# only declares the secrets it can decrypt. `nix flake check` compares this list with the
-# keys in each file and with the recipients in .sops.yaml
+# Secrets by sops file, and the hosts each file is encrypted for. `nix flake check` compares
+# this with the files and .sops.yaml, see docs/secrets.md#checks
 {
   # Backups
   common = {

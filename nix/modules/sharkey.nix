@@ -1,6 +1,5 @@
-# Sharkey, from the NixOS module nixpkgs removed on 2026-11-14 (with pkgs.sharkey).
-# Only the parts used here are kept: the service and its config file. The unit, user and
-# state directory are unchanged, so existing data keeps working.
+# The service and config file from nixpkgs' Sharkey module, which nixpkgs dropped on 2026-11-14.
+# Keep the unit, user and state directory names, or existing data is lost
 {
   config,
   lib,

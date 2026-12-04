@@ -83,9 +83,8 @@ in {
     };
   };
 
-  # The media is on the storage box, which is mounted on first access. Fail to start (and
-  # retry) while it's unreachable, rather than running without the photos. Not
-  # RequiresMountsFor, which would stop Immich whenever the idle share gets unmounted
+  # Fail and retry while the storage box is unreachable, rather than run without the photos.
+  # RequiresMountsFor would stop Immich whenever the idle automount unmounts
   systemd.services.immich-server.serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/test -d ${config.services.immich.mediaLocation}/library";
 
   # Add CAP_FOWNER to immich to prevent permission errors

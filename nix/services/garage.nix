@@ -42,9 +42,8 @@ in {
         s3_region = "eu-central";
       };
 
-      # Serves a bucket named after the Host header (a bucket alias, e.g. cdn.cpluspatch.com),
-      # for public media. root_domain is a made-up suffix, only HAProxy uses it: <bucket>.web.internal
-      # serves the bucket of that name, for paths that can't be aliases (cdn.cpluspatch.com/<bucket>/)
+      # Serves the bucket aliased to the Host header. HAProxy uses <bucket>.web.internal for
+      # buckets in a path (cdn.cpluspatch.com/<bucket>/), which can't be aliases
       s3_web = {
         bind_addr = endpoints.garage-web.address;
         root_domain = ".web.internal";
@@ -75,8 +74,7 @@ in {
     CPUWeight = 50;
   };
 
-  # Metadata and data in one dataset, so a snapshot captures both consistently. Backed up by
-  # restic from that snapshot: the blocks are immutable and deduplicate well, and restoring
-  # gives back the exact cluster, buckets and keys included
+  # Metadata and data share a dataset so one snapshot captures both. The blocks are immutable,
+  # so restic deduplicates them well, and a restore gives back buckets and keys too
   services.backups.jobs.garage.source = "/var/lib/garage";
 }

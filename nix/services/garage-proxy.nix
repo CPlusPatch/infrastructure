@@ -6,12 +6,8 @@
 }: let
   endpoints = nodes.eli.config.modules.endpoints;
 
-  # There was a migration from Fastly and Cloudflare R2 to self-hosted garage on eli,
-  # but the old domains are still in use. This code rewrites requests to the new domain
-  # and serves the same content, so old links don't break.
-  #
-  # cdn: Versia's media, was Fastly's. The bucket is versia-cpp. Verso's media is in the verso
-  # bucket, at the same domain
+  # Old Fastly and Cloudflare R2 domains, served from Garage on eli so links keep working.
+  # cdn: Versia's media (bucket versia-cpp) and Verso's (bucket verso)
   enableVersiaCdn = true;
   # mk-cdn: Sharkey's media, an R2 custom domain that isn't in the Terraform config. Also
   # needs `garage bucket alias misskey mk-cdn.cpluspatch.com` and detaching it from R2 first
