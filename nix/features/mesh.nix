@@ -61,6 +61,12 @@ in {
   # For clients that can't take an IPv6 address, like Immich
   networking.hosts = lib.mapAttrs' (name: address: lib.nameValuePair address ["${name}.mesh.internal"]) infra.mesh;
 
+  # Also in DNS, for clients that skip /etc/hosts, like Sharkey's cacheable-lookup
+  services.unbound.settings.server = {
+    local-zone = [''"mesh.internal." static''];
+    local-data = lib.mapAttrsToList (name: address: ''"${name}.mesh.internal. AAAA ${address}"'') infra.mesh;
+  };
+
   # Services bind mesh addresses before wg-mesh has them
   boot.kernel.sysctl."net.ipv6.ip_nonlocal_bind" = 1;
 }
