@@ -178,6 +178,8 @@
           pkgs.opentofu
           pkgs.sops
           pkgs.age
+          # Runs scripts/tag-banlist.py
+          pkgs.uv
         ];
       };
     });
