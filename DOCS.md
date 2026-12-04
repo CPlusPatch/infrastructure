@@ -22,7 +22,7 @@ Three Hetzner Cloud servers in Falkenstein (`fsn1`), all running NixOS on a sing
 
 | Host | Type | Private IP | Role |
 |------|------|------------|------|
-| `freeman` | cx23 | 10.0.1.1 | PostgreSQL 18, Redis, ClickHouse, InfluxDB, Prometheus, Alertmanager |
+| `freeman` | cx23 | 10.0.1.1 | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager |
 | `eli` | cx33 | 10.0.1.2 | Minecraft |
 | `faithplate` | cx33 | 10.0.1.3 | HAProxy and every public service |
 
@@ -143,7 +143,7 @@ nixpkgs dropped Sharkey on 2026-11-14, so its package comes from `nixpkgs-sharke
    colmena apply --on faithplate
    ```
 
-Domains that HAProxy serves through hand-written rules (`modules.haproxy.acls`) instead of a vhost, like Synapse's, go in `modules.haproxy.httpsDomains`, so the certificate check still covers them. HAProxy evaluates `http-request` rules before `use_backend` ones whatever their order, so the module groups the lines by directive and drops comments. Domains that aren't HTTPS at all, like the Factorio server, go straight into `modules.dns.domains`.
+Domains that HAProxy serves through hand-written rules (`modules.haproxy.acls`) instead of a vhost, like Synapse's, go in `modules.haproxy.httpsDomains`, so the certificate check still covers them. HAProxy evaluates `http-request` rules before `use_backend` ones whatever their order, so the module groups the lines by directive and drops comments. Domains that aren't HTTPS at all, like the Minecraft server, go straight into `modules.dns.domains`.
 
 ## Secrets
 

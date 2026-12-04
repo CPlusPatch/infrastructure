@@ -4,7 +4,6 @@
     ../../services/postgresql.nix
     ../../services/prometheus.nix
     ../../services/redis.nix
-    ../../services/influxdb.nix
   ];
 
   # 4 GiB of RAM shared by every database. PostgreSQL has its own 1 GiB buffer cache, so cap

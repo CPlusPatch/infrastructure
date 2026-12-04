@@ -14,7 +14,6 @@
 
     secrets."postgresql/nextcloud".owner = "nextcloud";
     secrets."s3/nextcloud/secret_key".owner = "nextcloud";
-    secrets."keycloak/nextcloud".owner = "nextcloud";
   };
 
   services.nextcloud = {

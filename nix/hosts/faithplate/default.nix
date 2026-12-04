@@ -17,7 +17,6 @@
     ../../services/verso.nix
     ../../services/static.nix
     ../../services/status-feed.nix
-    ../../services/factorio.nix
     ../../services/garage-proxy.nix
     ../../services/minecraft-proxy.nix
     ../../services/banlist.nix
@@ -39,8 +38,8 @@
     mountpoint = "/var/lib/matrix-synapse";
   };
 
-  # Firewall ports are opened by the modules that use them: HAProxy, the mail server, Factorio
-  # and the Minecraft proxy
+  # Firewall ports are opened by the modules that use them: HAProxy, the mail server and the
+  # Minecraft proxy
   networking = {
     # Generate with:
     # head -c4 /dev/urandom | od -A none -t x4

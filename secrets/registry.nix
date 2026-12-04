@@ -41,13 +41,8 @@
     secrets = [
       "acme/cloudflare_dns_token"
       "disks/fs-01b"
-      "factorio/password"
-      "fitbit/client_id"
-      "fitbit/client_secret"
-      "fitbit/influxdb_password"
       "grafana/secret_key"
       "keycloak/grafana"
-      "keycloak/nextcloud"
       "keycloak/synapse"
       "keycloak/versia"
       "keycloak/verso"
