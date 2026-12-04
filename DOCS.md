@@ -39,16 +39,39 @@ The hosts talk to each other over a WireGuard mesh (`nix/features/mesh.nix`, int
 Address = fd4b:3012:8da1:1::10/64
 PrivateKey = <wg genkey; its wg pubkey goes in nix/keys/wireguard-kleiner.pub>
 
-# One per server. Public keys from nix/keys/wireguard-<host>.pub, addresses from terraform/nixos-vars.json
-[Peer]
-PublicKey = <wireguard-freeman.pub>
+# Keys from nix/keys/wireguard-<host>.pub, endpoints from terraform/nixos-vars.json.
+# Each peer's AllowedIPs must be its own address: WireGuard gives an address to one peer only
+[Peer] # freeman
+PublicKey = 54yX2vetpo1SzH/d8TR9i6ldsd5EY9oJXX6KTavX2Ec=
 PresharedKey = <freeman-kleiner PSK>
 Endpoint = [2a01:4f8:1c17:738a::1]:51820
 AllowedIPs = fd4b:3012:8da1:1::1/128
 PersistentKeepalive = 25
+
+[Peer] # eli
+PublicKey = wsBvBvGSxbsYv4/ZRP3KkkNYnJX5XBqWfbyemyE0sFM=
+PresharedKey = <eli-kleiner PSK>
+Endpoint = [2a01:4f8:c013:e721::1]:51820
+AllowedIPs = fd4b:3012:8da1:1::2/128
+PersistentKeepalive = 25
+
+[Peer] # faithplate
+PublicKey = +uXPXh2R+6aeTyYRgrTEjh1d8+exz5h10JjOgTinpD4=
+PresharedKey = <faithplate-kleiner PSK>
+Endpoint = [2a01:4f8:c013:3f17::1]:51820
+AllowedIPs = fd4b:3012:8da1:1::3/128
+PersistentKeepalive = 25
 ```
 
-Then `systemctl enable --now wg-quick@wg-mesh`. `kleiner`'s own firewall has to let the servers' mesh addresses reach SSH and the media ports.
+Then `systemctl enable --now wg-quick@wg-mesh`, and open SSH and the media ports on `wg-mesh` in firewalld (only the servers can send on it):
+
+```bash
+firewall-cmd --permanent --new-zone=mesh
+firewall-cmd --permanent --zone=mesh --add-interface=wg-mesh
+firewall-cmd --permanent --zone=mesh --add-service=ssh
+firewall-cmd --permanent --zone=mesh --add-port={8096,5055,7878,8989}/tcp
+firewall-cmd --reload
+```
 
 > [!WARNING]
 > The servers are on grandfathered prices. Never change `server_type` in `terraform/servers.tf`: resizing moves the server to current pricing for good.
