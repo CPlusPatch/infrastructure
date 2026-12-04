@@ -176,7 +176,7 @@
     "13.83.237.176/28" # AS8075, Microsoft Corporation, US, cloud
     "13.200.0.0/13" # AS16509, Amazon.com, Inc, US, cloud
     "13.208.0.0/12" # AS16509, Amazon.com, Inc, US, cloud (and 1 more)
-    "13.224.0.0/12" # AS16509, Amazon.com, Inc, US, cloud (and 1 more)
+    "13.224.0.0/12" # AS16509, Amazon.com, Inc, US, cloud
     "14.1.112.0/22" # AS134963, Alibaba Cloud (Singapore) Private Limited, SG, cloud
     "14.102.227.0/24" # AS21859, Zenlayer Inc, US, hosting
     "14.137.132.0/22" # AS136907, HUAWEI CLOUDS, HK, cloud
@@ -405,13 +405,13 @@
     "45.81.130.0/23" # AS21859, Zenlayer Inc, US, hosting
     "45.119.5.0/24" # AS21859, Zenlayer Inc, US, hosting
     "45.124.252.0/22" # AS21859, Zenlayer Inc, US, hosting (and 1 more)
-    "45.128.144.0/23" # not routed, unrouted (and 1 more)
-    "45.131.176.0/23" # not routed, unrouted (and 1 more)
-    "45.132.236.0/23" # not routed, unrouted (and 1 more)
+    "45.128.144.0/23" # AS21859, Zenlayer Inc, US, hosting
+    "45.131.176.0/23" # AS21859, Zenlayer Inc, US, hosting
+    "45.132.236.0/23" # AS21859, Zenlayer Inc, US, hosting
     "45.133.176.0/24" # AS21859, Zenlayer Inc, US, hosting
-    "45.133.236.0/23" # not routed, unrouted (and 1 more)
-    "45.134.80.0/23" # not routed, unrouted (and 1 more)
-    "45.137.8.0/23" # not routed, unrouted (and 1 more)
+    "45.133.236.0/23" # AS21859, Zenlayer Inc, US, hosting
+    "45.134.80.0/23" # AS21859, Zenlayer Inc, US, hosting
+    "45.137.8.0/23" # AS21859, Zenlayer Inc, US, hosting
     "45.141.148.148/32" # AS44382, WhiteLabel Fiba Cloud Operation Company, LLC, US, hosting
     "45.151.141.0/24" # AS21859, Zenlayer Inc, US, hosting
     "45.155.158.0/24" # AS21859, Zenlayer Inc, US, hosting
@@ -433,7 +433,7 @@
     "47.52.0.0/16" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "47.56.0.0/15" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud (and 1 more)
     "47.74.0.0/15" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
-    "47.76.0.0/14" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud (and 1 more)
+    "47.76.0.0/14" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "47.80.0.0/13" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud (and 1 more)
     "47.88.0.0/16" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "47.89.0.0/18" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
@@ -723,7 +723,7 @@
     "84.75.216.0/24" # AS21859, Zenlayer Inc, US, hosting
     "85.189.5.0/24" # AS21859, Zenlayer Inc, US, hosting
     "85.189.11.0/24" # AS21859, Zenlayer Inc, US, hosting
-    "85.208.96.0/23" # AS209366, SEMrush CY LTD, CY, crawler (and 1 more)
+    "85.208.96.0/23" # AS209366, SEMrush CY LTD, CY, crawler
     "85.208.99.0/24" # AS209366, SEMrush CY LTD, CY, crawler
     "85.237.211.0/24" # AS21859, Zenlayer Inc, US, hosting
     "86.229.101.232/32" # AS3215, Orange S.A, FR, isp
@@ -803,7 +803,7 @@
     "101.46.64.0/19" # AS136907, HUAWEI CLOUDS, HK, cloud
     "101.46.128.0/17" # AS136907, HUAWEI CLOUDS, HK, cloud
     "101.55.23.0/24" # AS21859, Zenlayer Inc, US, hosting
-    "102.132.96.0/19" # AS32934, Facebook, Inc, US, company (and 2 more)
+    "102.132.96.0/19" # AS32934, Facebook, Inc, US, company (and 1 more)
     "102.177.183.0/24" # AS21859, Zenlayer Inc, US, hosting
     "102.221.188.0/22" # AS63293, Facebook, Inc, US, company
     "103.4.96.0/22" # AS32934, Facebook, Inc, US, company
@@ -860,7 +860,7 @@
     "104.234.86.0/24" # AS21859, Zenlayer Inc, US, hosting
     "104.234.161.0/24" # AS21859, Zenlayer Inc, US, hosting
     "104.234.211.0/24" # AS21859, Zenlayer Inc, US, hosting
-    "104.244.40.0/21" # AS13414, Twitter Inc, US, company (and 2 more)
+    "104.244.40.0/21" # AS13414, Twitter Inc, US, company (and 1 more)
     "104.250.45.0/24" # AS21859, Zenlayer Inc, US, hosting
     "107.20.236.150/32" # AS14618, Amazon.com, Inc, US, cloud
     "107.148.160.0/19" # AS21859, Zenlayer Inc, US, hosting
@@ -877,7 +877,7 @@
     "107.155.0.0/18" # AS21859, Zenlayer Inc, US, hosting (and 3 more)
     "107.158.45.0/24" # AS21859, Zenlayer Inc, US, hosting
     "107.173.160.128/26" # AS36352, HostPapa, US, hosting
-    "108.61.0.0/16" # AS20473, The Constant Company, LLC, US, hosting (and 1 more)
+    "108.61.0.0/16" # AS20473, The Constant Company, LLC, US, hosting
     "108.165.50.0/24" # AS21859, Zenlayer Inc, US, hosting
     "108.165.52.0/24" # AS21859, Zenlayer Inc, US, hosting
     "108.165.55.0/24" # AS21859, Zenlayer Inc, US, hosting
@@ -1768,7 +1768,7 @@
     "124.243.128.0/18" # AS136907, HUAWEI CLOUDS, HK, cloud
     "128.1.0.0/16" # AS21859, Zenlayer Inc, US, hosting (and 9 more)
     "128.14.0.0/16" # AS21859, Zenlayer Inc, US, hosting (and 7 more)
-    "129.134.0.0/16" # AS32934, Facebook, Inc, US, company (and 4 more)
+    "129.134.0.0/16" # AS32934, Facebook, Inc, US, company (and 3 more)
     "129.227.0.0/18" # AS21859, Zenlayer Inc, US, hosting (and 1 more)
     "129.227.64.0/19" # AS21859, Zenlayer Inc, US, hosting
     "129.227.96.0/23" # AS21859, Zenlayer Inc, US, hosting
@@ -1825,7 +1825,7 @@
     "144.225.88.0/24" # AS21859, Zenlayer Inc, US, hosting
     "146.103.69.0/24" # AS54994, Meteverse Limited, CA, hosting
     "146.174.128.0/18" # AS136907, HUAWEI CLOUDS, HK, cloud
-    "147.75.208.0/20" # not routed, unrouted
+    "147.75.208.0/20" # not routed
     "147.90.200.0/24" # AS21859, Zenlayer Inc, US, hosting
     "147.139.0.0/16" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud (and 1 more)
     "148.135.196.0/23" # AS21859, Zenlayer Inc, US, hosting
@@ -1920,7 +1920,7 @@
     "156.252.29.0/24" # AS21859, Zenlayer Inc, US, hosting
     "156.253.16.0/20" # AS136907, HUAWEI CLOUDS, HK, cloud
     "157.119.23.0/24" # AS21859, Zenlayer Inc, US, hosting
-    "157.240.0.0/16" # AS32934, Facebook, Inc, US, company (and 11 more)
+    "157.240.0.0/16" # AS32934, Facebook, Inc, US, company (and 10 more)
     "158.173.78.0/24" # AS21859, Zenlayer Inc, US, hosting
     "159.138.0.0/18" # AS136907, HUAWEI CLOUDS, HK, cloud
     "159.138.64.0/21" # AS136907, HUAWEI CLOUDS, HK, cloud
@@ -1987,7 +1987,7 @@
     "162.221.4.0/22" # AS21859, Zenlayer Inc, US, hosting
     "162.221.192.0/21" # AS21859, Zenlayer Inc, US, hosting
     "163.70.128.0/17" # AS32934, Facebook, Inc, US, company
-    "163.77.128.0/17" # not routed, unrouted (and 1 more)
+    "163.77.128.0/17" # AS32934, Facebook, Inc, US, company
     "163.114.128.0/20" # AS54115, Facebook Inc, US, company
     "163.227.179.31/32" # AS397032, SPARKED HOST LLC, US, hosting
     "164.18.240.0/24" # AS21859, Zenlayer Inc, US, hosting
@@ -2013,9 +2013,9 @@
     "170.33.76.0/22" # AS134963, Alibaba Cloud (Singapore) Private Limited, SG, cloud
     "170.33.80.0/22" # AS134963, Alibaba Cloud (Singapore) Private Limited, SG, cloud
     "170.33.84.0/24" # AS134963, Alibaba Cloud (Singapore) Private Limited, SG, cloud
-    "170.33.88.0/24" # not routed, unrouted
-    "170.33.90.0/24" # not routed, unrouted
-    "170.33.92.0/23" # not routed, unrouted
+    "170.33.88.0/24" # not routed
+    "170.33.90.0/24" # not routed
+    "170.33.92.0/23" # not routed
     "170.33.104.0/22" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "170.33.112.0/23" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "170.33.114.0/24" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
@@ -2144,7 +2144,7 @@
     "191.237.249.64/28" # AS8075, Microsoft Corporation, US, cloud
     "191.239.245.16/28" # AS8075, Microsoft Corporation, US, cloud
     "191.243.88.0/22" # AS28210, GIGA MAIS FIBRA TELECOMUNICACOES S.A, BR, isp
-    "192.44.68.0/23" # AS63194, Crashlytics, Inc, US, company (and 1 more)
+    "192.44.68.0/23" # AS63194, Crashlytics, Inc, US, company
     "192.48.236.0/23" # AS63179, Twitter Inc, US, company
     "192.67.236.0/22" # AS23918, NTT Australia Solutions Pty Ltd, AU, transit
     "192.133.76.0/22" # AS13414, Twitter Inc, US, company (and 1 more)
@@ -2170,7 +2170,7 @@
     "199.16.156.0/22" # AS13414, Twitter Inc, US, company
     "199.59.148.0/22" # AS13414, Twitter Inc, US, company
     "199.91.72.0/22" # AS21859, Zenlayer Inc, US, hosting
-    "199.96.56.0/21" # not routed, unrouted (and 1 more)
+    "199.96.56.0/21" # AS13414, Twitter Inc, US, company
     "199.182.233.0/24" # AS21859, Zenlayer Inc, US, hosting
     "199.182.234.0/23" # AS21859, Zenlayer Inc, US, hosting
     "199.182.236.0/23" # AS21859, Zenlayer Inc, US, hosting
@@ -2199,7 +2199,7 @@
     "203.167.22.0/24" # AS136907, HUAWEI CLOUDS, HK, cloud
     "203.217.0.0/24" # AS21859, Zenlayer Inc, US, hosting
     "204.15.20.0/22" # AS32934, Facebook, Inc, US, company
-    "204.80.180.0/24" # not routed, unrouted
+    "204.80.180.0/24" # not routed
     "204.115.128.0/21" # AS21859, Zenlayer Inc, US, hosting
     "205.186.79.0/24" # AS21859, Zenlayer Inc, US, hosting
     "205.204.96.0/19" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
@@ -2211,7 +2211,7 @@
     "209.101.51.0/24" # AS21859, Zenlayer Inc, US, hosting
     "209.101.60.0/24" # AS21859, Zenlayer Inc, US, hosting
     "209.177.80.0/20" # AS21859, Zenlayer Inc, US, hosting
-    "209.237.192.0/19" # not routed, unrouted (and 1 more)
+    "209.237.192.0/19" # AS63179, Twitter Inc, US, company
     "210.61.104.0/24" # AS21859, Zenlayer Inc, US, hosting
     "210.87.206.0/24" # AS135120, PROJECT ELIV, KR, hosting
     "211.56.131.0/24" # AS21859, Zenlayer Inc, US, hosting
@@ -2493,10 +2493,10 @@
     "2001:448a:2083:1ef0:5cbc:da37:b7d:44/128" # AS7713, PT Telekomunikasi Indonesia, ID, isp
     "2400:3200::/48" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "2400:3200:baba::/48" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
-    "2400:6680::/32" # not routed, unrouted (and 1 more)
+    "2400:6680::/32" # AS13414, Twitter Inc, US, company
     "2400:b200:4100::/46" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
     "2401:b180:4100::/48" # AS45102, Alibaba (US) Technology Co., Ltd, CN, cloud
-    "2401:db00::/32" # not routed, unrouted
+    "2401:db00::/32" # not routed
     "2403:8300:e00::/48" # AS21859, Zenlayer Inc, US, hosting
     "2403:8300:e02::/48" # AS21859, Zenlayer Inc, US, hosting
     "2403:8300:e04::/47" # AS21859, Zenlayer Inc, US, hosting
@@ -2564,7 +2564,7 @@
     "2600:1700:9f80:3500:c891:abd8:253a:4/128" # AS7018, AT&T Enterprises, LLC, US, isp
     "2602:fa5d::/47" # AS44382, WhiteLabel Fiba Cloud Operation Company, LLC, US, hosting
     "2602:fa87:1::/48" # AS397032, SPARKED HOST LLC, US, hosting
-    "2602:fed2:731a::/48" # not routed, unrouted
+    "2602:fed2:731a::/48" # not routed
     "2602:ffe4::/37" # AS21859, Zenlayer Inc, US, hosting (and 1 more)
     "2602:ffe4:800::/38" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c01::/48" # AS21859, Zenlayer Inc, US, hosting
@@ -2589,7 +2589,7 @@
     "2602:ffe4:c37::/48" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c3b::/48" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c3c::/48" # AS21859, Zenlayer Inc, US, hosting
-    "2602:ffe4:c3e::/48" # not routed, unrouted
+    "2602:ffe4:c3e::/48" # not routed
     "2602:ffe4:c40::/47" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c42::/48" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c44::/47" # AS21859, Zenlayer Inc, US, hosting
@@ -2608,7 +2608,7 @@
     "2602:ffe4:c72::/48" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c79::/48" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:c7a::/47" # AS21859, Zenlayer Inc, US, hosting
-    "2602:ffe4:c9c::/46" # AS21859, Zenlayer Inc, US, hosting (and 1 more)
+    "2602:ffe4:c9c::/46" # AS21859, Zenlayer Inc, US, hosting
     "2602:ffe4:ca0::/48" # AS21859, Zenlayer Inc, US, hosting
     "2604:980:1000::/36" # AS21859, Zenlayer Inc, US, hosting
     "2604:980:2000::/35" # AS21859, Zenlayer Inc, US, hosting
@@ -2625,12 +2625,12 @@
     "2604:980:e034::/47" # AS21859, Zenlayer Inc, US, hosting
     "2604:980:e03e::/48" # AS21859, Zenlayer Inc, US, hosting
     "2604:9a00:2010:a0bb:6::/128" # AS30633, Leaseweb USA, Inc, US, hosting
-    "2606:1f80::/32" # not routed, unrouted (and 1 more)
+    "2606:1f80::/32" # AS13414, Twitter Inc, US, company
     "2607:a400::/32" # AS21859, Zenlayer Inc, US, hosting
     "2620:0:1c00::/40" # AS32934, Facebook, Inc, US, company
     "2620:10d:c090::/44" # AS54115, Facebook Inc, US, company
     "2801:80:e0::/48" # AS136907, HUAWEI CLOUDS, HK, cloud
-    "2803:6080::/29" # not routed, unrouted
+    "2803:6080::/29" # not routed
     "2804:1568::/32" # AS263387, PLANET NET, BR, isp
     "2804:4724::/33" # AS267034, OPEN IT SOLUTIONS EIRELI, BR, isp
     "2804:56c::/32" # AS28210, GIGA MAIS FIBRA TELECOMUNICACOES S.A, BR, isp
@@ -2639,13 +2639,13 @@
     "2806:1090:cbff::/48" # AS8151, UNINET, MX, isp
     "2806:10a0:cbff::/48" # AS8151, UNINET, MX, isp
     "2a01:f2c0::/29" # AS62610, Zenlayer Inc, US, hosting
-    "2a03:2880::/29" # not routed, unrouted (and 7 more)
-    "2a03:83e0::/32" # not routed, unrouted
-    "2a04:9d40::/29" # not routed, unrouted (and 1 more)
+    "2a03:2880::/29" # AS32934, Facebook, Inc, US, company (and 6 more)
+    "2a03:83e0::/32" # not routed
+    "2a04:9d40::/29" # AS13414, Twitter Inc, US, company
     "2a05:2ac0::/29" # AS21859, Zenlayer Inc, US, hosting
     "2a07:db01:5::/48" # AS21859, Zenlayer Inc, US, hosting
     "2a0f:e844:8642::/48" # AS41095, IPTP LTD, GB, transit
-    "2a0f:e844:ffff::/48" # not routed, unrouted
+    "2a0f:e844:ffff::/48" # not routed
     "2a0f:e846:100::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a0f:e847:2::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
     "2a0f:e847:33::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
@@ -2659,7 +2659,7 @@
     "2a0f:ea44:22::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
     "2a0f:ea44:33::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a0f:ea44:55::/48" # AS6079, RCN, US, isp
-    "2a0f:ea44:8691::/48" # not routed, unrouted
+    "2a0f:ea44:8691::/48" # not routed
     "2a0f:ea45::/32" # AS205486, LUAN KLEBER GOMES FARIAS, BR, unknown
     "2a0f:ec00::/29" # AS6079, RCN, US, isp
     "2a0f:fc00::/29" # AS214216, HONG KONG NST LABS TECH CO., LIMITED, HK, hosting
@@ -2677,7 +2677,7 @@
     "2a10:3740::/29" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a10:37c0::/29" # AS9304, HGC Global Communications Limited, HK, isp
     "2a10:3840::/29" # AS9304, HGC Global Communications Limited, HK, isp
-    "2a10:4a00::/29" # AS214483, FiberPower LLC, US, unknown
+    "2a10:4a00::/29" # AS214483, FiberPower LLC, US, isp
     "2a10:4e00::/29" # AS6079, RCN, US, isp
     "2a10:5200::/29" # AS9304, HGC Global Communications Limited, HK, isp
     "2a10:5400::/29" # AS6079, RCN, US, isp
@@ -2687,14 +2687,14 @@
     "2a10:6500::/29" # AS6079, RCN, US, isp
     "2a10:6700::/29" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a10:67c2:1::/48" # AS41095, IPTP LTD, GB, transit
-    "2a10:67c2:2::/47" # not routed, unrouted (and 1 more)
+    "2a10:67c2:2::/47" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
     "2a10:67c2:d6::/48" # AS6079, RCN, US, isp
     "2a10:67c5:2::/48" # AS6079, RCN, US, isp
-    "2a10:67c6::/31" # AS60781, LeaseWeb Netherlands B.V, NL, hosting (and 1 more)
+    "2a10:67c6::/31" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a10:6840::/29" # AS9304, HGC Global Communications Limited, HK, isp
     "2a10:68c0::/32" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a10:68c5::/32" # AS9123, TimeWeb-AS JSC "TIMEWEB", RU, hosting
-    "2a10:68c6::/31" # not routed, unrouted
+    "2a10:68c6::/31" # not routed
     "2a10:6900::/29" # AS197992, DEFSOLUTION LLC, US, hosting
     "2a10:6b00::/29" # AS132337, ANSPL-AS-AP, SG, unknown
     "2a10:6d00::/29" # AS19318, Interserver, Inc, US, hosting
@@ -2705,7 +2705,7 @@
     "2a10:7500::/29" # AS6079, RCN, US, isp
     "2a10:7700::/29" # AS6079, RCN, US, isp
     "2a10:7900::/29" # AS402642, CRLML, US, unknown
-    "2a10:7b00::/29" # AS214483, FiberPower LLC, US, unknown
+    "2a10:7b00::/29" # AS214483, FiberPower LLC, US, isp
     "2a10:7d00::/29" # AS6079, RCN, US, isp
     "2a10:7f00::/29" # AS132337, ANSPL-AS-AP, SG, unknown
     "2a11:1200::/29" # AS6079, RCN, US, isp
@@ -2720,7 +2720,7 @@
     "2a11:5200::/29" # AS132337, ANSPL-AS-AP, SG, unknown
     "2a11:5c80::/29" # AS9304, HGC Global Communications Limited, HK, isp
     "2a11:6d40::/29" # AS6079, RCN, US, isp
-    "2a11:7440::/29" # not routed, unrouted
+    "2a11:7440::/29" # not routed
     "2a11:7a40::/29" # AS214216, HONG KONG NST LABS TECH CO., LIMITED, HK, hosting
     "2a11:8700::/29" # AS205544, Leaseweb UK Limited, GB, hosting
     "2a11:8880::/29" # AS28753, Leaseweb Deutschland GmbH, DE, hosting
@@ -2748,7 +2748,7 @@
     "2a12:ac43:acab::/48" # AS41095, IPTP LTD, GB, transit
     "2a12:ac43:baca::/48" # AS16509, Amazon.com, Inc, US, cloud
     "2a12:ac44:8426::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
-    "2a12:ac44:b5a9::/48" # not routed, unrouted
+    "2a12:ac44:b5a9::/48" # not routed
     "2a12:ac46:33::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a12:ac46:66::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a12:ac46:77::/48" # AS6079, RCN, US, isp
@@ -2768,12 +2768,12 @@
     "2a12:ecc0:158::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
     "2a12:ecc0:34a::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
     "2a12:ecc0:3e2::/48" # AS6079, RCN, US, isp
-    "2a12:ecc0:9213::/48" # not routed, unrouted
+    "2a12:ecc0:9213::/48" # not routed
     "2a12:ecc0:f8d9::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a12:ecc4:2213::/48" # AS41095, IPTP LTD, GB, transit
     "2a12:ecc5::/32" # AS25159, PJSC MegaFon, RU, mobile
     "2a12:ef00::/29" # AS214266, ZERODESK LTD, GB, hosting
-    "2a12:f540::/29" # AS214483, FiberPower LLC, US, unknown
+    "2a12:f540::/29" # AS214483, FiberPower LLC, US, isp
     "2a12:f5c0::/29" # AS47152, Fibersix Francesco Ascione trading as FIBERSIX, IT, isp
     "2a13:200::/29" # AS132337, ANSPL-AS-AP, SG, unknown
     "2a13:540::/29" # AS132337, ANSPL-AS-AP, SG, unknown
@@ -2781,8 +2781,8 @@
     "2a13:cc0::/29" # AS6079, RCN, US, isp
     "2a13:d40:1::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a13:d40:2::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
-    "2a13:d44::/30" # not routed, unrouted (and 1 more)
-    "2a13:f40::/29" # AS214483, FiberPower LLC, US, unknown
+    "2a13:d44::/30" # AS200489, Arkya Networks SAS, FR, unknown
+    "2a13:f40::/29" # AS214483, FiberPower LLC, US, isp
     "2a13:1380::/29" # AS28753, Leaseweb Deutschland GmbH, DE, hosting
     "2a13:18c0:1::/48" # AS30633, Leaseweb USA, Inc, US, hosting
     "2a13:18c0:100::/48" # AS25159, PJSC MegaFon, RU, mobile
@@ -2792,7 +2792,7 @@
     "2a13:18c6:11::/48" # AS212504, AdKyNet AdKyNet SAS, FR, hosting
     "2a13:18c6:99::/48" # AS41095, IPTP LTD, GB, transit
     "2a13:18c6:101::/48" # AS6079, RCN, US, isp
-    "2a13:18c6:5584::/48" # not routed, unrouted
+    "2a13:18c6:5584::/48" # not routed
     "2a13:18c6:8512::/48" # AS6079, RCN, US, isp
     "2a13:1940::/29" # AS6079, RCN, US, isp
     "2a13:2b40::/29" # AS19318, Interserver, Inc, US, hosting
@@ -2829,13 +2829,13 @@
     "2a13:8c86:10a::/48" # AS6079, RCN, US, isp
     "2a13:8c86:120::/48" # AS207461, host-industry HOSTING INDUSTRY LIMITED, GB, hosting
     "2a13:8c86:140::/48" # AS41095, IPTP LTD, GB, transit
-    "2a13:8c86:359::/48" # not routed, unrouted
+    "2a13:8c86:359::/48" # not routed
     "2a13:8f00::/29" # AS12389, PJSC Rostelecom, RU, isp
     "2a13:9080::/29" # AS19318, Interserver, Inc, US, hosting
     "2a13:9100::/29" # AS197992, DEFSOLUTION LLC, US, hosting
     "2a13:9180::/29" # AS6079, RCN, US, isp
     "2a13:9280::/32" # AS27411, Leaseweb USA, Inc, US, hosting
-    "2a13:9281:200::/48" # not routed, unrouted
+    "2a13:9281:200::/48" # not routed
     "2a13:9282:100::/48" # AS41095, IPTP LTD, GB, transit
     "2a13:9285:100::/48" # AS6079, RCN, US, isp
     "2a13:9287::/32" # AS9123, TimeWeb-AS JSC "TIMEWEB", RU, hosting
@@ -2853,10 +2853,10 @@
     "2a13:c900:55::/48" # AS41095, IPTP LTD, GB, transit
     "2a13:c900:120::/48" # AS6079, RCN, US, isp
     "2a13:c900:130::/48" # AS200546, Alexandre SAGE trading as VELYS SOFTWARE, FR, hosting
-    "2a13:c900:9876::/48" # not routed, unrouted
+    "2a13:c900:9876::/48" # not routed
     "2a13:c902::/32" # AS214652, Busan-Fibres ANQI CHEN, PW, unknown
     "2a13:c905::/32" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
-    "2a13:c906::/31" # not routed, unrouted
+    "2a13:c906::/31" # not routed
     "2a13:cf00::/29" # AS132337, ANSPL-AS-AP, SG, unknown
     "2a13:d100::/29" # AS28753, Leaseweb Deutschland GmbH, DE, hosting
     "2a13:d300::/29" # AS214216, HONG KONG NST LABS TECH CO., LIMITED, HK, hosting
@@ -2866,9 +2866,9 @@
     "2a13:e100:323::/48" # AS6079, RCN, US, isp
     "2a13:e102:1::/48" # AS6079, RCN, US, isp
     "2a13:e102:10::/48" # AS41095, IPTP LTD, GB, transit
-    "2a13:e102:d9a1::/48" # not routed, unrouted
+    "2a13:e102:d9a1::/48" # not routed
     "2a13:e103::/32" # AS9123, TimeWeb-AS JSC "TIMEWEB", RU, hosting
-    "2a13:e104::/32" # not routed, unrouted
+    "2a13:e104::/32" # not routed
     "2a13:e107:a::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a13:e107:44::/48" # AS60781, LeaseWeb Netherlands B.V, NL, hosting
     "2a13:f900::/29" # AS28753, Leaseweb Deutschland GmbH, DE, hosting
@@ -2892,15 +2892,15 @@
     "2a0b:21c1:602f::/48" # AS21859, Zenlayer Inc, US, hosting
     "2a10:3c0:3::/48" # AS21859, Zenlayer Inc, US, hosting
     "2a10:3c0:4::/47" # AS21859, Zenlayer Inc, US, hosting
-    "2a10:f781:10:cee0::/64" # not routed, unrouted
+    "2a10:f781:10:cee0::/64" # not routed
     "2a13:9500:aa::/48" # AS21859, Zenlayer Inc, US, hosting
-    "2c0f:ef78::/47" # not routed, unrouted
+    "2c0f:ef78::/47" # not routed
     "2c0f:ef78:3::/48" # AS63293, Facebook, Inc, US, company
     "2c0f:ef78:5::/48" # AS63293, Facebook, Inc, US, company
-    "2c0f:ef78:6::/48" # not routed, unrouted
+    "2c0f:ef78:6::/48" # not routed
     "2c0f:ef78:9::/48" # AS63293, Facebook, Inc, US, company
-    "2c0f:ef78:c::/46" # AS63293, Facebook, Inc, US, company (and 1 more)
+    "2c0f:ef78:c::/46" # AS63293, Facebook, Inc, US, company
     "2c0f:ef78:10::/47" # AS63293, Facebook, Inc, US, company
-    "2c0f:ef78:12::/48" # not routed, unrouted
+    "2c0f:ef78:12::/48" # not routed
   ];
 }
