@@ -1,11 +1,11 @@
-# Bans scrapers and vulnerability scanners listed in banlist.json: their addresses at the
+# Bans scrapers and vulnerability scanners listed in banlist-data.nix: their addresses at the
 # firewall, their paths, user agents and headers in HAProxy
 {
   lib,
   pkgs,
   ...
 }: let
-  banlist = lib.importJSON ./banlist.json;
+  banlist = import ./banlist-data.nix;
 
   isIpv6 = lib.hasInfix ":";
   ipv4 = lib.filter (ip: !isIpv6 ip) banlist.ips;
