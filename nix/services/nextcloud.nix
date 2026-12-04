@@ -86,7 +86,7 @@
         port = 3900;
         useSsl = false;
         region = "eu-central";
-        key = "GKbeae19624d31fa4a2f29319c";
+        key = "GK7ce678bc92fc0d915d746e42";
         secretFile = config.sops.secrets."s3/nextcloud/secret_key".path;
         usePathStyle = true;
       };
