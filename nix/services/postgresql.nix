@@ -187,9 +187,9 @@ in {
         sftp-private-key-file = config.sops.secrets."sftp/backup_private_key".path;
         sftp-host-key-check-type = "fingerprint";
         sftp-host-key-hash-type = "sha256";
-        # SHA-256 of kleiner's ECDSA host key, in hex:
+        # SHA-256 of kleiner's ECDSA P-384 host key (libssh2 has no ML-DSA), in hex:
         # ssh-keyscan -t ecdsa kleiner 2>/dev/null | awk '{print $3}' | base64 -d | sha256sum
-        sftp-host-fingerprint = "7750d245a9dbf20611239c9a97c7aeca229058eb44d77f869fa57a1a88361bc5";
+        sftp-host-fingerprint = "162aef51483f8b0b26a7ce3fc7d7f97ebe4d1f83fb4d9cdf5e473e5805cceeb0";
         retention-full = 4;
         bundle = true;
         block = true;

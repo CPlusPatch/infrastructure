@@ -19,6 +19,10 @@ Postfix uses one set of groups and TLS 1.3 suites for receiving and sending, and
 
 When sending, Postfix uses DANE: if the receiving domain publishes TLSA records signed with DNSSEC, Postfix requires TLS and a certificate that matches them. Every host resolves through a local Unbound that validates DNSSEC (`nix/features/resolver.nix`), and it's the only resolver, so a forged answer can't skip DANE.
 
+## SSH
+
+sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, and only the ciphers `aes256-gcm@openssh.com` and `chacha20-poly1305@openssh.com`. Every host has an `ssh-mldsa44-ed25519` host key, and the hosts pin kleiner's (`nix/keys/kleiner-host.pub`).
+
 ## Certificates
 
 Every Let's Encrypt certificate uses a P-384 key (`security.acme.defaults.keyType` in `nix/hosts/base/default.nix`), and Let's Encrypt signs its chain with SHA-384. Let's Encrypt doesn't issue post-quantum certificates yet.
