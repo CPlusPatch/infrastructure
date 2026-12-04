@@ -1,19 +1,33 @@
 {
   config,
   nodes,
+  pkgs,
   ...
 }: let
   # Databases on freeman
   db = nodes.freeman.config.services;
   pg = config.modules.databases.postgresql.grafana;
+  ch = config.modules.databases.clickhouse.grafana;
 in {
   modules.databases.postgresql.grafana.password = config.sops.secrets."postgresql/grafana";
+  modules.databases.clickhouse.grafana = {
+    password = config.sops.secrets."clickhouse/grafana_password";
+    grants = ["GRANT SELECT ON haproxy.*"];
+  };
 
   sops = {
     secrets."grafana/secret_key".owner = "grafana";
     secrets."postgresql/grafana".owner = "grafana";
+    secrets."clickhouse/grafana_password".owner = "grafana";
     secrets."keycloak/grafana".owner = "grafana";
   };
+
+  # Linked into the plugin directory: declarativePlugins would replace it and drop the core
+  # datasources (Prometheus, PostgreSQL) that Grafana preinstalls there
+  systemd.tmpfiles.rules = map (plugin: "L+ ${config.services.grafana.dataDir}/plugins/${plugin.pname} - - - - ${plugin}") [
+    pkgs.grafanaPlugins.grafana-clickhouse-datasource
+    pkgs.marcusolsson-hourly-heatmap-panel
+  ];
 
   services.grafana = {
     enable = true;
@@ -54,6 +68,20 @@ in {
               prometheusType = "Prometheus";
               prometheusVersion = db.prometheus.package.version;
             };
+          }
+          {
+            name = "clickhouse";
+            uid = "clickhouse";
+            type = "grafana-clickhouse-datasource";
+            jsonData = {
+              # The plugin puts the host in the URL as is, so an IPv6 address needs its brackets
+              host = "[${ch.host}]";
+              inherit (ch) port;
+              protocol = "http";
+              username = "grafana";
+              defaultDatabase = "haproxy";
+            };
+            secureJsonData.password = "$__file{${config.sops.secrets."clickhouse/grafana_password".path}}";
           }
         ];
       };

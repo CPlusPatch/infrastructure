@@ -1,0 +1,1134 @@
+{
+	"uid": "bot-hunting",
+	"title": "Bot hunting",
+	"description": "Requests through HAProxy that the banlist let through, by network, user agent and address, to find bots to ban. Click a value to narrow the dashboard to it. From the request log in ClickHouse, kept 30 days",
+	"tags": ["infra"],
+	"timezone": "browser",
+	"editable": false,
+	"graphTooltip": 1,
+	"refresh": "",
+	"time": {
+		"from": "now-24h",
+		"to": "now"
+	},
+	"schemaVersion": 41,
+	"version": 1,
+	"templating": {
+		"list": [
+			{
+				"name": "host",
+				"label": "Domain",
+				"type": "query",
+				"datasource": {
+					"type": "grafana-clickhouse-datasource",
+					"uid": "clickhouse"
+				},
+				"query": "SELECT DISTINCT host FROM haproxy.requests WHERE time > now() - INTERVAL 7 DAY ORDER BY host",
+				"definition": "SELECT DISTINCT host FROM haproxy.requests WHERE time > now() - INTERVAL 7 DAY ORDER BY host",
+				"refresh": 2,
+				"multi": true,
+				"includeAll": true,
+				"current": {
+					"selected": true,
+					"text": ["All"],
+					"value": ["$__all"]
+				},
+				"sort": 1
+			},
+			{
+				"name": "search",
+				"label": "User agent, network, AS number or address",
+				"type": "textbox",
+				"query": "",
+				"current": {
+					"text": "",
+					"value": ""
+				}
+			}
+		]
+	},
+	"annotations": {
+		"list": [
+			{
+				"builtIn": 1,
+				"datasource": {
+					"type": "grafana",
+					"uid": "-- Grafana --"
+				},
+				"enable": true,
+				"hide": true,
+				"iconColor": "rgba(0, 211, 255, 1)",
+				"name": "Annotations & Alerts",
+				"type": "dashboard"
+			}
+		]
+	},
+	"links": [
+		{
+			"title": "Dashboards",
+			"type": "dashboards",
+			"tags": ["infra"],
+			"asDropdown": true,
+			"includeVars": false,
+			"keepTime": true
+		}
+	],
+	"panels": [
+		{
+			"id": 1,
+			"type": "row",
+			"title": "Overview",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 0,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 2,
+			"type": "stat",
+			"title": "Requests",
+			"description": "Requests that reached a service in the selected range",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT count() FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 1,
+				"w": 6,
+				"h": 4
+			}
+		},
+		{
+			"id": 3,
+			"type": "stat",
+			"title": "Clients",
+			"description": "Distinct addresses",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT uniq(ip) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 6,
+				"y": 1,
+				"w": 6,
+				"h": 4
+			}
+		},
+		{
+			"id": 4,
+			"type": "stat",
+			"title": "Networks",
+			"description": "Distinct AS numbers",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT uniq(asn) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 1,
+				"w": 6,
+				"h": 4
+			}
+		},
+		{
+			"id": 5,
+			"type": "stat",
+			"title": "Self-declared bot requests",
+			"description": "Requests whose user agent says it's a bot or a script library, and that the banlist let through",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT countIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)')) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 18,
+				"y": 1,
+				"w": 6,
+				"h": 4
+			}
+		},
+		{
+			"id": 6,
+			"type": "row",
+			"title": "Traffic authors",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 5,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 7,
+			"type": "table",
+			"title": "Top networks",
+			"description": "Networks by request count. Crawlers hiding as browsers show up as hosting providers with a high browser share and many requests per address",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(ip) AS Clients, round(count() / uniq(ip)) AS `Per client`, uniq(user_agent) AS `User agents`, countIf(user_agent LIKE 'Mozilla/%') / count() AS `Browser share`, countIf(status = 404) / count() AS `404 share` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn, as_name, country ORDER BY Requests DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "AS"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this AS",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 80
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Network"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this network",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 300
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Country"
+						},
+						"properties": [
+							{
+								"id": "custom.width",
+								"value": 100
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Browser share"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "percentunit"
+							},
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "basic",
+									"valueDisplayMode": "text"
+								}
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "max",
+								"value": 1
+							},
+							{
+								"id": "color",
+								"value": {
+									"mode": "continuous-GrYlRd"
+								}
+							},
+							{
+								"id": "custom.width",
+								"value": 130
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "404 share"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "percentunit"
+							},
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "basic",
+									"valueDisplayMode": "text"
+								}
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "max",
+								"value": 1
+							},
+							{
+								"id": "color",
+								"value": {
+									"mode": "continuous-GrYlRd"
+								}
+							},
+							{
+								"id": "custom.width",
+								"value": 130
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 6,
+				"w": 24,
+				"h": 10
+			}
+		},
+		{
+			"id": 8,
+			"type": "table",
+			"title": "Top user agents",
+			"description": "User agents by request count, with how many addresses and networks send them",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, uniq(asn) AS Networks, topK(1)(as_name)[1] AS `Main network`, countIf(status >= 400) / count() AS `Error share`, max(time) AS `Last seen` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "User agent"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this user agent",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 520
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Error share"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "percentunit"
+							},
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "basic",
+									"valueDisplayMode": "text"
+								}
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "max",
+								"value": 1
+							},
+							{
+								"id": "color",
+								"value": {
+									"mode": "continuous-GrYlRd"
+								}
+							},
+							{
+								"id": "custom.width",
+								"value": 130
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Main network"
+						},
+						"properties": [
+							{
+								"id": "custom.width",
+								"value": 240
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 16,
+				"w": 24,
+				"h": 10
+			}
+		},
+		{
+			"id": 9,
+			"type": "table",
+			"title": "Top addresses",
+			"description": "Single addresses by request count",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT toString(ip) AS Address, asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(path) AS Paths, uniq(host) AS Domains, countIf(status = 404) AS `404s`, topK(1)(user_agent)[1] AS `Main user agent` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY ip, asn, as_name, country ORDER BY Requests DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Address"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this address",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 280
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "AS"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this AS",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 80
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Network"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this network",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 300
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Country"
+						},
+						"properties": [
+							{
+								"id": "custom.width",
+								"value": 100
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 26,
+				"w": 24,
+				"h": 10
+			}
+		},
+		{
+			"id": 10,
+			"type": "row",
+			"title": "Bot signals",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 36,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 11,
+			"type": "table",
+			"title": "Self-declared bots",
+			"description": "User agents naming a bot, crawler or script library that the banlist doesn't block",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "User agent"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this user agent",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 520
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 37,
+				"w": 12,
+				"h": 10
+			}
+		},
+		{
+			"id": 12,
+			"type": "table",
+			"title": "robots.txt readers",
+			"description": "Whoever asks for robots.txt is a crawler. Banned ones are left out, they get a deny-all file",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(host) AS Domains, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND path = '/robots.txt' GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "User agent"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this user agent",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 520
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 37,
+				"w": 12,
+				"h": 10
+			}
+		},
+		{
+			"id": 13,
+			"type": "table",
+			"title": "Scanner candidates",
+			"description": "Addresses that got 404s on many different paths, a sign of vulnerability scanning",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT toString(ip) AS Address, as_name AS Network, uniq(path) AS `404 paths`, count() AS `404s`, arrayStringConcat(topK(5)(path), ' ') AS `Common paths` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY ip, as_name HAVING `404 paths` >= 10 ORDER BY `404 paths` DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Address"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this address",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 280
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Network"
+						},
+						"properties": [
+							{
+								"id": "links",
+								"value": [
+									{
+										"title": "Show this network",
+										"url": "/d/bot-hunting/bot-hunting?var-search=${__value.raw}&var-host=${host}&${__url_time_range}"
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 300
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 47,
+				"w": 12,
+				"h": 10
+			}
+		},
+		{
+			"id": 14,
+			"type": "table",
+			"title": "Top 404 paths",
+			"description": "Missing paths asked for by several addresses, candidates for the banlist's paths",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 1,
+					"queryType": "table",
+					"rawSql": "SELECT path AS Path, count() AS Requests, uniq(ip) AS Clients, uniq(host) AS Domains FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY path HAVING Clients >= 3 ORDER BY Clients DESC LIMIT 50",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto",
+						"filterable": true
+					},
+					"noValue": "Nothing yet"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Path"
+						},
+						"properties": [
+							{
+								"id": "custom.width",
+								"value": 360
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 47,
+				"w": 12,
+				"h": 10
+			}
+		},
+		{
+			"id": 15,
+			"type": "row",
+			"title": "Over time",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 57,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 16,
+			"type": "timeseries",
+			"title": "Requests by network",
+			"description": "The 10 networks with the most requests in the range",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 0,
+					"queryType": "timeseries",
+					"rawSql": "SELECT $__timeInterval(time) AS t, as_name, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND asn IN (SELECT asn FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn ORDER BY count() DESC LIMIT 10) GROUP BY t, as_name ORDER BY t",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"custom": {
+						"drawStyle": "bars",
+						"fillOpacity": 70,
+						"lineWidth": 1,
+						"showPoints": "never",
+						"stacking": {
+							"mode": "normal"
+						},
+						"axisSoftMin": 0
+					},
+					"color": {
+						"mode": "palette-classic"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["sum"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 58,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 17,
+			"type": "timeseries",
+			"title": "Browsers, bots and others",
+			"description": "Browser: a Mozilla/ user agent. Bot: names a bot or a script library. Other: anything else, including empty",
+			"datasource": {
+				"type": "grafana-clickhouse-datasource",
+				"uid": "clickhouse"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "grafana-clickhouse-datasource",
+						"uid": "clickhouse"
+					},
+					"editorType": "sql",
+					"format": 0,
+					"queryType": "timeseries",
+					"rawSql": "SELECT $__timeInterval(time) AS t, multiIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)'), 'Bot', user_agent LIKE 'Mozilla/%', 'Browser', 'Other') AS kind, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY t, kind ORDER BY t",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"custom": {
+						"drawStyle": "bars",
+						"fillOpacity": 70,
+						"lineWidth": 1,
+						"showPoints": "never",
+						"stacking": {
+							"mode": "normal"
+						},
+						"axisSoftMin": 0
+					},
+					"color": {
+						"mode": "palette-classic"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["sum"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 58,
+				"w": 12,
+				"h": 8
+			}
+		}
+	]
+}

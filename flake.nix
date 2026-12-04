@@ -87,6 +87,7 @@
             versia-fe.overlays.default
             (final: prev: {
               cpluspatch-pages = final.callPackage ./nix/packages/pages/package.nix {};
+              marcusolsson-hourly-heatmap-panel = final.callPackage ./nix/packages/marcusolsson-hourly-heatmap-panel/package.nix {};
               # stupid fucking piece of shit software
               versia-server = prev.versia-server.overrideAttrs (old: {
                 node_modules = old.node_modules.overrideAttrs {
