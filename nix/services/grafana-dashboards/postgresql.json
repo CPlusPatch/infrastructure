@@ -607,8 +607,8 @@
 		{
 			"id": 9,
 			"type": "stat",
-			"title": "Archive failures (24h)",
-			"description": "Failed archive-push attempts in the last day. PostgreSQL retries, so look at the last archive time too",
+			"title": "Archive failures",
+			"description": "Failed archive-push attempts in the selected range. PostgreSQL retries, so look at the last archive time too",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "eegmzxgejop34d"
@@ -619,7 +619,7 @@
 						"type": "prometheus",
 						"uid": "eegmzxgejop34d"
 					},
-					"expr": "increase(pg_stat_archiver_failed_count[24h])",
+					"expr": "increase(pg_stat_archiver_failed_count[$__range])",
 					"legendFormat": "",
 					"refId": "A",
 					"instant": true,
