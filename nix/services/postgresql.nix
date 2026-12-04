@@ -343,7 +343,10 @@ in {
           LoadCredential = lib.mapAttrsToList (role: secret: "${role}:${config.sops.secrets.${secret}.path}") roles;
         };
         script = lib.concatMapStrings (role: ''
-          psql -d postgres -v ON_ERROR_STOP=1 -v password="$(< "$CREDENTIALS_DIRECTORY/${role}")" <<'EOF'
+          # The password stays off the command line, and pg_stat_statements would store it as text
+          psql -d postgres -v ON_ERROR_STOP=1 <<'EOF'
+            \set password `cat "$CREDENTIALS_DIRECTORY/${role}"`
+            SET pg_stat_statements.track_utility = off;
             ALTER ROLE "${role}" WITH PASSWORD :'password';
           EOF
         '') (lib.attrNames roles);
