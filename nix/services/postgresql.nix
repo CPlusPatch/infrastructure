@@ -161,17 +161,23 @@ in {
         owner = "pgbackrest";
         mode = "0440";
       };
+      "pgbackrest/repo1_cipher_pass" = {};
+      "pgbackrest/repo2_cipher_pass" = {};
     };
 
-  # The module disallows s3-key/s3-key-secret in the Nix config (would land in the store),
-  # so they reach pgBackRest through an EnvironmentFile
+  # The module disallows s3-key/s3-key-secret and cipher-pass in the Nix config (would land
+  # in the store), so they reach pgBackRest through an EnvironmentFile
   sops.templates."pgbackrest-s3-env" = {
     owner = "pgbackrest";
     group = "pgbackrest";
     mode = "0440";
+    # archive-push runs inside PostgreSQL and only reads the file when it starts
+    restartUnits = ["postgresql.service"];
     content = ''
       PGBACKREST_REPO1_S3_KEY=${config.sops.placeholder."s3/backups/access_key_id"}
       PGBACKREST_REPO1_S3_KEY_SECRET=${config.sops.placeholder."s3/backups/secret_key"}
+      PGBACKREST_REPO1_CIPHER_PASS=${config.sops.placeholder."pgbackrest/repo1_cipher_pass"}
+      PGBACKREST_REPO2_CIPHER_PASS=${config.sops.placeholder."pgbackrest/repo2_cipher_pass"}
     '';
   };
 
@@ -182,7 +188,8 @@ in {
       # Primary S3 backup on Fastly eu-central
       fastly = {
         type = "s3";
-        path = "/postgresql";
+        path = "/pgbackrest";
+        cipher-type = "aes-256-cbc";
         s3-bucket = "backups";
         s3-region = "eu-central";
         s3-endpoint = "eu-central.object.fastlystorage.app";
@@ -200,7 +207,8 @@ in {
         type = "sftp";
         sftp-host = infra.kleiner.address;
         sftp-host-user = "jessew";
-        path = "/mnt/HDD1/Backups/Infra/postgresql";
+        path = "/mnt/HDD1/Backups/Infra/pgbackrest";
+        cipher-type = "aes-256-cbc";
         sftp-private-key-file = config.sops.secrets."sftp/backup_private_key".path;
         sftp-host-key-check-type = "fingerprint";
         sftp-host-key-hash-type = "sha256";

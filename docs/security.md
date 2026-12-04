@@ -48,5 +48,6 @@ The sops files in `secrets/` are encrypted only to post-quantum age keys (`age1p
 | What                    | Algorithm                                  |
 | ----------------------- | ------------------------------------------ |
 | Backups (restic)        | AES-256, see [Backups](../DOCS.md#backups) |
+| PostgreSQL backups      | AES-256 (pgBackRest)                       |
 | Local account passwords | yescrypt                                   |
 | Mail account passwords  | bcrypt                                     |

@@ -297,7 +297,7 @@ One job is special: `immich-media` backs up the photos on the Hetzner storage bo
 > [!WARNING]
 > One trap: services with `DynamicUser` keep their data in `/var/lib/private/<name>`, and `/var/lib/<name>` is only a symlink. restic stores a symlink as a symlink, so the source must be the real directory. This went unnoticed for months on three services.
 
-**PostgreSQL on `freeman` (pgBackRest).** WAL is archived continuously to both repositories, so a restore can go to any point in time. Full backups run on Sundays and incremental ones the other days: repo 1 (Fastly S3, `/postgresql`) at midnight, repo 2 (`kleiner`) at 03:00. Each repository keeps 4 full backups, so about a month of history.
+**PostgreSQL on `freeman` (pgBackRest).** WAL is archived continuously to both repositories, so a restore can go to any point in time. Full backups run on Sundays and incremental ones the other days: repo 1 (Fastly S3, `/pgbackrest`) at midnight, repo 2 (`kleiner`) at 03:00. Each repository keeps 4 full backups, so about a month of history. Both are encrypted with AES-256, each with its own passphrase from sops (`pgbackrest/repo1_cipher_pass`, `repo2_cipher_pass` in `secrets/freeman.yaml`), so a restore on a new host needs the admin age key.
 
 Archiving is asynchronous, so each repository receives WAL independently: when `kleiner` is off, Fastly stays current and PostgreSQL keeps the WAL `kleiner` hasn't received yet. Past 8 GiB (`archive-push-queue-max`) that WAL is dropped to protect the disk, and `kleiner` can't restore past that point until its next full backup. `WalArchivingStalled` fires after 30 minutes without archiving, and the backup jobs to Fastly still run while `kleiner` is unreachable.
 
@@ -338,7 +338,7 @@ Then stop the service, move its directory aside, copy the restored one into plac
 
 `immich-media` has no snapshot prefix: `restic-s3-immich-media restore latest --target /tmp/restore` gives `/tmp/restore/mnt/fs-01b/immich`.
 
-**PostgreSQL on `freeman`.** pgBackRest needs the S3 credentials from the environment file. Without them, even `info` fails. Open a shell as `postgres` with them loaded:
+**PostgreSQL on `freeman`.** pgBackRest needs the S3 credentials and the repositories' passphrases from the environment file. Without them, even `info` fails. Open a shell as `postgres` with them loaded:
 
 ```bash
 sudo -u postgres bash

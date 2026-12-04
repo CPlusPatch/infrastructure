@@ -88,6 +88,8 @@
     hosts = ["freeman"];
     secrets = [
       "ntfy/topic"
+      "pgbackrest/repo1_cipher_pass"
+      "pgbackrest/repo2_cipher_pass"
       "postgresql/root"
       "wireguard/private_key"
       "wireguard/psk/freeman-kleiner"
