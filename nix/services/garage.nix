@@ -1,15 +1,17 @@
 {
   config,
   pkgs,
-  infra,
   ...
 }: let
-  address = infra.ips.${config.networking.hostName};
   endpoints = config.modules.endpoints;
 in {
   modules.endpoints = {
     garage-s3.port = 3900;
     garage-web.port = 3902;
+    garage-admin = {
+      port = 3903;
+      metrics.job = "garage";
+    };
   };
 
   sops.templates."garage.env" = {
@@ -49,7 +51,7 @@ in {
       };
 
       # No admin token: Prometheus on freeman only needs /metrics, which is tokenless on the private network
-      admin.api_bind_addr = "${address}:3903";
+      admin.api_bind_addr = endpoints.garage-admin.address;
     };
   };
 

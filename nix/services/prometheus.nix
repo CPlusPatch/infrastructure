@@ -11,7 +11,6 @@
   faithplate = nodes.faithplate.config;
   redisInstances = lib.foldl' (all: node: all // node.config.modules.databases.redis) {} (lib.attrValues nodes);
   minecraftPort = nodes.eli.config.modules.endpoints.minecraft.port;
-  synapseMetricsPort = (lib.findFirst (listener: listener.type == "metrics") null faithplate.services.matrix-synapse.settings.listeners).port;
   mailHost = faithplate.mailserver.fqdn;
 
   # Each probe opens a connection (most with a TLS handshake), so probe less often than the
@@ -213,6 +212,23 @@
       ];
     }
   ];
+
+  # Endpoints with `metrics` on every node, one job each. Labelled by host name instead of address
+  scraped = lib.concatLists (lib.mapAttrsToList (
+      host: node:
+        map (endpoint: {inherit host endpoint;}) (lib.filter (endpoint: endpoint.metrics != null) (lib.attrValues node.config.modules.endpoints))
+    )
+    nodes);
+
+  metricsJobs = lib.mapAttrsToList (job: targets: {
+    job_name = job;
+    static_configs =
+      map (target: {
+        targets = [target.endpoint.address];
+        labels = {instance = target.host;} // target.endpoint.metrics.labels;
+      })
+      targets;
+  }) (lib.groupBy (target: target.endpoint.metrics.job) scraped);
 in {
   modules.endpoints.prometheus.port = cfg.port;
 
@@ -231,135 +247,87 @@ in {
     retentionTime = "90d";
     extraFlags = ["--storage.tsdb.retention.size=5GB"];
 
-    scrapeConfigs = [
-      {
-        job_name = "node";
-        # Labelled by hostname instead of address
-        static_configs =
-          lib.mapAttrsToList (host: ip: {
-            targets = ["${ip}:${toString cfg.exporters.node.port}"];
-            labels.instance = host;
-          })
-          ips;
-      }
-      {
-        job_name = "garage";
-        static_configs = [
-          {
-            targets = [nodes.eli.config.services.garage.settings.admin.api_bind_addr];
-            labels.instance = "eli";
-          }
-        ];
-      }
-      {
-        job_name = "haproxy";
-        static_configs = [
-          {
-            targets = ["${ips.faithplate}:${toString faithplate.modules.haproxy.metrics.port}"];
-            labels.instance = "faithplate";
-          }
-        ];
-      }
-      {
-        job_name = "postgres";
-        static_configs = [
-          {
-            targets = ["localhost:${toString cfg.exporters.postgres.port}"];
-            labels.instance = "freeman";
-          }
-        ];
-      }
-      {
-        # Labels expected by Synapse's official dashboard
-        job_name = "synapse";
-        static_configs = [
-          {
-            targets = ["${ips.faithplate}:${toString synapseMetricsPort}"];
-            labels = {
-              instance = "cpluspatch.dev";
-              job = "master";
-              index = "1";
-            };
-          }
-        ];
-      }
-      {
-        job_name = "clickhouse";
-        static_configs = [
-          {
-            targets = ["${ips.freeman}:${toString config.services.clickhouse.serverConfig.prometheus.port}"];
-            labels.instance = "freeman";
-          }
-        ];
-      }
-      {
-        job_name = "redis";
-        metrics_path = "/scrape";
-        static_configs = [{targets = redisTargets;}];
-        relabel_configs = [
-          {
-            source_labels = ["__address__"];
-            target_label = "__param_target";
-          }
-          {
-            source_labels = ["__param_target"];
-            target_label = "instance";
-          }
-          {
-            target_label = "__address__";
-            replacement = "127.0.0.1:${toString cfg.exporters.redis.port}";
-          }
-        ];
-      }
-      {
-        job_name = "blackbox-https";
-        scrape_interval = probeInterval;
-        metrics_path = "/probe";
-        params.module = ["https"];
-        static_configs = [{targets = map (domain: "https://${domain}") probedDomains;}];
-        relabel_configs = blackboxRelabel;
-      }
-      {
-        job_name = "blackbox-tcp";
-        scrape_interval = probeInterval;
-        metrics_path = "/probe";
-        params.module = ["tcp"];
-        static_configs = [{targets = ["mc.cpluspatch.com:${toString minecraftPort}"];}];
-        relabel_configs = blackboxRelabel;
-      }
-      {
-        # Submission and IMAP over TLS, which also checks the mail certificate
-        job_name = "blackbox-tls";
-        scrape_interval = probeInterval;
-        metrics_path = "/probe";
-        params.module = ["tls"];
-        static_configs = [{targets = ["${mailHost}:465" "${mailHost}:993"];}];
-        relabel_configs = blackboxRelabel;
-      }
-      {
-        # Incoming mail. Over the private network, as Hetzner can block outgoing port 25
-        job_name = "blackbox-smtp";
-        scrape_interval = probeInterval;
-        metrics_path = "/probe";
-        params.module = ["smtp_starttls"];
-        static_configs = [
-          {
-            targets = ["${ips.faithplate}:25"];
-            labels.instance = "${mailHost}:25";
-          }
-        ];
-        relabel_configs = [
-          {
-            source_labels = ["__address__"];
-            target_label = "__param_target";
-          }
-          {
-            target_label = "__address__";
-            replacement = "127.0.0.1:${toString cfg.exporters.blackbox.port}";
-          }
-        ];
-      }
-    ];
+    # The first jobs are generated from the endpoints' `metrics`
+    scrapeConfigs =
+      metricsJobs
+      ++ [
+        {
+          job_name = "postgres";
+          static_configs = [
+            {
+              targets = ["localhost:${toString cfg.exporters.postgres.port}"];
+              labels.instance = "freeman";
+            }
+          ];
+        }
+        {
+          job_name = "redis";
+          metrics_path = "/scrape";
+          static_configs = [{targets = redisTargets;}];
+          relabel_configs = [
+            {
+              source_labels = ["__address__"];
+              target_label = "__param_target";
+            }
+            {
+              source_labels = ["__param_target"];
+              target_label = "instance";
+            }
+            {
+              target_label = "__address__";
+              replacement = "127.0.0.1:${toString cfg.exporters.redis.port}";
+            }
+          ];
+        }
+        {
+          job_name = "blackbox-https";
+          scrape_interval = probeInterval;
+          metrics_path = "/probe";
+          params.module = ["https"];
+          static_configs = [{targets = map (domain: "https://${domain}") probedDomains;}];
+          relabel_configs = blackboxRelabel;
+        }
+        {
+          job_name = "blackbox-tcp";
+          scrape_interval = probeInterval;
+          metrics_path = "/probe";
+          params.module = ["tcp"];
+          static_configs = [{targets = ["mc.cpluspatch.com:${toString minecraftPort}"];}];
+          relabel_configs = blackboxRelabel;
+        }
+        {
+          # Submission and IMAP over TLS, which also checks the mail certificate
+          job_name = "blackbox-tls";
+          scrape_interval = probeInterval;
+          metrics_path = "/probe";
+          params.module = ["tls"];
+          static_configs = [{targets = ["${mailHost}:465" "${mailHost}:993"];}];
+          relabel_configs = blackboxRelabel;
+        }
+        {
+          # Incoming mail. Over the private network, as Hetzner can block outgoing port 25
+          job_name = "blackbox-smtp";
+          scrape_interval = probeInterval;
+          metrics_path = "/probe";
+          params.module = ["smtp_starttls"];
+          static_configs = [
+            {
+              targets = ["${ips.faithplate}:25"];
+              labels.instance = "${mailHost}:25";
+            }
+          ];
+          relabel_configs = [
+            {
+              source_labels = ["__address__"];
+              target_label = "__param_target";
+            }
+            {
+              target_label = "__address__";
+              replacement = "127.0.0.1:${toString cfg.exporters.blackbox.port}";
+            }
+          ];
+        }
+      ];
 
     rules = [(builtins.toJSON {groups = rules;})];
 

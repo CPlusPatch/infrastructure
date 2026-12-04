@@ -4,6 +4,19 @@
   infra,
   ...
 }: {
+  modules.endpoints.synapse-metrics = {
+    port = 9000;
+    metrics = {
+      job = "synapse";
+      # Labels expected by Synapse's official dashboard
+      labels = {
+        instance = "cpluspatch.dev";
+        job = "master";
+        index = "1";
+      };
+    };
+  };
+
   modules.databases = {
     postgresql = {
       synapse = {
@@ -134,7 +147,7 @@
             }
           ];
           tls = false;
-          port = 9000;
+          port = config.modules.endpoints.synapse-metrics.port;
           type = "metrics";
         }
       ];

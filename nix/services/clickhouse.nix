@@ -21,6 +21,11 @@
   # Indented to sit inside <users>
   usersXml = lib.replaceStrings ["\n"] ["\n    "] (lib.concatStringsSep "\n" (lib.mapAttrsToList userXml users));
 in {
+  modules.endpoints.clickhouse-metrics = {
+    port = 9363;
+    metrics.job = "clickhouse";
+  };
+
   services.clickhouse = {
     enable = true;
 
@@ -39,7 +44,7 @@ in {
       # Scraped by Prometheus
       prometheus = {
         endpoint = "/metrics";
-        port = 9363;
+        port = config.modules.endpoints.clickhouse-metrics.port;
         metrics = true;
         events = true;
         asynchronous_metrics = true;

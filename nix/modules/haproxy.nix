@@ -143,6 +143,11 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    modules.endpoints.haproxy-metrics = {
+      port = cfg.metrics.port;
+      metrics.job = "haproxy";
+    };
+
     modules.haproxy.acls =
       lib.mapAttrs (name: vhost: ''
         acl is_${name} hdr(host) -i ${vhost.domain}

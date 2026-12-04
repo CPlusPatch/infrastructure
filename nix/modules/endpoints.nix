@@ -1,5 +1,6 @@
 # Network services that other hosts connect to. The host that runs a service declares its port,
-# and consumers read the address through `nodes.<host>.config.modules.endpoints.<name>`
+# and consumers read the address through `nodes.<host>.config.modules.endpoints.<name>`.
+# Prometheus scrapes the ones that set `metrics`
 {
   config,
   lib,
@@ -33,6 +34,23 @@ in {
           type = lib.types.str;
           default = "http://${config.address}";
           readOnly = true;
+        };
+
+        metrics = lib.mkOption {
+          description = "Scraped by Prometheus as this job; the instance label defaults to the host name";
+          default = null;
+          type = lib.types.nullOr (lib.types.submodule {
+            options = {
+              job = lib.mkOption {
+                type = lib.types.str;
+              };
+
+              labels = lib.mkOption {
+                type = lib.types.attrsOf lib.types.str;
+                default = {};
+              };
+            };
+          });
         };
       };
     }));
