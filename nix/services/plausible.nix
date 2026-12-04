@@ -1,21 +1,18 @@
 {
   config,
   lib,
-  infra,
-  nodes,
   ...
 }: let
-  # Databases on freeman
-  db = nodes.freeman.config.services;
   pg = config.modules.databases.postgresql.plausible;
-  clickhouseUrl = "${infra.ips.freeman}:${toString db.clickhouse.serverConfig.http_port}/plausible_events_db";
+  ch = config.modules.databases.clickhouse.plausible;
 in {
   modules.databases.postgresql.plausible.password = config.sops.secrets."postgresql/plausible";
+  modules.databases.clickhouse.plausible.password = config.sops.secrets."clickhouse/plausible_password";
 
   sops.templates."plausible.env" = {
     content = ''
       DATABASE_URL=postgres://plausible:${config.sops.placeholder."postgresql/plausible"}@${pg.address}/plausible
-      CLICKHOUSE_DATABASE_URL=http://plausible:${config.sops.placeholder."clickhouse/plausible_password"}@${clickhouseUrl}
+      CLICKHOUSE_DATABASE_URL=${ch.url}/plausible_events_db
     '';
   };
 
@@ -36,7 +33,7 @@ in {
 
       clickhouse = {
         # The real URL, with credentials, is set in plausible.env
-        url = "http://${clickhouseUrl}";
+        url = "http://${ch.address}/plausible_events_db";
         setup = false;
       };
     };

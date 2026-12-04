@@ -1,15 +1,33 @@
 {
   config,
+  lib,
   infra,
+  nodes,
   ...
-}: {
+}: let
+  # Users declared by the services on every node
+  users = lib.foldl' (all: node: all // node.config.modules.databases.clickhouse) {} (lib.attrValues nodes);
+
+  userXml = name: user: ''
+    <${name}>
+      <password>${config.sops.placeholder.${user.password.name}}</password>
+      <networks>
+        <ip>${user.client}</ip>
+      </networks>
+      <profile>default</profile>
+      <quota>default</quota>
+    </${name}>'';
+
+  # Indented to sit inside <users>
+  usersXml = lib.replaceStrings ["\n"] ["\n    "] (lib.concatStringsSep "\n" (lib.mapAttrsToList userXml users));
+in {
   services.clickhouse = {
     enable = true;
 
     serverConfig = {
       # Localhost for clickhouse-client on freeman, which is all the default user can use
       listen_host = ["::1" "127.0.0.1" infra.ips.freeman];
-      # The default, set here so plausible.nix can read it
+      # The default, set here so databases.nix can read it
       http_port = 8123;
 
       # Collected every second by default, a good part of ClickHouse's CPU use while idle.
@@ -29,7 +47,7 @@
     };
   };
 
-  # Plausible gets its own password-protected user, and the passwordless default user
+  # Services get their own password-protected users, and the passwordless default user
   # is only usable locally (e.g. clickhouse-client on freeman)
   sops.templates."clickhouse-users.xml" = {
     path = "/etc/clickhouse-server/users.d/users.xml";
@@ -43,14 +61,7 @@
               <ip>127.0.0.1</ip>
             </networks>
           </default>
-          <plausible>
-            <password>${config.sops.placeholder."clickhouse/plausible_password"}</password>
-            <networks>
-              <ip>${infra.ips.faithplate}</ip>
-            </networks>
-            <profile>default</profile>
-            <quota>default</quota>
-          </plausible>
+          ${usersXml}
         </users>
       </clickhouse>
     '';
