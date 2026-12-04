@@ -1,14 +1,11 @@
 {
   config,
   infra,
-  nodes,
   ...
 }: let
-  # Databases on freeman
-  db = nodes.freeman.config.services;
-
   credential = name: "\${file:/run/credentials/verso.service/${name}}";
   port = 9228;
+  pg = config.modules.databases.postgresql.verso;
 in {
   modules.databases.postgresql.verso.password = config.sops.secrets."postgresql/verso";
 
@@ -33,7 +30,7 @@ in {
     settings = {
       domain = "verso.cpluspatch.com";
 
-      database.postgres = "postgresql://verso:${credential "postgres"}@${infra.ips.freeman}:${toString db.postgresql.settings.port}/verso";
+      database.postgres = "postgresql://verso:${credential "postgres"}@${pg.address}/verso";
 
       # Only reached through HAProxy, on this host
       http.port = port;

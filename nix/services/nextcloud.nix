@@ -71,7 +71,7 @@
     };
 
     config = {
-      dbhost = infra.ips.freeman;
+      dbhost = config.modules.databases.postgresql.nextcloud.host;
       dbname = "nextcloud";
       dbpassFile = config.sops.secrets."postgresql/nextcloud".path;
       dbtype = "pgsql";

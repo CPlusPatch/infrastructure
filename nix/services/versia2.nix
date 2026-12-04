@@ -3,11 +3,8 @@
   config,
   lib,
   infra,
-  nodes,
   ...
 }: let
-  # Databases on freeman
-  db = nodes.freeman.config.services;
   cfg = config.services.versia-server.config;
 
   # Versia hangs instead of exiting when its databases are unreachable at startup
@@ -95,16 +92,14 @@ in {
 
     config = {
       postgres = {
-        host = infra.ips.freeman;
-        port = db.postgresql.settings.port;
+        inherit (config.modules.databases.postgresql.versia) host port;
         username = "versia";
         password = "PATH:${config.sops.secrets."postgresql/versia".path}";
         database = "versia";
       };
       redis = {
         queue = {
-          host = db.redis.servers.versia.bind;
-          port = db.redis.servers.versia.port;
+          inherit (config.modules.databases.redis.versia) host port;
           password = "PATH:${config.sops.secrets."redis/versia".path}";
           database = 0;
         };

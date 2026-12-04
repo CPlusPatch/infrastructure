@@ -6,6 +6,7 @@
 }: let
   # Databases on freeman
   db = nodes.freeman.config.services;
+  pg = config.modules.databases.postgresql.grafana;
 in {
   modules.databases.postgresql.grafana.password = config.sops.secrets."postgresql/grafana";
 
@@ -75,7 +76,7 @@ in {
 
       database = {
         type = "postgres";
-        host = "${infra.ips.freeman}:${toString db.postgresql.settings.port}";
+        host = pg.address;
         user = "grafana";
         password = "$__file{${config.sops.secrets."postgresql/grafana".path}}";
         name = "grafana";

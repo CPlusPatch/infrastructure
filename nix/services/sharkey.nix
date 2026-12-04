@@ -1,14 +1,9 @@
 {
   config,
-  infra,
   inputs,
-  nodes,
   pkgs,
   ...
-}: let
-  # Databases on freeman
-  db = nodes.freeman.config.services;
-in {
+}: {
   modules.databases = {
     postgresql.misskey.password = config.sops.secrets."postgresql/sharkey";
     redis.sharkey = {
@@ -49,15 +44,13 @@ in {
       fulltextSearch.provider = "sqlLike";
 
       db = {
-        host = infra.ips.freeman;
-        port = db.postgresql.settings.port;
+        inherit (config.modules.databases.postgresql.misskey) host port;
         user = "misskey";
         db = "misskey";
       };
 
       redis = {
-        host = db.redis.servers.sharkey.bind;
-        port = db.redis.servers.sharkey.port;
+        inherit (config.modules.databases.redis.sharkey) host port;
       };
 
       maxNoteLength = 100000;

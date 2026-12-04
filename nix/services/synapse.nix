@@ -2,7 +2,6 @@
   config,
   lib,
   infra,
-  nodes,
   ...
 }: {
   modules.databases = {
@@ -72,14 +71,13 @@
       database.args = {
         user = "synapse";
         database = "synapse";
-        host = infra.ips.freeman;
+        host = config.modules.databases.postgresql.synapse.host;
         passfile = config.sops.templates."synapse/pgpass".path;
       };
 
       redis = {
         enabled = true;
-        host = nodes.freeman.config.services.redis.servers.synapse.bind;
-        inherit (nodes.freeman.config.services.redis.servers.synapse) port;
+        inherit (config.modules.databases.redis.synapse) host port;
         password_path = config.sops.secrets."redis/synapse".path;
       };
 
@@ -206,7 +204,7 @@
       };
       database = {
         type = "postgres";
-        uri = "postgres://mautrixsignal:$MAUTRIX_SIGNAL_BRIDGE_POSTGRES_PASSWORD@${infra.ips.freeman}/mautrixsignal?sslmode=disable";
+        uri = "postgres://mautrixsignal:$MAUTRIX_SIGNAL_BRIDGE_POSTGRES_PASSWORD@${config.modules.databases.postgresql.mautrixsignal.host}/mautrixsignal?sslmode=disable";
       };
       direct_media = {
         enabled = false;

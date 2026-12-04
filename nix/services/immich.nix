@@ -2,8 +2,6 @@
   config,
   lib,
   pkgs,
-  infra,
-  nodes,
   ...
 }: let
   extensions = ["unaccent" "uuid-ossp" "cube" "earthdistance" "pg_trgm" "vector" "vchord"];
@@ -64,16 +62,14 @@ in {
     # On freeman with the other databases, which sets up its extensions (setupSql above)
     database = {
       enable = false;
-      host = infra.ips.freeman;
-      inherit (nodes.freeman.config.services.postgresql.settings) port;
+      inherit (config.modules.databases.postgresql.immich) host port;
       name = "immich";
       user = "immich";
     };
 
     redis = {
       enable = false;
-      inherit (nodes.freeman.config.services.redis.servers.immich) port;
-      host = nodes.freeman.config.services.redis.servers.immich.bind;
+      inherit (config.modules.databases.redis.immich) host port;
     };
   };
 

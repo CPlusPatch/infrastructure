@@ -1,14 +1,11 @@
-{
-  config,
-  infra,
-  nodes,
-  ...
-}: {
+{config, ...}: let
+  pg = config.modules.databases.postgresql.vaultwarden;
+in {
   modules.databases.postgresql.vaultwarden.password = config.sops.secrets."postgresql/vaultwarden";
 
   sops.templates."vaultwarden.env" = {
     content = ''
-      DATABASE_URL=postgresql://vaultwarden:${config.sops.placeholder."postgresql/vaultwarden"}@${infra.ips.freeman}:${toString nodes.freeman.config.services.postgresql.settings.port}/vaultwarden
+      DATABASE_URL=${pg.url}
     '';
     owner = "vaultwarden";
   };

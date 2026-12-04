@@ -127,7 +127,7 @@ nixpkgs dropped Sharkey on 2026-11-14, so its package comes from `nixpkgs-sharke
 
 ## Adding a service or domain
 
-1. Write `nix/services/<name>.nix`. For anything behind HTTPS, add a `modules.haproxy.vhosts.<name>` block like the one above, and a `services.backups.jobs.<name>.source` line if it keeps state.
+1. Write `nix/services/<name>.nix`. For anything behind HTTPS, add a `modules.haproxy.vhosts.<name>` block like the one above, and a `services.backups.jobs.<name>.source` line if it keeps state. For a database, declare `modules.databases.postgresql.<role>` or `modules.databases.redis.<name>` with `password` set to its sops secret (`config.sops.secrets."postgresql/<role>"`) and, for Redis, a `port` no other instance uses. Add the secret to `faithplate-freeman` in `secrets/registry.nix`.
 2. Import it in `nix/hosts/<host>/default.nix`.
 3. Regenerate the DNS file and check everything:
 

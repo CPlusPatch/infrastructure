@@ -1,8 +1,4 @@
-{
-  config,
-  infra,
-  ...
-}: {
+{config, ...}: {
   modules.databases.postgresql.keycloak.password = config.sops.secrets."postgresql/keycloak";
 
   services.keycloak = {
@@ -13,8 +9,7 @@
       username = "keycloak";
       passwordFile = config.sops.secrets."postgresql/keycloak".path;
       name = "keycloak";
-      # Address of freeman through the VPN
-      host = infra.ips.freeman;
+      host = config.modules.databases.postgresql.keycloak.host;
       useSSL = false;
       createLocally = false;
     };
