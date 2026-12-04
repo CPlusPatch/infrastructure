@@ -1,0 +1,26 @@
+# Security
+
+The cryptography these hosts use. Where there's a choice, it follows CNSA 2.0: post-quantum or hybrid key exchange, AES-256, and P-384 rather than 256-bit curves.
+
+## TLS
+
+HAProxy serves HTTPS (`nix/modules/haproxy.nix`). Dovecot serves IMAP and Postfix serves SMTP (`nix/services/mail.nix`).
+
+| | HTTPS, IMAP | SMTP |
+|---|---|---|
+| Versions | TLS 1.2, 1.3 | TLS 1.2, 1.3 |
+| Key exchange | `SecP384r1MLKEM1024`<br>`X25519MLKEM768`<br>`secp384r1` | The same, then `X25519` and `P-256` |
+| TLS 1.3 suites | `TLS_AES_256_GCM_SHA384` | The same, then AES-128 and ChaCha20 |
+| TLS 1.2 suites | `ECDHE-ECDSA-AES256-GCM-SHA384` | The same when receiving. Also RSA, AES-128 and ChaCha20 suites when sending |
+
+`X25519MLKEM768` is the only post-quantum group browsers offer, so it stays even though its classical half is a 256-bit curve.
+
+Postfix uses one set of groups and TLS 1.3 suites for receiving and sending, and many mail servers lack P-384. A failed handshake means deferred or plaintext mail, so Postfix also accepts the weaker options. It ranks them last, so a peer that supports the stricter option gets it.
+
+## Data at rest
+
+| What | Algorithm |
+|---|---|
+| Backups (restic) | AES-256, see [Backups](../DOCS.md#backups) |
+| Local account passwords | yescrypt |
+| Mail account passwords | bcrypt |

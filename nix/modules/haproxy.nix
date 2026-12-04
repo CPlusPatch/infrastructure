@@ -201,7 +201,7 @@ in {
           nativeBuildInputs = [config.services.haproxy.package pkgs.openssl];
         } ''
           # The real certificates only exist at runtime, so check against a self-signed one
-          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -nodes \
             -subj /CN=check -days 1 -keyout key.pem -out cert.pem 2>/dev/null
           cat cert.pem key.pem > full.pem
           echo "$PWD/full.pem" > certlist
@@ -230,9 +230,10 @@ in {
           # Each connection can take two 128 KB buffers, so this caps them at ~1 GB
           maxconn 4096
 
-          # Don't use SSLv3 or TLSv1.0/1.1
-          ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384
-          ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+          # TLS 1.2+ with AES-256 and P-384 or post-quantum hybrid key exchange only
+          ssl-default-bind-ciphers ECDHE-ECDSA-AES256-GCM-SHA384
+          ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384
+          ssl-default-bind-curves SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
           ssl-default-bind-options no-sslv3 no-tlsv10 no-tlsv11
 
           # Enable SSL session caching

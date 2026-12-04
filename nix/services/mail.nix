@@ -1,4 +1,11 @@
-{config, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  strictTls12Cipher = "ECDHE-ECDSA-AES256-GCM-SHA384";
+in {
   mailserver = {
     enable = true;
     fqdn = "${config.networking.hostName}.infra.cpluspatch.com";
@@ -45,6 +52,34 @@
       # For client-side filtering. Opens port 4190
       manageSieve.enable = true;
     };
+  };
+
+  # The groups file and cipher grades are shared by the SMTP server and the outbound client,
+  # so outbound keeps broad lists to avoid deferred DANE mail or plaintext, ranked after the strict ones
+  services.postfix.settings.main = {
+    tls_config_file = lib.mkForce ((pkgs.formats.iniWithGlobalSection {}).generate "postfix-openssl.cnf" {
+      globalSection.postfix = "postfix_settings";
+      sections = {
+        postfix_settings.ssl_conf = "postfix_ssl_settings";
+        postfix_ssl_settings.system_default = "baseline_postfix_settings";
+        baseline_postfix_settings = {
+          Ciphersuites = "TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256";
+          # OpenSSL picks from the first "/" tuple the peer supports, "*" marks the client's key shares
+          Groups = "SecP384r1MLKEM1024:*X25519MLKEM768:secp384r1 / *X25519:P-256";
+        };
+      };
+    });
+    tls_preempt_cipherlist = lib.mkForce true;
+    tls_high_cipherlist = lib.mkForce strictTls12Cipher;
+    tls_medium_cipherlist = "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305";
+    smtp_tls_ciphers = lib.mkForce "medium";
+    smtp_tls_mandatory_ciphers = lib.mkForce "medium";
+  };
+
+  services.dovecot2.settings = {
+    ssl_curve_list = lib.mkForce "SecP384r1MLKEM1024:X25519MLKEM768:secp384r1";
+    ssl_cipher_list = lib.mkForce strictTls12Cipher;
+    ssl_cipher_suites = "TLS_AES_256_GCM_SHA384";
   };
 
   services.rspamd = {

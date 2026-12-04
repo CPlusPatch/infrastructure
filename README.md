@@ -25,7 +25,7 @@ nix flake check                     # build every host and run the config checks
 colmena apply --on faithplate       # deploy one host
 ```
 
-The setup, deployment, and backups are documented in [DOCS.md](./DOCS.md).
+The setup, deployment, and backups are documented in [DOCS.md](./DOCS.md), and the cryptography in [docs/security.md](./docs/security.md).
 
 ## License
 

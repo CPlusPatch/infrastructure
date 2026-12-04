@@ -72,7 +72,7 @@ flake.nix              Inputs, the Colmena hive, checks, dev shell, formatter
     };
     ```
 
-    That one block creates the routing rule, the backend, and the DNS record. Certificates come from two Let's Encrypt wildcards, `*.cpluspatch.com` (plus `*.lgs.cpluspatch.com`) and `cpluspatch.dev` (plus `*.cpluspatch.dev`), issued with DNS challenges through a Cloudflare API token. The build fails if a domain isn't covered by a certificate, so a vhost like `a.b.cpluspatch.com` would need its own cert first. The mail server keeps its own certificate for `faithplate.infra.cpluspatch.com`.
+    That one block creates the routing rule, the backend, and the DNS record. Certificates come from two Let's Encrypt wildcards, `*.cpluspatch.com` (plus `*.lgs.cpluspatch.com`) and `cpluspatch.dev` (plus `*.cpluspatch.dev`), issued with DNS challenges through a Cloudflare API token. The build fails if a domain isn't covered by a certificate, so a vhost like `a.b.cpluspatch.com` would need its own cert first. The mail server keeps its own certificate for `faithplate.infra.cpluspatch.com`. The TLS settings are in [docs/security.md](docs/security.md#tls).
 
     A vhost with `protected = true` makes browsers solve a proof-of-work challenge before reaching it, like Anubis. It's for services that scrapers hammer, and doesn't affect API clients, which don't claim to be Mozilla. No vhost uses it at the moment.
 
