@@ -37,7 +37,10 @@
 
   security.acme = {
     acceptTerms = true;
-    defaults.email = "admin+acme@cpluspatch.com";
+    defaults = {
+      email = "admin+acme@cpluspatch.com";
+      keyType = "ec384";
+    };
   };
 
   nixpkgs.config = {
