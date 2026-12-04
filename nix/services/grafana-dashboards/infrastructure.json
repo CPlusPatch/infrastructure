@@ -57,7 +57,16 @@
 			}
 		]
 	},
-	"links": [],
+	"links": [
+		{
+			"title": "Dashboards",
+			"type": "dashboards",
+			"tags": ["infra"],
+			"asDropdown": true,
+			"includeVars": false,
+			"keepTime": true
+		}
+	],
 	"panels": [
 		{
 			"id": 1,

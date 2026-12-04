@@ -235,7 +235,7 @@ The servers have delete and rebuild protection on. Removing a server means turni
 
 `freeman` runs Prometheus, Alertmanager and the blackbox exporter. Every host runs `node_exporter` on its private address.
 
-- **Dashboard:** [stats.cpluspatch.com](https://stats.cpluspatch.com), "Infrastructure" folder. It's provisioned from `nix/services/grafana-dashboards/infrastructure.json` and read-only in the UI, so change the JSON in the repo instead. Dashboards made in the UI live in "General" and aren't touched by deploys.
+- **Dashboard:** [stats.cpluspatch.com](https://stats.cpluspatch.com), "Infrastructure" folder: Infrastructure, HAProxy, PostgreSQL and S3 (Garage). They're provisioned from `nix/services/grafana-dashboards/` and read-only in the UI, so change the JSON in the repo instead. Dashboards made in the UI live in "General" and aren't touched by deploys.
 - **Prometheus:** port 9090 on `freeman`, reachable over the mesh, including from `kleiner`.
 - **Probes:** every HTTPS vhost, `matrix.cpluspatch.dev`, the Minecraft port, SMTP (STARTTLS on 25, over the mesh) and submission and IMAP over TLS (465, 993) are probed from `freeman` every 20 seconds. The HTTPS list comes from HAProxy's vhosts, so new services are picked up automatically.
 - **Scraped:** node exporters, HAProxy, Garage, PostgreSQL, ClickHouse, every Redis server (through one `redis_exporter`), and Synapse. A service on another host is scraped when its `modules.endpoints` entry sets `metrics`. The PostgreSQL exporter includes the 50 most expensive queries, from `pg_stat_statements`.

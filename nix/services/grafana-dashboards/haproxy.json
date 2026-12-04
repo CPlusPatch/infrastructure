@@ -1,0 +1,1858 @@
+{
+	"uid": "haproxy",
+	"title": "HAProxy",
+	"description": "Traffic, errors and latency through HAProxy on faithplate, and the bots it keeps out. Provisioned from the infra repository",
+	"tags": ["infra"],
+	"timezone": "browser",
+	"editable": false,
+	"graphTooltip": 1,
+	"refresh": "1m",
+	"time": {
+		"from": "now-24h",
+		"to": "now"
+	},
+	"schemaVersion": 41,
+	"version": 1,
+	"templating": {
+		"list": [
+			{
+				"name": "backend",
+				"label": "Backend",
+				"type": "query",
+				"datasource": {
+					"type": "prometheus",
+					"uid": "eegmzxgejop34d"
+				},
+				"query": {
+					"query": "label_values(haproxy_backend_status{proxy!~\"banlist-.*\"}, proxy)",
+					"refId": "backend"
+				},
+				"definition": "label_values(haproxy_backend_status{proxy!~\"banlist-.*\"}, proxy)",
+				"refresh": 2,
+				"multi": true,
+				"includeAll": true,
+				"allValue": ".*",
+				"current": {
+					"selected": true,
+					"text": ["All"],
+					"value": ["$__all"]
+				},
+				"sort": 1
+			}
+		]
+	},
+	"annotations": {
+		"list": [
+			{
+				"builtIn": 1,
+				"datasource": {
+					"type": "grafana",
+					"uid": "-- Grafana --"
+				},
+				"enable": true,
+				"hide": true,
+				"iconColor": "rgba(0, 211, 255, 1)",
+				"name": "Annotations & Alerts",
+				"type": "dashboard"
+			}
+		]
+	},
+	"links": [
+		{
+			"title": "Dashboards",
+			"type": "dashboards",
+			"tags": ["infra"],
+			"asDropdown": true,
+			"includeVars": false,
+			"keepTime": true
+		}
+	],
+	"panels": [
+		{
+			"id": 1,
+			"type": "row",
+			"title": "Overview",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 0,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 2,
+			"type": "stat",
+			"title": "Requests",
+			"description": "HTTP requests per second, all frontends",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_http_requests_total[5m]))",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "area",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 3,
+			"type": "stat",
+			"title": "5xx responses",
+			"description": "Share of backend responses that were server errors, over 5 minutes",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_backend_http_responses_total{code=\"5xx\"}[5m])) / sum(rate(haproxy_backend_http_responses_total[5m]))",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 0.01
+							},
+							{
+								"color": "red",
+								"value": 0.05
+							}
+						]
+					},
+					"color": {
+						"mode": "thresholds"
+					},
+					"unit": "percentunit",
+					"decimals": 2
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "background",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 4,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 4,
+			"type": "stat",
+			"title": "Backends down",
+			"description": "Backends with no server up. Ignores `broken`, which is down on purpose",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "count(haproxy_backend_status{state=\"UP\",proxy!=\"broken\"} == 0) or vector(0)",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "red",
+								"value": 1
+							}
+						]
+					},
+					"color": {
+						"mode": "thresholds"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "background",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 8,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 5,
+			"type": "stat",
+			"title": "Active sessions",
+			"description": "Open client sessions on all frontends",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(haproxy_frontend_current_sessions)",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "area",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 6,
+			"type": "stat",
+			"title": "Bandwidth out",
+			"description": "Bytes sent to clients",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_bytes_out_total[5m]))",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"unit": "Bps"
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "area",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 16,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 7,
+			"type": "stat",
+			"title": "Uptime",
+			"description": "Since HAProxy last started or reloaded",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "time() - haproxy_process_start_time_seconds",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "orange",
+								"value": null
+							},
+							{
+								"color": "green",
+								"value": 600
+							}
+						]
+					},
+					"color": {
+						"mode": "thresholds"
+					},
+					"unit": "dtdurations"
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "background",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 20,
+				"y": 1,
+				"w": 4,
+				"h": 4
+			}
+		},
+		{
+			"id": 8,
+			"type": "row",
+			"title": "Traffic",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 5,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 9,
+			"type": "timeseries",
+			"title": "Responses by status",
+			"description": "HTTP responses sent to clients, by status class",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (code) (rate(haproxy_frontend_http_responses_total{code!=\"other\"}[$__rate_interval]))",
+					"legendFormat": "{{code}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 60,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "normal"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "1xx"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "text"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "2xx"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "green"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "3xx"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "blue"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "4xx"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "orange"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "5xx"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "red"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "other"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "purple"
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["lastNotNull", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 6,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 10,
+			"type": "timeseries",
+			"title": "Requests by backend",
+			"description": "HTTP requests forwarded to each backend",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_http_requests_total{proxy=~\"$backend\"}[$__rate_interval]))",
+					"legendFormat": "{{proxy}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 6,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 11,
+			"type": "timeseries",
+			"title": "Bandwidth",
+			"description": "Bytes to and from clients. Incoming traffic is drawn below the axis",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_bytes_out_total[$__rate_interval]))",
+					"legendFormat": "Out",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_bytes_in_total[$__rate_interval]))",
+					"legendFormat": "In",
+					"refId": "B"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "Bps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					}
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "In"
+						},
+						"properties": [
+							{
+								"id": "custom.transform",
+								"value": "negative-Y"
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Out"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "blue"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "In"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "green"
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["lastNotNull", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 14,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 12,
+			"type": "timeseries",
+			"title": "Bandwidth out by backend",
+			"description": "Bytes each backend sent back through HAProxy",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_bytes_out_total{proxy=~\"$backend\"}[$__rate_interval]))",
+					"legendFormat": "{{proxy}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "Bps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 14,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 13,
+			"type": "row",
+			"title": "Backends",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 22,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 14,
+			"type": "table",
+			"title": "Backend summary",
+			"description": "Rates over the last 5 minutes. Response time is HAProxy's average over the last 1024 requests",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "max by (proxy) (haproxy_backend_status{state=\"UP\",proxy=~\"$backend\"})",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_http_requests_total{proxy=~\"$backend\"}[5m]))",
+					"legendFormat": "",
+					"refId": "B",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_http_responses_total{code=\"4xx\",proxy=~\"$backend\"}[5m])) / sum by (proxy) (rate(haproxy_backend_http_responses_total{proxy=~\"$backend\"}[5m]) > 0)",
+					"legendFormat": "",
+					"refId": "C",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_http_responses_total{code=\"5xx\",proxy=~\"$backend\"}[5m])) / sum by (proxy) (rate(haproxy_backend_http_responses_total{proxy=~\"$backend\"}[5m]) > 0)",
+					"legendFormat": "",
+					"refId": "D",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "max by (proxy) (haproxy_backend_response_time_average_seconds{proxy=~\"$backend\"})",
+					"legendFormat": "",
+					"refId": "E",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (haproxy_backend_current_sessions{proxy=~\"$backend\"})",
+					"legendFormat": "",
+					"refId": "F",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_bytes_out_total{proxy=~\"$backend\"}[5m]))",
+					"legendFormat": "",
+					"refId": "G",
+					"instant": true,
+					"range": false,
+					"format": "table"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"custom": {
+						"align": "auto"
+					}
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Status"
+						},
+						"properties": [
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "color-background",
+									"mode": "basic"
+								}
+							},
+							{
+								"id": "mappings",
+								"value": [
+									{
+										"type": "value",
+										"options": {
+											"1": {
+												"text": "UP",
+												"color": "green",
+												"index": 0
+											},
+											"0": {
+												"text": "DOWN",
+												"color": "red",
+												"index": 1
+											}
+										}
+									}
+								]
+							},
+							{
+								"id": "custom.width",
+								"value": 90
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Requests"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "reqps"
+							},
+							{
+								"id": "decimals",
+								"value": 2
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "4xx"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "percentunit"
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "max",
+								"value": 1
+							},
+							{
+								"id": "thresholds",
+								"value": {
+									"mode": "absolute",
+									"steps": [
+										{
+											"color": "green",
+											"value": null
+										},
+										{
+											"color": "yellow",
+											"value": 0.25
+										},
+										{
+											"color": "orange",
+											"value": 0.5
+										}
+									]
+								}
+							},
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "lcd",
+									"valueDisplayMode": "text"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "5xx"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "percentunit"
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "max",
+								"value": 1
+							},
+							{
+								"id": "thresholds",
+								"value": {
+									"mode": "absolute",
+									"steps": [
+										{
+											"color": "green",
+											"value": null
+										},
+										{
+											"color": "orange",
+											"value": 0.01
+										},
+										{
+											"color": "red",
+											"value": 0.05
+										}
+									]
+								}
+							},
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "lcd",
+									"valueDisplayMode": "text"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Response time"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "s"
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Out"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "Bps"
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Backend"
+						},
+						"properties": [
+							{
+								"id": "custom.width",
+								"value": 220
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm",
+				"sortBy": [
+					{
+						"displayName": "Requests",
+						"desc": true
+					}
+				]
+			},
+			"transformations": [
+				{
+					"id": "merge",
+					"options": {}
+				},
+				{
+					"id": "organize",
+					"options": {
+						"excludeByName": {
+							"Time": true,
+							"job": true,
+							"instance": true,
+							"__name__": true,
+							"state": true
+						},
+						"renameByName": {
+							"proxy": "Backend",
+							"Value #A": "Status",
+							"Value #B": "Requests",
+							"Value #C": "4xx",
+							"Value #D": "5xx",
+							"Value #E": "Response time",
+							"Value #F": "Sessions",
+							"Value #G": "Out"
+						},
+						"indexByName": {
+							"proxy": 0,
+							"Value #A": 1,
+							"Value #B": 2,
+							"Value #C": 3,
+							"Value #D": 4,
+							"Value #E": 5,
+							"Value #F": 6,
+							"Value #G": 7
+						}
+					}
+				}
+			],
+			"gridPos": {
+				"x": 0,
+				"y": 23,
+				"w": 24,
+				"h": 10
+			}
+		},
+		{
+			"id": 15,
+			"type": "timeseries",
+			"title": "Average response time",
+			"description": "Time to the first response byte, averaged over the last 1024 requests. Leaves out Synapse, whose long-polling /sync holds requests open",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "max by (proxy) (haproxy_backend_response_time_average_seconds{proxy=~\"$backend\",proxy!=\"synapse\"} > 0)",
+					"legendFormat": "{{proxy}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "s",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 33,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 16,
+			"type": "timeseries",
+			"title": "5xx responses by backend",
+			"description": "Server errors returned by each backend, or by HAProxy when it couldn't reach it",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_http_responses_total{code=\"5xx\",proxy=~\"$backend\"}[$__rate_interval])) > 0",
+					"legendFormat": "{{proxy}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 33,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 17,
+			"type": "timeseries",
+			"title": "Backend errors",
+			"description": "Failed connections to servers, broken responses and retries",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_connection_errors_total{proxy=~\"$backend\"}[$__rate_interval])) > 0",
+					"legendFormat": "{{proxy}} connect",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_response_errors_total{proxy=~\"$backend\"}[$__rate_interval])) > 0",
+					"legendFormat": "{{proxy}} response",
+					"refId": "B"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (proxy) (rate(haproxy_backend_retry_warnings_total{proxy=~\"$backend\"}[$__rate_interval])) > 0",
+					"legendFormat": "{{proxy}} retry",
+					"refId": "C"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "ops",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 41,
+				"w": 24,
+				"h": 8
+			}
+		},
+		{
+			"id": 18,
+			"type": "row",
+			"title": "Bots and scrapers",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 49,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 19,
+			"type": "stat",
+			"title": "Blocked requests (24h)",
+			"description": "Requests from banned user agents, headers and Google crawlers, and to banned paths",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(increase(haproxy_backend_http_requests_total{proxy=~\"banlist-.*\"}[24h]))",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 50,
+				"w": 8,
+				"h": 4
+			}
+		},
+		{
+			"id": 20,
+			"type": "stat",
+			"title": "Firewall drops (24h)",
+			"description": "Packets from banned addresses dropped by nftables before reaching HAProxy",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(increase(banlist_dropped_packets_total[24h]))",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "value",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 8,
+				"y": 50,
+				"w": 8,
+				"h": 4
+			}
+		},
+		{
+			"id": 21,
+			"type": "stat",
+			"title": "Share blocked (24h)",
+			"description": "Blocked requests, out of all HTTPS requests. Leaves out the firewall drops",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(increase(haproxy_backend_http_requests_total{proxy=~\"banlist-.*\"}[24h])) / sum(increase(haproxy_frontend_http_requests_total{proxy=\"https\"}[24h]))",
+					"legendFormat": "",
+					"refId": "A",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"mappings": [
+						{
+							"type": "special",
+							"options": {
+								"match": "null",
+								"result": {
+									"text": "—",
+									"color": "transparent",
+									"index": 99
+								}
+							}
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "blue",
+								"value": null
+							}
+						]
+					},
+					"color": {
+						"mode": "thresholds"
+					},
+					"unit": "percentunit",
+					"decimals": 1
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "background",
+				"graphMode": "none",
+				"textMode": "value",
+				"justifyMode": "center",
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				}
+			},
+			"gridPos": {
+				"x": 16,
+				"y": 50,
+				"w": 8,
+				"h": 4
+			}
+		},
+		{
+			"id": 22,
+			"type": "timeseries",
+			"title": "Blocked requests by reason",
+			"description": "robots: banned crawlers sent a deny-all robots.txt. paths: scanners sent a 404. agents, googlebot, headers: connection closed",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "label_replace(sum by (proxy) (rate(haproxy_backend_http_requests_total{proxy=~\"banlist-.*\"}[$__rate_interval])), \"reason\", \"$1\", \"proxy\", \"banlist-(.*)\")",
+					"legendFormat": "{{reason}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 60,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "normal"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 54,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 23,
+			"type": "timeseries",
+			"title": "Firewall drops",
+			"description": "Packets from banned addresses to ports 80 and 443. Clients retry, so one connection attempt can be several packets",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum by (family) (rate(banlist_dropped_packets_total[$__rate_interval]))",
+					"legendFormat": "{{family}}",
+					"refId": "A"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "pps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 60,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "normal"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 54,
+				"w": 12,
+				"h": 8
+			}
+		},
+		{
+			"id": 24,
+			"type": "timeseries",
+			"title": "Invalid and denied requests",
+			"description": "Requests HAProxy couldn't parse, and ones denied by a rule (unknown domains, closed paths)",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "eegmzxgejop34d"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_request_errors_total{proxy=\"https\"}[$__rate_interval]))",
+					"legendFormat": "Invalid",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "eegmzxgejop34d"
+					},
+					"expr": "sum(rate(haproxy_frontend_requests_denied_total{proxy=\"https\"}[$__rate_interval]))",
+					"legendFormat": "Denied",
+					"refId": "B"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 15,
+						"gradientMode": "opacity",
+						"showPoints": "never",
+						"spanNulls": true,
+						"axisSoftMin": 0,
+						"stacking": {
+							"mode": "none"
+						}
+					},
+					"color": {
+						"mode": "palette-classic"
+					},
+					"min": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "table",
+					"placement": "right",
+					"calcs": ["mean", "max"],
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 62,
+				"w": 24,
+				"h": 7
+			}
+		}
+	]
+}
