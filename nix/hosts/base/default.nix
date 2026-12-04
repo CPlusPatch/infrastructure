@@ -121,10 +121,7 @@
       extraGroups = ["wheel"];
       description = "Jesse Wierzbinski";
       shell = pkgs.fish;
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEoDpeLv3ZiLr4T0RTFtpKtE66qEzMxuzk/BHA97YUEX contact@cpluspatch.com"
-        (lib.trim (builtins.readFile ../../keys/jessew.pub))
-      ];
+      openssh.authorizedKeys.keys = [(lib.trim (builtins.readFile ../../keys/jessew.pub))];
       hashedPassword = "$y$j9T$BpzyG1xwJplTgqYZndvU/1$F5LHlA9KNmPyTPviRDVgAuO2wedP95IyO8HPn502Lp2";
     };
   };

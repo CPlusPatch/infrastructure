@@ -21,7 +21,7 @@ When sending, Postfix uses DANE: if the receiving domain publishes TLSA records 
 
 ## SSH
 
-sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, and only the ciphers `aes256-gcm@openssh.com` and `chacha20-poly1305@openssh.com`. Every host has an `ssh-mldsa44-ed25519` host key, and the hosts pin kleiner's (`nix/keys/kleiner-host.pub`).
+sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, and only the ciphers `aes256-gcm@openssh.com` and `chacha20-poly1305@openssh.com`. Host keys and login keys must be `ssh-mldsa44-ed25519`, and the hosts pin kleiner's (`nix/keys/kleiner-host.pub`). The Ed25519 key in `terraform/keys.tf` only installs new servers: NixOS doesn't authorize it.
 
 ## Certificates
 
