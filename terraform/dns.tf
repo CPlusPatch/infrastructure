@@ -50,12 +50,47 @@ resource "cloudflare_dns_record" "email_dmarc" {
   ttl     = 10800
 }
 
+# Keyed by selector. TXT strings over 255 characters must be split into several quoted strings
 resource "cloudflare_dns_record" "email_dkim" {
+  for_each = {
+    mail = "\"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDXwL4re4GT78duA4Nfjo/GZ69GCrH4z0fDZFmQNUpoQvVIst4TNkltLh11XlgpvIKU1mn0dRTiqoMloyhfnlOtawNdjS78B5Pb6XzBjLbWvn8rds84Jt5ruvj1o4XD6ADK4yfc9mpLT1e0pu5gMRhuYrxAGeK1y7+P4N6jfZgFAwIDAQAB\""
+    s202612 = join(" ", [
+      "\"v=DKIM1; k=rsa; \"",
+      "\"p=MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1VuS0hQ38VuK+C0xekjVErIH7FnlhCZrH8vMDtwUxl53SkRYw23/nLBsDFQDpX+7sMsy/yfDG2HHkcwtgIXoTQReMvyQfWCRpTNVXxJHt31pnRoCRnASmoQ9+Ocri+ipbEY8Due1dyelqAOq7BbDt6yAqeij6Q8ztsIBLpPYxND8SuY66lzxvTA04iYGl3U5vI6gJA/kOcHqo2siI\"",
+      "\"Vciq4C+QVNeQeOs0spAEVq/cgBBOLEV2yeIAIC6UcUwFIGfOS+oKhcPv4oGP0vl7qy31fvkyfCa3VmxnqRWQvFku6kjUw2PJs91G9qwrEPmyK/pRo1+Hj4fwVi4lc0VU5LHtssI+wsGXroCK3zrppD21g0waEpDWWGcJIiVaJuRY8DP+Xz0Jbl6tXSuHCMR5l8GL2UM29uSeHTykQYYH8uBhagOFutkF/93TYohLcGSsMn3K+dXzupHJF2uol\"",
+      "\"ENMslSiWOFOw+9+DuBlnrQ05Nx8WBm1C1lUl4/0Yvm/RQcLe6xAgMBAAE=\"",
+    ])
+  }
+
   zone_id = var.cpluspatch-com-zone_id
   comment = "DKIM record for cpluspatch.com"
-  name    = "mail._domainkey.cpluspatch.com"
+  name    = "${each.key}._domainkey.cpluspatch.com"
   type    = "TXT"
-  content = "\"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDXwL4re4GT78duA4Nfjo/GZ69GCrH4z0fDZFmQNUpoQvVIst4TNkltLh11XlgpvIKU1mn0dRTiqoMloyhfnlOtawNdjS78B5Pb6XzBjLbWvn8rds84Jt5ruvj1o4XD6ADK4yfc9mpLT1e0pu5gMRhuYrxAGeK1y7+P4N6jfZgFAwIDAQAB\""
+  content = each.value
+  ttl     = 10800
+}
+
+moved {
+  from = cloudflare_dns_record.email_dkim
+  to   = cloudflare_dns_record.email_dkim["mail"]
+}
+
+# cpluspatch.dev sends no mail, so receivers should reject anything claiming to come from it
+resource "cloudflare_dns_record" "dev_email_spf" {
+  zone_id = var.cpluspatch-dev-zone_id
+  comment = "SPF record for cpluspatch.dev"
+  name    = "cpluspatch.dev"
+  type    = "TXT"
+  content = "\"v=spf1 -all\""
+  ttl     = 10800
+}
+
+resource "cloudflare_dns_record" "dev_email_dmarc" {
+  zone_id = var.cpluspatch-dev-zone_id
+  comment = "DMARC record for cpluspatch.dev"
+  name    = "_dmarc.cpluspatch.dev"
+  type    = "TXT"
+  content = "\"v=DMARC1; p=reject;\""
   ttl     = 10800
 }
 
