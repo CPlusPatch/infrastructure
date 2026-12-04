@@ -443,13 +443,17 @@ in {
     };
   };
 
-  sops.templates."redis-exporter-passwords.json".content = builtins.toJSON (
-    lib.mapAttrs' (name: server: {
-      name = "redis://[${server.bind}]:${toString server.port}";
-      value = config.sops.placeholder.${redisInstances.${name}.password.name};
-    })
-    (lib.filterAttrs (name: server: server.enable) config.services.redis.servers)
-  );
+  sops.templates."redis-exporter-passwords.json" = {
+    # LoadCredential copies the file only when the exporter starts
+    restartUnits = ["prometheus-redis-exporter.service"];
+    content = builtins.toJSON (
+      lib.mapAttrs' (name: server: {
+        name = "redis://[${server.bind}]:${toString server.port}";
+        value = config.sops.placeholder.${redisInstances.${name}.password.name};
+      })
+      (lib.filterAttrs (name: server: server.enable) config.services.redis.servers)
+    );
+  };
 
   # The exporter runs with a dynamic user, so it gets the file as a credential
   systemd.services.prometheus-redis-exporter.serviceConfig.LoadCredential = "passwords:${config.sops.templates."redis-exporter-passwords.json".path}";
