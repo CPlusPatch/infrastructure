@@ -1,6 +1,5 @@
 {
   config,
-  infra,
   nodes,
   ...
 }: let
@@ -48,7 +47,7 @@ in {
             uid = "eegmzxgejop34d";
             type = "prometheus";
             access = "proxy";
-            url = "http://${infra.ips.freeman}:${toString db.prometheus.port}";
+            url = nodes.freeman.config.modules.endpoints.prometheus.url;
             isDefault = true;
             jsonData = {
               httpMethod = "POST";

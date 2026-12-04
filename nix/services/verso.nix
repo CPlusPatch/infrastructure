@@ -1,6 +1,6 @@
 {
   config,
-  infra,
+  nodes,
   ...
 }: let
   credential = name: "\${file:/run/credentials/verso.service/${name}}";
@@ -42,7 +42,7 @@ in {
       };
 
       media.storage.s3 = {
-        endpoint = "http://${infra.ips.eli}:3900";
+        endpoint = nodes.eli.config.modules.endpoints.garage-s3.url;
         region = "eu-central";
         bucket = "verso";
         access_key_id = credential "s3-access-key-id";

@@ -1,9 +1,11 @@
 # Garage's S3 API (on eli) behind HAProxy
 {
-  infra,
   lib,
+  nodes,
   ...
 }: let
+  endpoints = nodes.eli.config.modules.endpoints;
+
   # There was a migration from Fastly and Cloudflare R2 to self-hosted garage on eli,
   # but the old domains are still in use. This code rewrites requests to the new domain
   # and serves the same content, so old links don't break.
@@ -15,7 +17,7 @@
   # needs `garage bucket alias misskey mk-cdn.cpluspatch.com` and detaching it from R2 first
   enableMkCdn = true;
 
-  web = "${infra.ips.eli}:3902";
+  web = endpoints.garage-web.address;
 
   # Media never changes under the same name, so browsers can cache it for good. There is no
   # CDN in front: HAProxy serves it directly from eli. Errors aren't cached
@@ -28,7 +30,7 @@ in {
     {
       vhosts.s3 = {
         domain = "s3.cpluspatch.com";
-        server = "${infra.ips.eli}:3900";
+        server = endpoints.garage-s3.address;
       };
     }
     (lib.mkIf enableVersiaCdn {

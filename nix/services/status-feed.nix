@@ -10,8 +10,8 @@
   ...
 }: let
   inherit (config.modules.haproxy) vhosts;
-  prometheus = "http://${infra.ips.freeman}:${toString nodes.freeman.config.services.prometheus.port}";
-  minecraftPort = nodes.eli.config.services.minecraft-servers.servers.wiki.serverProperties.server-port;
+  prometheus = nodes.freeman.config.modules.endpoints.prometheus.url;
+  minecraftPort = nodes.eli.config.modules.endpoints.minecraft.port;
 
   # Public name → blackbox probe instance, as labelled in prometheus.nix. Only these names, and
   # the ones below, can appear in the feed

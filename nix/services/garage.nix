@@ -5,7 +5,13 @@
   ...
 }: let
   address = infra.ips.${config.networking.hostName};
+  endpoints = config.modules.endpoints;
 in {
+  modules.endpoints = {
+    garage-s3.port = 3900;
+    garage-web.port = 3902;
+  };
+
   sops.templates."garage.env" = {
     content = ''
       GARAGE_RPC_SECRET=${config.sops.placeholder."garage/rpc_secret"}    '';
@@ -29,7 +35,7 @@ in {
 
       # The services below are reached by HAProxy on faithplate, over the private network
       s3_api = {
-        api_bind_addr = "${address}:3900";
+        api_bind_addr = endpoints.garage-s3.address;
         # Same as Fastly's, so legacy clients' region setting doesn't change
         s3_region = "eu-central";
       };
@@ -38,7 +44,7 @@ in {
       # for public media. root_domain is a made-up suffix, only HAProxy uses it: <bucket>.web.internal
       # serves the bucket of that name, for paths that can't be aliases (cdn.cpluspatch.com/<bucket>/)
       s3_web = {
-        bind_addr = "${address}:3902";
+        bind_addr = endpoints.garage-web.address;
         root_domain = ".web.internal";
       };
 

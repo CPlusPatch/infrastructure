@@ -1,10 +1,7 @@
 # Forwards Minecraft from mc.cpluspatch.com to the server on eli, over the private network
-{
-  infra,
-  nodes,
-  ...
-}: let
-  port = nodes.eli.config.services.minecraft-servers.servers.wiki.serverProperties.server-port;
+{nodes, ...}: let
+  minecraft = nodes.eli.config.modules.endpoints.minecraft;
+  inherit (minecraft) port;
 in {
   modules.haproxy.frontends.minecraft-eli-fe = ''
     frontend minecraft-eli-fe
@@ -18,7 +15,7 @@ in {
   modules.haproxy.backends.minecraft-eli = ''
     backend minecraft-eli
       mode tcp
-      server minecraft-eli ${infra.ips.eli}:${toString port}
+      server minecraft-eli ${minecraft.address}
   '';
 
   networking.firewall.allowedTCPPorts = [port];

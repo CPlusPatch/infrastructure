@@ -16,6 +16,7 @@
     ../../modules/backups.nix
     ../../modules/databases.nix
     ../../modules/dns.nix
+    ../../modules/endpoints.nix
     ../../modules/haproxy.nix
     ../../modules/secrets.nix
     ../../modules/sharkey.nix

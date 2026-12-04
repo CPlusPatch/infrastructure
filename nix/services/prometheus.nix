@@ -10,7 +10,7 @@
   cfg = config.services.prometheus;
   faithplate = nodes.faithplate.config;
   redisInstances = lib.foldl' (all: node: all // node.config.modules.databases.redis) {} (lib.attrValues nodes);
-  minecraftPort = nodes.eli.config.services.minecraft-servers.servers.wiki.serverProperties.server-port;
+  minecraftPort = nodes.eli.config.modules.endpoints.minecraft.port;
   synapseMetricsPort = (lib.findFirst (listener: listener.type == "metrics") null faithplate.services.matrix-synapse.settings.listeners).port;
   mailHost = faithplate.mailserver.fqdn;
 
@@ -214,6 +214,8 @@
     }
   ];
 in {
+  modules.endpoints.prometheus.port = cfg.port;
+
   sops.templates."alertmanager.env".content = ''
     NTFY_TOPIC=${config.sops.placeholder."ntfy/topic"}
   '';

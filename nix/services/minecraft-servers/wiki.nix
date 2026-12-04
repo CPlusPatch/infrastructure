@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   inputs,
   lib,
@@ -22,6 +23,8 @@
   ];
   filterOutMods = mods: lib.filterAttrs (name: path: !(lib.elem name (map (x: "mods/${x}") excludedMods))) mods;
 in {
+  modules.endpoints.minecraft.port = config.services.minecraft-servers.servers.wiki.serverProperties.server-port;
+
   services.minecraft-servers.servers.wiki = {
     enable = true;
     autoStart = true;

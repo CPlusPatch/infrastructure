@@ -1,9 +1,11 @@
 {
   config,
   pkgs,
-  infra,
+  nodes,
   ...
-}: {
+}: let
+  garage = nodes.eli.config.modules.endpoints.garage-s3;
+in {
   modules.databases.postgresql.nextcloud.password = config.sops.secrets."postgresql/nextcloud";
 
   sops = {
@@ -82,8 +84,8 @@
         bucket = "cloud";
         verify_bucket_exists = true;
         # Garage on eli, over the private network
-        hostname = infra.ips.eli;
-        port = 3900;
+        hostname = garage.host;
+        port = garage.port;
         useSsl = false;
         region = "eu-central";
         key = "GK7ce678bc92fc0d915d746e42";

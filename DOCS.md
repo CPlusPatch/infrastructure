@@ -61,7 +61,7 @@ flake.nix              Inputs, the Colmena hive, checks, dev shell, formatter
 
 - **Host data from Terraform** : Terraform writes each server's addresses to `terraform/nixos-vars.json`. The flake reads that file and passes it to every module as the `infra` argument, so a service can say `infra.ips.freeman` instead of hardcoding `10.0.1.1`. The same data configures each host's static IPs in `nix/features/hetzner-network.nix`.
 
-- **Other hosts' settings** : Colmena passes every host's configuration as `nodes`, so a service can read a value from the host that owns it instead of repeating it. Services on `faithplate` take their database ports from `nodes.freeman.config.services`, and Prometheus takes the list of vhosts to probe from `nodes.faithplate`.
+- **Other hosts' settings** : Colmena passes every host's configuration as `nodes`, so a service can read a value from the host that owns it instead of repeating it. A service that other hosts connect to declares its port in `modules.endpoints.<name>` (`nix/modules/endpoints.nix`), and consumers read its address from the host that runs it, like `nodes.eli.config.modules.endpoints.garage-s3.url`. Prometheus takes the list of vhosts to probe from `nodes.faithplate`.
 
 - **HTTPS** : HAProxy on `faithplate` terminates TLS for everything and routes requests by host name. The setup is a module, `nix/modules/haproxy.nix`, and the site-wide rules (redirects, certificates, the services on `kleiner`) are in `nix/services/haproxy.nix`. Most services declare a vhost:
 
