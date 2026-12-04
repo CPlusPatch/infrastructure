@@ -23,6 +23,14 @@
     done
   '';
 in {
+  modules.databases = {
+    postgresql.versia.password = config.sops.secrets."postgresql/versia";
+    redis.versia = {
+      port = 6383;
+      password = config.sops.secrets."redis/versia";
+    };
+  };
+
   sops = {
     secrets = {
       "postgresql/versia".owner = config.services.versia-server.user;

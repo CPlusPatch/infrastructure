@@ -7,6 +7,8 @@
   # Databases on freeman
   db = nodes.freeman.config.services;
 in {
+  modules.databases.postgresql.grafana.password = config.sops.secrets."postgresql/grafana";
+
   sops = {
     secrets."grafana/secret_key".owner = "grafana";
     secrets."postgresql/grafana".owner = "grafana";

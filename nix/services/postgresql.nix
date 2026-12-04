@@ -3,23 +3,37 @@
   config,
   lib,
   infra,
+  nodes,
   ...
 }: let
-  # Roles for the services on faithplate, each owning the database of the same name, with
-  # the sops secret holding its password
-  roles = {
-    grafana = "postgresql/grafana";
-    immich = "postgresql/immich";
-    keycloak = "postgresql/keycloak";
-    mautrixsignal = "postgresql/mautrix-signal";
-    misskey = "postgresql/sharkey";
-    nextcloud = "postgresql/nextcloud";
-    plausible = "postgresql/plausible";
-    synapse = "postgresql/synapse";
-    vaultwarden = "postgresql/vaultwarden";
-    versia = "postgresql/versia";
-    verso = "postgresql/verso";
-  };
+  # Roles declared by the services on every node, each owning the database of the same name
+  databases = lib.foldl' (all: node: all // node.config.modules.databases.postgresql) {} (lib.attrValues nodes);
+
+  # The sops secret holding each role's password
+  roles = lib.mapAttrs (_: db: db.password.name) databases;
+
+  collatedDatabases = lib.filterAttrs (_: db: db.collation != null) databases;
+
+  databaseSetupServices = lib.mapAttrs' (role: db:
+    lib.nameValuePair "${role}-database-setup" {
+      description = "Set up ${role}'s PostgreSQL database";
+      wantedBy = ["multi-user.target"];
+      requires = ["postgresql-setup.service"];
+      after = ["postgresql-setup.service"];
+      path = [config.services.postgresql.finalPackage];
+      environment.PGPORT = toString config.services.postgresql.settings.port;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        User = "postgres";
+        Group = "postgres";
+      };
+      script = ''
+        psql -d ${role} -v ON_ERROR_STOP=1 <<'EOF'
+        ${db.setupSql}EOF
+      '';
+    })
+  (lib.filterAttrs (_: db: db.setupSql != null) databases);
 
   # pgbackrest backs up to a single repo per run (repo1 unless --repo is given), so each
   # repo needs its own jobs. Repos are numbered alphabetically: fastly=1, kleiner=2.
@@ -132,8 +146,8 @@ in {
   sops.templates."init-db.sql" = {
     content = ''
       CREATE USER admin WITH SUPERUSER PASSWORD '${config.sops.placeholder."postgresql/root"}';
-      -- Synapse refuses databases that aren't C collated, which ensureDatabases can't create
-      CREATE DATABASE synapse LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;
+      -- Databases with a collation, which ensureDatabases can't create
+      ${lib.concatMapStringsSep "\n" (name: "CREATE DATABASE ${name} LC_COLLATE '${collatedDatabases.${name}.collation}' LC_CTYPE '${collatedDatabases.${name}.collation}' TEMPLATE template0;") (lib.attrNames collatedDatabases)}
     '';
     owner = "postgres";
   };
@@ -243,6 +257,7 @@ in {
         };
       })
     backupJobs
+    // databaseSetupServices
     // {
       # S3 credentials for archive-push, through archive_command
       postgresql = {
@@ -253,40 +268,6 @@ in {
         };
         # Stop before Tailscale on shutdown, so the last WAL can still reach kleiner
         after = ["tailscaled.service"];
-      };
-
-      # What the NixOS Immich module does for a local database: Immich's extensions, which
-      # need a superuser, and reindexing its vector indexes when VectorChord changes version
-      # (https://docs.immich.app/administration/postgres-standalone/#updating-vectorchord)
-      immich-database-setup = let
-        extensions = ["unaccent" "uuid-ossp" "cube" "earthdistance" "pg_trgm" "vector" "vchord"];
-      in {
-        description = "Set up Immich's PostgreSQL extensions";
-        wantedBy = ["multi-user.target"];
-        requires = ["postgresql-setup.service"];
-        after = ["postgresql-setup.service"];
-        path = [config.services.postgresql.finalPackage];
-        environment.PGPORT = toString config.services.postgresql.settings.port;
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          User = "postgres";
-          Group = "postgres";
-        };
-        script = ''
-          psql -d immich -v ON_ERROR_STOP=1 <<'EOF'
-            SELECT COALESCE(installed_version, ''') AS vchord_before FROM pg_available_extensions WHERE name = 'vchord' \gset
-            ${lib.concatMapStringsSep "\n" (ext: "CREATE EXTENSION IF NOT EXISTS \"${ext}\";") extensions}
-            ${lib.concatMapStringsSep "\n" (ext: "ALTER EXTENSION \"${ext}\" UPDATE;") extensions}
-            ALTER SCHEMA public OWNER TO immich;
-            SELECT COALESCE(installed_version, ''') AS vchord_after FROM pg_available_extensions WHERE name = 'vchord' \gset
-            SELECT (:'vchord_before' != ''' AND :'vchord_before' != :'vchord_after') AS vchord_updated \gset
-            \if :vchord_updated
-              REINDEX INDEX face_index;
-              REINDEX INDEX clip_index;
-            \endif
-          EOF
-        '';
       };
 
       # pg_stat_statements' view, read by the Prometheus exporter from the postgres database

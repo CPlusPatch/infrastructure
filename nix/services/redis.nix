@@ -2,25 +2,21 @@
   config,
   lib,
   infra,
+  nodes,
   ...
 }: let
-  # Port of each instance, whose password is the redis/<name> secret
-  ports = {
-    sharkey = 6380;
-    immich = 6381;
-    versia = 6383;
-    synapse = 6384;
-  };
+  # Instances declared by the services on every node
+  instances = lib.foldl' (all: node: all // node.config.modules.databases.redis) {} (lib.attrValues nodes);
 in {
   services.redis = {
     vmOverCommit = true;
 
     servers =
-      lib.mapAttrs (name: port: {
+      lib.mapAttrs (name: instance: {
         enable = true;
-        inherit port;
+        inherit (instance) port;
         bind = infra.ips.freeman;
-        requirePassFile = config.sops.secrets."redis/${name}".path;
+        requirePassFile = config.sops.secrets.${instance.password.name}.path;
         # Snapshot at most every 5 minutes. Redis' default also snapshots every minute after
         # 10000 changes, which rewrote Sharkey's whole dataset almost every minute (~50 GB a day)
         save = [
@@ -28,8 +24,8 @@ in {
           [300 1000]
         ];
       })
-      ports;
+      instances;
   };
 
-  services.backups.jobs = lib.mapAttrs' (name: port: lib.nameValuePair "redis-${name}" {source = "/var/lib/redis-${name}";}) ports;
+  services.backups.jobs = lib.mapAttrs' (name: instance: lib.nameValuePair "redis-${name}" {source = "/var/lib/redis-${name}";}) instances;
 }

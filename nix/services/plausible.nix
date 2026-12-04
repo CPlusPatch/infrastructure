@@ -9,6 +9,8 @@
   db = nodes.freeman.config.services;
   clickhouseUrl = "${infra.ips.freeman}:${toString db.clickhouse.serverConfig.http_port}/plausible_events_db";
 in {
+  modules.databases.postgresql.plausible.password = config.sops.secrets."postgresql/plausible";
+
   sops.templates."plausible.env" = {
     content = ''
       DATABASE_URL=postgres://plausible:${config.sops.placeholder."postgresql/plausible"}@${infra.ips.freeman}:${toString db.postgresql.settings.port}/plausible

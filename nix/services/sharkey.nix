@@ -9,6 +9,14 @@
   # Databases on freeman
   db = nodes.freeman.config.services;
 in {
+  modules.databases = {
+    postgresql.misskey.password = config.sops.secrets."postgresql/sharkey";
+    redis.sharkey = {
+      port = 6380;
+      password = config.sops.secrets."redis/sharkey";
+    };
+  };
+
   sops = {
     templates."sharkey.env".content = ''
       MK_CONFIG_DB_PASS=${config.sops.placeholder."postgresql/sharkey"}

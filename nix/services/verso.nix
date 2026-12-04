@@ -10,6 +10,8 @@
   credential = name: "\${file:/run/credentials/verso.service/${name}}";
   port = 9228;
 in {
+  modules.databases.postgresql.verso.password = config.sops.secrets."postgresql/verso";
+
   sops.secrets = {
     "postgresql/verso" = {};
     "keycloak/verso" = {};

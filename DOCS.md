@@ -80,7 +80,7 @@ flake.nix              Inputs, the Colmena hive, checks, dev shell, formatter
 
 - **DNS** : Services add their domains to `modules.dns.domains`. The flake collects them into its `domains` output, `terraform/domains.json` is a copy of that, and Terraform turns each entry into a CNAME to `<host>.infra.cpluspatch.com`. `nix flake check` fails when the JSON is out of date. Mail records (MX, SPF, DKIM, DMARC, autodiscovery) and the Minecraft SRV record are written by hand in `terraform/dns.tf`.
 
-- **Databases** : PostgreSQL on `freeman` creates a role and a database for each service on `faithplate` (`roles` in `nix/services/postgresql.nix`), and `postgresql-set-passwords` sets each role's password from its secret on every boot and deploy. A rebuilt `freeman` only needs its data restored, or nothing at all for a fresh start.
+- **Databases** : Services declare the PostgreSQL role and Redis instance they use in `modules.databases` (`nix/modules/databases.nix`) and read the host and port back from it. `freeman` collects the declarations from every host: PostgreSQL creates a role and a database of the same name for each, Redis runs one instance per declaration with its backup job, and `postgresql-set-passwords` sets each role's password from its secret on every boot and deploy. A rebuilt `freeman` only needs its data restored, or nothing at all for a fresh start.
 
 - **Build-time checks** : `nix flake check` builds every host, and the build itself validates the HAProxy config (warnings count as errors), the Prometheus config and alert rules, the Alertmanager config, the domains file, and the secrets (see [Secrets](#secrets)). If it passes, the config is at least well-formed.
 
@@ -100,7 +100,7 @@ nix fmt                                  # format with alejandra
 Some habits that have saved me trouble:
 
 - Run `dry-activate` before anything touching networking, databases or HAProxy. It lists exactly which services will stop, start or reload.
-- One thing it doesn't show: changing the database roles or setup on `freeman` (`postgresql.nix`) restarts PostgreSQL itself, for about 10 seconds, because the setup units are part of `postgresql.target`. It also interrupts a running pgBackRest backup, so don't deploy such changes during one.
+- One thing it doesn't show: changing the database roles or setup on `freeman` (`postgresql.nix` or a `modules.databases` declaration, which only takes effect once `freeman` is deployed) restarts PostgreSQL itself, for about 10 seconds, because the setup units are part of `postgresql.target`. It also interrupts a running pgBackRest backup, so don't deploy such changes during one.
 - Deploy one host at a time. When PostgreSQL or Redis on `freeman` restarts (or the host reboots), the services on `faithplate` log connection errors until they're back, then reconnect on their own.
 - For changes that are only safe at boot (networking, kernel), use `colmena apply --on <host> boot` and then reboot, with the Hetzner console open just in case.
 - When a deploy changes the Minecraft server's config, it stops the server and only starts its socket. Start it again with `systemctl start minecraft-server-wiki`.

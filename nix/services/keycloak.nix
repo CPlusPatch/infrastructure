@@ -3,6 +3,8 @@
   infra,
   ...
 }: {
+  modules.databases.postgresql.keycloak.password = config.sops.secrets."postgresql/keycloak";
+
   services.keycloak = {
     enable = true;
 

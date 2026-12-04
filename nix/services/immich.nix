@@ -5,7 +5,33 @@
   infra,
   nodes,
   ...
-}: {
+}: let
+  extensions = ["unaccent" "uuid-ossp" "cube" "earthdistance" "pg_trgm" "vector" "vchord"];
+in {
+  modules.databases = {
+    postgresql.immich = {
+      password = config.sops.secrets."postgresql/immich";
+      # Extensions need a superuser, and the vector indexes need reindexing when VectorChord
+      # changes version (https://docs.immich.app/administration/postgres-standalone/#updating-vectorchord)
+      setupSql = ''
+        SELECT COALESCE(installed_version, ''') AS vchord_before FROM pg_available_extensions WHERE name = 'vchord' \gset
+        ${lib.concatMapStringsSep "\n" (ext: "CREATE EXTENSION IF NOT EXISTS \"${ext}\";") extensions}
+        ${lib.concatMapStringsSep "\n" (ext: "ALTER EXTENSION \"${ext}\" UPDATE;") extensions}
+        ALTER SCHEMA public OWNER TO immich;
+        SELECT COALESCE(installed_version, ''') AS vchord_after FROM pg_available_extensions WHERE name = 'vchord' \gset
+        SELECT (:'vchord_before' != ''' AND :'vchord_before' != :'vchord_after') AS vchord_updated \gset
+        \if :vchord_updated
+          REINDEX INDEX face_index;
+          REINDEX INDEX clip_index;
+        \endif
+      '';
+    };
+    redis.immich = {
+      port = 6381;
+      password = config.sops.secrets."redis/immich";
+    };
+  };
+
   sops = {
     templates."immich-secrets.env" = {
       owner = "immich";
@@ -35,7 +61,7 @@
       BACKUPS_LOCATION = "${config.services.immich.mediaLocation}/backups";
     };
 
-    # On freeman with the other databases, which sets up its extensions (postgresql.nix)
+    # On freeman with the other databases, which sets up its extensions (setupSql above)
     database = {
       enable = false;
       host = infra.ips.freeman;

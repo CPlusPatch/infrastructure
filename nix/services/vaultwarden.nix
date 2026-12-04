@@ -4,6 +4,8 @@
   nodes,
   ...
 }: {
+  modules.databases.postgresql.vaultwarden.password = config.sops.secrets."postgresql/vaultwarden";
+
   sops.templates."vaultwarden.env" = {
     content = ''
       DATABASE_URL=postgresql://vaultwarden:${config.sops.placeholder."postgresql/vaultwarden"}@${infra.ips.freeman}:${toString nodes.freeman.config.services.postgresql.settings.port}/vaultwarden

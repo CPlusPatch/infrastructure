@@ -5,6 +5,21 @@
   nodes,
   ...
 }: {
+  modules.databases = {
+    postgresql = {
+      synapse = {
+        password = config.sops.secrets."postgresql/synapse";
+        # Synapse refuses databases that aren't C collated, which ensureDatabases can't create
+        collation = "C";
+      };
+      mautrixsignal.password = config.sops.secrets."postgresql/mautrix-signal";
+    };
+    redis.synapse = {
+      port = 6384;
+      password = config.sops.secrets."redis/synapse";
+    };
+  };
+
   # Make secrets accessible to Synapse
   sops = {
     secrets = {

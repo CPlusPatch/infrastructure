@@ -9,6 +9,7 @@
   inherit (infra) ips;
   cfg = config.services.prometheus;
   faithplate = nodes.faithplate.config;
+  redisInstances = lib.foldl' (all: node: all // node.config.modules.databases.redis) {} (lib.attrValues nodes);
   minecraftPort = nodes.eli.config.services.minecraft-servers.servers.wiki.serverProperties.server-port;
   synapseMetricsPort = (lib.findFirst (listener: listener.type == "metrics") null faithplate.services.matrix-synapse.settings.listeners).port;
   mailHost = faithplate.mailserver.fqdn;
@@ -475,7 +476,7 @@ in {
   sops.templates."redis-exporter-passwords.json".content = builtins.toJSON (
     lib.mapAttrs' (name: server: {
       name = "redis://${server.bind}:${toString server.port}";
-      value = config.sops.placeholder."redis/${name}";
+      value = config.sops.placeholder.${redisInstances.${name}.password.name};
     })
     (lib.filterAttrs (name: server: server.enable) config.services.redis.servers)
   );

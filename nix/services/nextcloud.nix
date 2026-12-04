@@ -4,6 +4,8 @@
   infra,
   ...
 }: {
+  modules.databases.postgresql.nextcloud.password = config.sops.secrets."postgresql/nextcloud";
+
   sops = {
     templates."nextcloud-secrets.json" = {
       owner = "nextcloud";
