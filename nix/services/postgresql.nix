@@ -62,9 +62,8 @@
     };
   };
 
-  # Major upgrades go through upgrade-postgresql (see DOCS.md): set `upgradeTo` to the next
-  # version and deploy, run the script, then set services.postgresql.package to the same
-  # version and deploy again. The script refuses to run once both match
+  # The version upgrade-postgresql moves to, see docs/postgresql-upgrade.md. The script refuses
+  # to run once services.postgresql.package matches it
   upgradeTo = pkgs.postgresql_18;
   upgradeExtensions = ps: [ps.vectorchord ps.pgvector];
 

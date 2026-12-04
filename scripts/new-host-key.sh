@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generates the age key a new host decrypts its secrets with, before installing it.
-# See "Setting up a new host" in DOCS.md.
+# See "Adding a host" in docs/hosts.md.
 set -euo pipefail
 
 dir=$(mktemp -d)

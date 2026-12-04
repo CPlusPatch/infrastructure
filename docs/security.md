@@ -41,13 +41,13 @@ Keycloak (`nix/services/keycloak.nix`) signs the `default` realm's tokens with E
 
 ## Secrets
 
-The sops files in `secrets/` are encrypted only to post-quantum age keys (`age1pq`, ML-KEM-768 with X25519), one per host plus an admin key. See [Secrets](../DOCS.md#secrets).
+The sops files in `secrets/` are encrypted only to post-quantum age keys (`age1pq`, ML-KEM-768 with X25519), one per host plus an admin key. See [Secrets](secrets.md).
 
 ## Data at rest
 
 | What                    | Algorithm                                  |
 | ----------------------- | ------------------------------------------ |
-| Backups (restic)        | AES-256, see [Backups](../DOCS.md#backups) |
+| Backups (restic)        | AES-256, see [Backups](backups.md)         |
 | PostgreSQL backups      | AES-256 (pgBackRest)                       |
 | Local account passwords | yescrypt                                   |
 | Mail account passwords  | bcrypt                                     |

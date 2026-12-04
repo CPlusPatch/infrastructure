@@ -25,7 +25,21 @@ nix flake check                     # build every host and run the config checks
 colmena apply --on faithplate       # deploy one host
 ```
 
-The setup, deployment, and backups are documented in [DOCS.md](./DOCS.md), and the cryptography in [docs/security.md](./docs/security.md).
+## Docs
+
+| Page | Covers |
+|------|--------|
+| [Hosts](docs/hosts.md) | The servers, the WireGuard mesh, `kleiner`, adding a host |
+| [Architecture](docs/architecture.md) | Repository layout, the hive, HTTPS, DNS, databases, build checks |
+| [Deploying](docs/deploying.md) | Colmena, rollbacks, updating inputs, adding a service, Terraform |
+| [Secrets](docs/secrets.md) | sops files, the registry and its checks |
+| [Monitoring](docs/monitoring.md) | Dashboards, the request log, alerts, the public status feed |
+| [Banlist](docs/banlist.md) | Blocking scrapers and scanners |
+| [Backups](docs/backups.md) | restic and pgBackRest, and restoring from them |
+| [Upgrading PostgreSQL](docs/postgresql-upgrade.md) | Major version upgrades on `freeman` |
+| [Minecraft](docs/minecraft.md) | The server on `eli` |
+| [Maintenance](docs/maintenance.md) | Health checks, retention, certificates, rebooting |
+| [Security](docs/security.md) | The cryptography each part uses |
 
 ## License
 
