@@ -44,13 +44,14 @@
   protectedDomains = lib.mapAttrsToList (name: vhost: vhost.domain) (lib.filterAttrs (name: vhost: vhost.protected) cfg.vhosts);
   challenge = protectedDomains != [];
 
-  # Only errors and slow responses are logged: 5xx, connection errors (no response) and
-  # responses whose headers took over 2 seconds, except Matrix' long-polling /sync
+  # Only errors, slow responses and TLS 1.2 requests are logged: 5xx, connection errors (no response),
+  # responses whose headers took over 2 seconds except Matrix' long-polling /sync, and TLS 1.2 to see who still needs it
   logFormat = ''
     http-request capture req.hdr(Host) len 20
-    log-format "%ci:%cp [%tr] %ft %b/%s %ST %TR/%Tw/%Tc/%Tr/%Ta %ac/%fc/%bc/%sc/%rc %[capture.req.hdr(0)] %HM %{+Q}HU"
+    http-request capture req.hdr(User-Agent) len 80
+    log-format "%ci:%cp [%tr] %ft %b/%s %ST %TR/%Tw/%Tc/%Tr/%Ta %ac/%fc/%bc/%sc/%rc %[capture.req.hdr(0)] %HM %{+Q}HU %sslv %{+Q}[capture.req.hdr(1)]"
     http-request set-var(txn.long_poll) bool(1) if { path_beg /_matrix/ } { path_end /sync }
-    http-after-response set-log-level silent if { status lt 500 } { res.timer.hdr lt 2000 } || { status lt 500 } { var(txn.long_poll) -m bool }
+    http-after-response set-log-level silent if !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { res.timer.hdr lt 2000 } || !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { var(txn.long_poll) -m bool }
   '';
 
   indent = lib.replaceStrings ["\n"] ["\n  "];
