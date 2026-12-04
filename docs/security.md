@@ -6,12 +6,12 @@ The cryptography these hosts use. Where there's a choice, it follows CNSA 2.0: p
 
 HAProxy serves HTTPS (`nix/modules/haproxy.nix`). Dovecot serves IMAP and Postfix serves SMTP (`nix/services/mail.nix`).
 
-| | HTTPS, IMAP | SMTP |
-|---|---|---|
-| Versions | TLS 1.2, 1.3 | TLS 1.2, 1.3 |
-| Key exchange | `SecP384r1MLKEM1024`<br>`X25519MLKEM768`<br>`secp384r1` | The same, then `X25519` and `P-256` |
-| TLS 1.3 suites | `TLS_AES_256_GCM_SHA384` | The same, then AES-128 and ChaCha20 |
-| TLS 1.2 suites | `ECDHE-ECDSA-AES256-GCM-SHA384` | The same when receiving. Also RSA, AES-128 and ChaCha20 suites when sending |
+|                | HTTPS, IMAP                                             | SMTP                                                                        |
+| -------------- | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Versions       | TLS 1.2, 1.3                                            | TLS 1.2, 1.3                                                                |
+| Key exchange   | `SecP384r1MLKEM1024`<br>`X25519MLKEM768`<br>`secp384r1` | The same, then `X25519` and `P-256`                                         |
+| TLS 1.3 suites | `TLS_AES_256_GCM_SHA384`                                | The same, then AES-128 and ChaCha20                                         |
+| TLS 1.2 suites | `ECDHE-ECDSA-AES256-GCM-SHA384`                         | The same when receiving. Also RSA, AES-128 and ChaCha20 suites when sending |
 
 `X25519MLKEM768` is the only post-quantum group browsers offer, so it stays even though its classical half is a 256-bit curve.
 
@@ -27,10 +27,14 @@ sshd (`nix/features/ssh.nix`) only accepts the hybrid post-quantum key exchanges
 
 Every Let's Encrypt certificate uses a P-384 key (`security.acme.defaults.keyType` in `nix/hosts/base/default.nix`), and Let's Encrypt signs its chain with SHA-384. Let's Encrypt doesn't issue post-quantum certificates yet.
 
+## Mail signing
+
+rspamd signs mail from `cpluspatch.com` with an RSA 3072 DKIM key (`nix/services/mail.nix`), published in `terraform/dns.tf`. DKIM has no post-quantum algorithm, and Ed25519 keys aren't widely verified.
+
 ## Data at rest
 
-| What | Algorithm |
-|---|---|
-| Backups (restic) | AES-256, see [Backups](../DOCS.md#backups) |
-| Local account passwords | yescrypt |
-| Mail account passwords | bcrypt |
+| What                    | Algorithm                                  |
+| ----------------------- | ------------------------------------------ |
+| Backups (restic)        | AES-256, see [Backups](../DOCS.md#backups) |
+| Local account passwords | yescrypt                                   |
+| Mail account passwords  | bcrypt                                     |

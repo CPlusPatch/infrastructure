@@ -9,8 +9,15 @@ in {
   mailserver = {
     enable = true;
     fqdn = "${config.networking.hostName}.infra.cpluspatch.com";
-    domains = ["cpluspatch.com" "cpluspatch.dev"];
+    domains = ["cpluspatch.com"];
     stateVersion = 5;
+
+    # Publish a new selector's TXT record before adding it here, or rspamd signs with a key receivers can't find.
+    # Generate its key in /var/dkim by hand with rspamadm dkim_keygen. RSA 3072 is the CNSA 1.0 minimum
+    dkim.domains."cpluspatch.com".selectors.s202612 = {
+      keyType = "rsa";
+      keyLength = 3072;
+    };
 
     # Use Let's Encrypt certificates
     x509.useACMEHost = config.mailserver.fqdn;
