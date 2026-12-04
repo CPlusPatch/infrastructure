@@ -8,6 +8,7 @@
     ../../features/hetzner-vm.nix
     ../../features/monitoring-agent.nix
     ../../features/packages.nix
+    ../../features/resolver.nix
     ../../features/shell.nix
     ../../features/ssh.nix
     ../../features/tailscale.nix

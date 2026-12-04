@@ -17,6 +17,8 @@ HAProxy serves HTTPS (`nix/modules/haproxy.nix`). Dovecot serves IMAP and Postfi
 
 Postfix uses one set of groups and TLS 1.3 suites for receiving and sending, and many mail servers lack P-384. A failed handshake means deferred or plaintext mail, so Postfix also accepts the weaker options. It ranks them last, so a peer that supports the stricter option gets it.
 
+When sending, Postfix uses DANE: if the receiving domain publishes TLSA records signed with DNSSEC, Postfix requires TLS and a certificate that matches them. Every host resolves through a local Unbound that validates DNSSEC (`nix/features/resolver.nix`), and it's the only resolver, so a forged answer can't skip DANE.
+
 ## Certificates
 
 Every Let's Encrypt certificate uses a P-384 key (`security.acme.defaults.keyType` in `nix/hosts/base/default.nix`), and Let's Encrypt signs its chain with SHA-384. Let's Encrypt doesn't issue post-quantum certificates yet.

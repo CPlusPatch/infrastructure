@@ -14,20 +14,18 @@ in {
     useNetworkd = true;
     useDHCP = false;
 
-    # Hetzner recursive resolvers
-    nameservers =
-      lib.optionals hasIpv4 [
-        "185.12.64.1"
-        "185.12.64.2"
-      ]
-      ++ [
-        "2a01:4ff:ff00::add:1"
-        "2a01:4ff:ff00::add:2"
-      ];
-
     # Trust the LAN interface
     firewall.trustedInterfaces = ["enp7s0"];
   };
+
+  # IPv6-only hosts can't reach IPv4-only nameservers, so they forward to Hetzner's resolvers.
+  # Unbound still validates their answers, which carry DNSSEC records
+  services.unbound.settings.forward-zone = lib.mkIf (!hasIpv4) [
+    {
+      name = ".";
+      forward-addr = ["2a01:4ff:ff00::add:1" "2a01:4ff:ff00::add:2"];
+    }
+  ];
 
   # BBR keeps throughput up on long or lossy paths (backups to Fastly and kleiner, federation)
   # where cubic backs off at every lost packet. fq is the queueing it's designed for
