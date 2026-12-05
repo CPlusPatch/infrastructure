@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from banlist.atomic import write_atomic
-from banlist.model import ImportLock, Lock, Network, RangeInfo, Source, is_kind
+from banlist.model import ImportLock, Lock, Network, RangeInfo, Service, Source, is_kind
 from banlist.ranges import parse_network, sort_key
 from banlist.validate import DataError, Problems, as_list, as_table, is_int, unknown_keys
 
@@ -116,13 +116,22 @@ def _network_strings(networks: tuple[Network, ...]) -> list[str]:
 
 
 def _range_fields(info: RangeInfo) -> dict[str, object]:
-    return {
+    fields: dict[str, object] = {
         "asn": info.asn,
         "owner": info.owner,
         "country": info.country,
         "kind": info.kind,
         "others": info.others,
     }
+
+    if info.service:
+        fields["service"] = {
+            "name": info.service.name,
+            "region": info.service.region,
+            "others": info.service.others,
+        }
+
+    return fields
 
 
 class _Reader:
@@ -288,7 +297,7 @@ class _Reader:
 
             return None
 
-        for key in unknown_keys(fields, {"asn", "owner", "country", "kind", "others"}):
+        for key in unknown_keys(fields, {"asn", "owner", "country", "kind", "others", "service"}):
             self._error(where, f'unknown key "{key}"')
 
         asn = fields.get("asn")
@@ -297,6 +306,7 @@ class _Reader:
         kind = fields.get("kind")
         others = fields.get("others")
         before = len(self.problems)
+        service = self._service(fields, where)
 
         if not is_int(asn) or asn < 0:
             self._error(where, "asn must be a non-negative integer")
@@ -323,4 +333,39 @@ class _Reader:
         ):
             return None
 
-        return RangeInfo(asn=asn, owner=owner, country=country, kind=kind, others=others)
+        return RangeInfo(
+            asn=asn, owner=owner, country=country, kind=kind, others=others, service=service
+        )
+
+    def _service(self, range_fields: dict[str, object], where: str) -> Service | None:
+        if "service" not in range_fields:
+            return None
+
+        fields = as_table(range_fields["service"])
+
+        if fields is None:
+            self._error(where, "service must be an object")
+
+            return None
+
+        for key in unknown_keys(fields, {"name", "region", "others"}):
+            self._error(where, f'service: unknown key "{key}"')
+
+        name = fields.get("name")
+        region = fields.get("region")
+        others = fields.get("others")
+        before = len(self.problems)
+
+        if not isinstance(name, str) or not name:
+            self._error(where, "service: name must be a non-empty string")
+
+        if region is not None and (not isinstance(region, str) or not region):
+            self._error(where, "service: region must be null or a non-empty string")
+
+        if not is_int(others) or others < 0:
+            self._error(where, "service: others must be a non-negative integer")
+
+        if len(self.problems) > before or not (isinstance(name, str) and is_int(others)):
+            return None
+
+        return Service(name, region if isinstance(region, str) else None, others)

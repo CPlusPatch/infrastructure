@@ -1,12 +1,13 @@
-"""Fetches and reads all three sources once."""
+"""Fetches and reads all the sources once."""
 
 from collections import Counter
 from dataclasses import dataclass
 from functools import partial
 
+from banlist.classify.service import ServiceIndex
 from banlist.model import Import, ImportLock, Network, Origin, Source
 from banlist.ranges import collapse, sort_key
-from banlist.sources import SourceError, ip2asn, peeringdb
+from banlist.sources import SourceError, clouds, ip2asn, peeringdb
 from banlist.sources.cache import Fetch
 from banlist.sources.prefixes import FORMATS
 
@@ -15,6 +16,7 @@ from banlist.sources.prefixes import FORMATS
 class Sources:
     tables: dict[int, ip2asn.Table]
     peeringdb: dict[int, str]
+    services: ServiceIndex
     locked: dict[str, Source]
 
     def origins(self, network: Network) -> Counter[Origin]:
@@ -49,7 +51,10 @@ def load_sources(fetch: Fetch) -> Sources:
     fetched = fetch(peeringdb.NAME, peeringdb.URL, partial(peeringdb.parse, name=peeringdb.NAME))
     locked[peeringdb.NAME] = Source(fetched.fetched, fetched.sha256)
 
-    return Sources(tables, peeringdb.load(fetched.path), locked)
+    published, cloud_sources = clouds.load(fetch)
+    locked.update(cloud_sources)
+
+    return Sources(tables, peeringdb.load(fetched.path), ServiceIndex(published), locked)
 
 
 def load_import(fetch: Fetch, source: Import) -> ImportLock:

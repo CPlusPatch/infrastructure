@@ -25,6 +25,10 @@ def fetch() -> Fetch:
         "ip2asn-v4": "ip2asn-v4.tsv",
         "ip2asn-v6": "ip2asn-v6.tsv",
         "peeringdb": "peeringdb.json",
+        "aws-ip-ranges": "aws-ip-ranges.json",
+        "gcp-cloud": "gcp-cloud.json",
+        "azure-download-page": "azure-download-page.html",
+        "azure-service-tags": "azure-service-tags.json",
         "import-googlebot": "googlebot.json",
     }
 

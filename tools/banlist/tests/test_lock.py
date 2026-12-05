@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from banlist.lock import LockError, dump_lock, parse_lock, read_lock, write_lock
-from banlist.model import ImportLock, Lock, RangeInfo, Source
+from banlist.model import ImportLock, Lock, RangeInfo, Service, Source
 from banlist.ranges import parse_network
 
 LOCK_PATH = Path("banlist.lock.json")
@@ -210,3 +210,55 @@ def test_writing_leaves_no_temp_files_and_replaces_the_old_content(tmp_path: Pat
     assert [path.name for path in tmp_path.iterdir()] == ["banlist.lock.json"]
     assert read_lock(target) == lock
     assert target.stat().st_mode & 0o777 == 0o644
+
+
+def test_round_trips_a_service_with_and_without_a_region() -> None:
+    lock = Lock(
+        sources={},
+        ranges={
+            parse_network("1.0.0.0/8"): RangeInfo(
+                1, "A", "FR", "cloud", 0, Service("EC2", "eu", 2)
+            ),
+            parse_network("2.0.0.0/8"): RangeInfo(
+                2, "B", "FR", "cloud", 0, Service("Front", None, 0)
+            ),
+            parse_network("3.0.0.0/8"): RangeInfo(3, "C", "FR", "cloud", 0),
+        },
+        asns={},
+        imports={},
+    )
+
+    text = dump_lock(lock)
+
+    assert parse_lock(text, LOCK_PATH) == lock
+    assert text.count('"service"') == 2
+    assert '"service": {"name": "Front", "others": 0, "region": null}' in text
+
+
+@pytest.mark.parametrize(
+    ("service", "message"),
+    [
+        ("EC2", "service must be an object"),
+        ({"name": "", "region": None, "others": 0}, "service: name must be a non-empty string"),
+        ({"name": "EC2", "region": 1, "others": 0}, "service: region must be null or a non-empty"),
+        ({"name": "EC2", "region": "", "others": 0}, "service: region must be null or a non-empty"),
+        ({"name": "EC2", "region": None, "others": -1}, "service: others must be a non-negative"),
+        ({"name": "EC2", "region": None, "others": True}, "service: others must be a non-negative"),
+        ({"name": "EC2", "region": None, "others": 0, "x": 1}, 'service: unknown key "x"'),
+        (None, "service must be an object"),
+    ],
+)
+def test_rejects_an_invalid_service(service: object, message: str) -> None:
+    data = lock_data()
+    data["ranges"] = {
+        "1.2.3.0/24": {
+            "asn": 1,
+            "owner": "x",
+            "country": "US",
+            "kind": "cloud",
+            "others": 0,
+            "service": service,
+        }
+    }
+
+    assert message in problems_of(data)[0]

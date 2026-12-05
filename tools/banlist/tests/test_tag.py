@@ -15,7 +15,8 @@ def test_prints_a_tag_per_range(fetch: Fetch, capsys: pytest.CaptureFixture[str]
 
     assert code == 0
     assert capsys.readouterr().out.splitlines() == [
-        "1.2.3.0/24 # AS64500, Example Hosting Inc, US, hosting (and 1 more)",
+        "1.2.3.0/24 # AS64500, Example Hosting Inc, US, hosting (and 1 more), "
+        "EC2 us-east-1 (and 1 more)",
         "203.0.113.7/32 # not routed",
     ]
 
@@ -31,7 +32,7 @@ def test_reads_stdin_without_comments_and_blank_lines(
 
     assert code == 0
     assert capsys.readouterr().out.splitlines() == [
-        "66.249.64.0/27 # AS15169, GOOGLE, US, content",
+        "66.249.64.0/27 # AS15169, GOOGLE, US, content, Google Cloud us-central1",
         "203.0.113.7/32 # not routed",
     ]
 
@@ -63,7 +64,8 @@ def test_data_applies_asns_toml(
     run(["1.2.3.0/24"], data_dir, fetch)
 
     assert capsys.readouterr().out == (
-        "1.2.3.0/24 # AS64500, Example Hosting Inc, US, isp (and 1 more)\n"
+        "1.2.3.0/24 # AS64500, Example Hosting Inc, US, isp (and 1 more), "
+        "EC2 us-east-1 (and 1 more)\n"
     )
 
 
@@ -98,7 +100,10 @@ def test_tags_an_ipv6_range_without_data(fetch: Fetch, capsys: pytest.CaptureFix
     code = run(["2001:db8:1::/48"], None, fetch)
 
     assert code == 0
-    assert capsys.readouterr().out == "2001:db8:1::/48 # AS64496, Example ISP, DE, isp\n"
+    assert (
+        capsys.readouterr().out
+        == "2001:db8:1::/48 # AS64496, Example ISP, DE, isp, AzureStorage westeurope\n"
+    )
 
 
 def test_a_source_error_exits_with_one_line(capsys: pytest.CaptureFixture[str]) -> None:

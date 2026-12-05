@@ -35,7 +35,10 @@ def update(directory: Path, fetch: Fetch) -> list[str]:
         dict.fromkeys(entry.value for file in ruleset.ip_files() for entry in file.entries)
     )
     ranges = {
-        network: tag(sources.origins(network), sources.peeringdb, curated) for network in listed
+        network: tag(
+            sources.origins(network), sources.peeringdb, curated, sources.services.lookup(network)
+        )
+        for network in listed
     }
     asns = {asn: sources.asn_networks(asn) for asn in sorted(ruleset.asns())}
     imports = {source.name: load_import(fetch, source) for source in ruleset.imports}

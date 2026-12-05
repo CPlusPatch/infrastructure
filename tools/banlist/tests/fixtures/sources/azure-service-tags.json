@@ -1,0 +1,21 @@
+{
+  "changeNumber": 1,
+  "cloud": "Public",
+  "values": [
+    {
+      "name": "AzureCloud.westeurope",
+      "id": "AzureCloud.westeurope",
+      "properties": {"region": "westeurope", "systemService": "", "addressPrefixes": ["2001:db8:1::/48"]}
+    },
+    {
+      "name": "Storage.westeurope",
+      "id": "Storage.westeurope",
+      "properties": {"region": "westeurope", "systemService": "AzureStorage", "addressPrefixes": ["2001:db8:1::/48", "2001:db8:2::/64"]}
+    },
+    {
+      "name": "AzureFrontDoor.Backend",
+      "id": "AzureFrontDoor.Backend",
+      "properties": {"region": "", "systemService": "", "addressPrefixes": ["2001:db8:3::/64"]}
+    }
+  ]
+}

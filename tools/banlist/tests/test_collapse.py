@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,7 @@ from banlist.cli import main
 from banlist.commands.check import check
 from banlist.commands.collapse import run
 from banlist.lock import LOCK_FILE, read_lock, write_lock
-from banlist.model import Lock, RangeInfo
+from banlist.model import Lock, RangeInfo, Service
 from banlist.ranges import parse_network
 
 HOSTING = RangeInfo(64500, "Example Hosting Inc", "US", "hosting", 1)
@@ -189,3 +190,37 @@ def test_a_crlf_line_keeps_its_comment_and_ending(data_dir: Path) -> None:
     run(data_dir)
 
     assert (data_dir / "ips.txt").read_bytes() == b"1.2.3.0/24  # c\r\n"
+
+
+def test_ranges_with_different_services_do_not_merge(
+    data_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    prepare(data_dir)
+    lock = read_lock(data_dir / LOCK_FILE)
+    ranges = dict(lock.ranges)
+    ranges[parse_network("1.2.3.0/25")] = replace(HOSTING, service=Service("EC2", "us-east-1", 1))
+    ranges[parse_network("1.2.3.128/25")] = replace(HOSTING, service=Service("EC2", "eu-west-1", 0))
+    ranges[parse_network("2001:db8::/33")] = replace(
+        HOSTING, asn=64496, service=Service("EC2", "us-east-1", 0)
+    )
+    ranges[parse_network("2001:db8:8000::/33")] = replace(HOSTING, asn=64496)
+    write_lock(data_dir / LOCK_FILE, Lock(lock.sources, ranges, lock.asns, lock.imports))
+
+    run(data_dir)
+
+    assert "nothing to merge" in capsys.readouterr().out
+
+
+def test_merged_ranges_keep_the_service_with_the_most_others(data_dir: Path) -> None:
+    prepare(data_dir)
+    lock = read_lock(data_dir / LOCK_FILE)
+    ranges = dict(lock.ranges)
+    ranges[parse_network("1.2.3.0/25")] = replace(HOSTING, service=Service("EC2", "us-east-1", 1))
+    ranges[parse_network("1.2.3.128/25")] = replace(HOSTING, service=Service("EC2", "us-east-1", 4))
+    write_lock(data_dir / LOCK_FILE, Lock(lock.sources, ranges, lock.asns, lock.imports))
+
+    run(data_dir)
+
+    merged = read_lock(data_dir / LOCK_FILE).ranges[parse_network("1.2.3.0/24")]
+    assert merged is not None
+    assert merged.service == Service("EC2", "us-east-1", 4)

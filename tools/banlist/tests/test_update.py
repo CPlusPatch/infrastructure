@@ -6,18 +6,19 @@ import pytest
 from banlist.cli import main
 from banlist.commands.update import run
 from banlist.lock import read_lock
-from banlist.model import RangeInfo
+from banlist.model import RangeInfo, Service
 from banlist.ranges import parse_network
 from banlist.sources import SourceError
 from banlist.sources.cache import Check, Fetch, Fetched
 
 FIRST_RUN = [
     "1.2.3.0/24: AS123, Example Hosting, US, hosting -> "
-    "AS64500, Example Hosting Inc, US, hosting (and 1 more)",
-    "66.249.64.0/27: AS15169, Google, US, crawler -> AS15169, GOOGLE, US, content",
+    "AS64500, Example Hosting Inc, US, hosting (and 1 more), EC2 us-east-1 (and 1 more)",
+    "66.249.64.0/27: AS15169, Google, US, crawler -> "
+    "AS15169, GOOGLE, US, content, Google Cloud us-central1",
     "203.0.113.7/32: AS64511, Documentation, ZZ, unknown -> not routed",
     "2001:db8::/32: AS64496, Example ISP, DE, isp (and 2 more) -> "
-    "AS64496, Example ISP, DE, isp (and 1 more)",
+    "AS64496, Example ISP, DE, isp (and 1 more), AzureStorage westeurope (and 1 more)",
     "4 ranges, 4 changed",
 ]
 
@@ -34,11 +35,18 @@ def test_writes_the_tags_and_the_sources(
     lock = read_lock(data_dir / "banlist.lock.json")
     assert code == 0
     assert output(capsys) == FIRST_RUN
-    assert set(lock.sources) == {"ip2asn-v4", "ip2asn-v6", "peeringdb"}
+    assert set(lock.sources) == {
+        "ip2asn-v4",
+        "ip2asn-v6",
+        "peeringdb",
+        "aws-ip-ranges",
+        "gcp-cloud",
+        "azure-service-tags",
+    }
     assert lock.sources["peeringdb"].fetched == "2026-12-06"
     assert len(lock.sources["peeringdb"].sha256) == 64
     assert lock.ranges[parse_network("1.2.3.0/24")] == RangeInfo(
-        64500, "Example Hosting Inc", "US", "hosting", 1
+        64500, "Example Hosting Inc", "US", "hosting", 1, Service("EC2", "us-east-1", 1)
     )
     assert lock.ranges[parse_network("203.0.113.7/32")] is None
 
@@ -239,7 +247,7 @@ def test_applies_curated_asns(data_dir: Path, fetch: Fetch) -> None:
     run(data_dir, fetch)
 
     info = read_lock(data_dir / "banlist.lock.json").ranges[parse_network("1.2.3.0/24")]
-    assert info == RangeInfo(64500, "Curated Name", "US", "isp", 1)
+    assert info == RangeInfo(64500, "Curated Name", "US", "isp", 1, Service("EC2", "us-east-1", 1))
 
 
 def test_invalid_rules_fail_without_writing_the_lock(
@@ -305,5 +313,9 @@ def test_tags_ipv4_and_ipv6_ranges_from_their_own_tables(data_dir: Path, fetch: 
     lock = read_lock(data_dir / "banlist.lock.json")
     v6 = lock.ranges[parse_network("2001:db8::/32")]
     v4 = lock.ranges[parse_network("66.249.64.0/27")]
-    assert v6 == RangeInfo(64496, "Example ISP", "DE", "isp", 1)
-    assert v4 == RangeInfo(15169, "GOOGLE", "US", "content", 0)
+    assert v6 == RangeInfo(
+        64496, "Example ISP", "DE", "isp", 1, Service("AzureStorage", "westeurope", 1)
+    )
+    assert v4 == RangeInfo(
+        15169, "GOOGLE", "US", "content", 0, Service("Google Cloud", "us-central1", 0)
+    )

@@ -28,7 +28,8 @@ def run(ranges: list[str], data: Path | None, fetch: Fetch = cached_fetch) -> in
 
         for network in networks:
             found = sources.origins(network)
-            print(f"{network} # {format_tag(tag(found, sources.peeringdb, curated))}")
+            service = sources.services.lookup(network)
+            print(f"{network} # {format_tag(tag(found, sources.peeringdb, curated, service))}")
 
         return 0
 

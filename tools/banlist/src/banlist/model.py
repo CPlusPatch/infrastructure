@@ -138,12 +138,32 @@ class Origin:
 
 
 @dataclass(frozen=True)
+class Service:
+    """The cloud service and region a range belongs to, and how many other pairs overlap it."""
+
+    name: str
+    region: str | None
+    others: int
+
+
+@dataclass(frozen=True)
+class Published:
+    """A range a cloud provider publishes. A generic service covers the provider's whole cloud."""
+
+    network: Network
+    service: str
+    region: str | None
+    generic: bool
+
+
+@dataclass(frozen=True)
 class RangeInfo:
     asn: int
     owner: str
     country: str
     kind: Kind
     others: int
+    service: Service | None = None
 
 
 @dataclass(frozen=True)

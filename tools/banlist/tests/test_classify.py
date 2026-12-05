@@ -1,4 +1,5 @@
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
@@ -7,7 +8,7 @@ from banlist.classify.asns import Curated
 from banlist.classify.kind import kind
 from banlist.classify.owner import owner
 from banlist.classify.text import format_tag
-from banlist.model import Origin, RangeInfo
+from banlist.model import Origin, RangeInfo, Service
 
 
 def origin(name: str, asn: int = 64500) -> Origin:
@@ -94,3 +95,27 @@ def test_format_tag() -> None:
     assert format_tag(RangeInfo(16509, "Amazon.com, Inc", "US", "cloud", 1)) == (
         "AS16509, Amazon.com, Inc, US, cloud (and 1 more)"
     )
+
+
+def test_format_tag_with_a_service() -> None:
+    base = RangeInfo(16509, "Amazon.com, Inc", "US", "cloud", 0)
+
+    assert format_tag(replace(base, service=Service("EC2", "us-east-1", 3))) == (
+        "AS16509, Amazon.com, Inc, US, cloud, EC2 us-east-1 (and 3 more)"
+    )
+    assert format_tag(replace(base, service=Service("AzureFrontDoor", None, 0))) == (
+        "AS16509, Amazon.com, Inc, US, cloud, AzureFrontDoor"
+    )
+    assert format_tag(replace(base, others=1, service=Service("EC2", "us-east-1", 0))) == (
+        "AS16509, Amazon.com, Inc, US, cloud (and 1 more), EC2 us-east-1"
+    )
+
+
+def test_tag_keeps_the_service() -> None:
+    found = Counter({Origin(1, "US", "Example"): 10})
+
+    info = tag(found, {}, {}, Service("EC2", None, 0))
+
+    assert info is not None
+    assert info.service == Service("EC2", None, 0)
+    assert tag(Counter(), {}, {}, Service("EC2", None, 0)) is None

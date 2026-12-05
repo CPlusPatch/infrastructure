@@ -8,7 +8,7 @@ from pathlib import Path
 from banlist.atomic import write_atomic
 from banlist.commands.errors import report_errors
 from banlist.lock import LOCK_FILE, read_lock, write_lock
-from banlist.model import Entry, ListFile, Lock, Network, RangeInfo
+from banlist.model import Entry, ListFile, Lock, Network, RangeInfo, Service
 from banlist.ranges import collapse, sort_key
 from banlist.rules import load_rules
 
@@ -65,16 +65,29 @@ def run(directory: Path) -> int:
 
 
 def _merges(file: ListFile[Network], lock: Lock) -> list[Merge]:
-    """The merges within each group of entries that share a tag; untagged entries never merge."""
-    groups: defaultdict[tuple[int, int, str, str, str], list[tuple[Entry[Network], RangeInfo]]] = (
-        defaultdict(list)
-    )
+    """The merges within each group of entries that share a tag and service.
+
+    Untagged entries never merge.
+    """
+    groups: defaultdict[
+        tuple[int, int, str, str, str, str | None, str | None],
+        list[tuple[Entry[Network], RangeInfo]],
+    ] = defaultdict(list)
 
     for entry in file.entries:
         info = lock.ranges.get(entry.value)
 
         if info is not None:
-            key = (entry.value.version, info.asn, info.owner, info.country, info.kind)
+            service = info.service
+            key = (
+                entry.value.version,
+                info.asn,
+                info.owner,
+                info.country,
+                info.kind,
+                service.name if service else None,
+                service.region if service else None,
+            )
             groups[key].append((entry, info))
 
     merges: list[Merge] = []
@@ -90,11 +103,20 @@ def _merges(file: ListFile[Network], lock: Lock) -> list[Merge]:
 
             tag = inside[0][1]
             others = max(info.others for _, info in inside)
+            service = (
+                Service(
+                    tag.service.name,
+                    tag.service.region,
+                    max(info.service.others for _, info in inside if info.service),
+                )
+                if tag.service
+                else None
+            )
             merges.append(
                 Merge(
                     network,
                     tuple(entry for entry, _ in inside),
-                    RangeInfo(tag.asn, tag.owner, tag.country, tag.kind, others),
+                    RangeInfo(tag.asn, tag.owner, tag.country, tag.kind, others, service),
                 )
             )
 
