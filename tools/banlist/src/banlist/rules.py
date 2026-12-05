@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePath
 from typing import TypeIs
 
-from banlist.listfile import parse_ip, parse_path, read_list_file
+from banlist.listfile import parse_asn, parse_ip, parse_path, read_list_file
 from banlist.model import (
     Action,
     Fallback,
@@ -332,13 +332,26 @@ class _Loader:
         asns = self._asns(table.get("asns"), here)
         imports = self._import_refs(table.get("import"), import_names, here)
 
-        if len(self.problems) == before and not (file or asns or imports):
+        asns_file = as_table(table.get("asns")) is not None
+
+        if len(self.problems) == before and not (file or asns or asns_file or imports):
             self._error(here, "ips match needs a file, asns or import")
 
         return IpMatch(file=file, asns=asns, imports=imports)
 
     def _asns(self, value: object, where: str) -> tuple[int, ...]:
-        return self._list_of(value, _is_asn, where, "asns must be a list of AS numbers")
+        table = as_table(value)
+
+        if table is None:
+            message = "asns must be a list of AS numbers or a table with file"
+
+            return self._list_of(value, _is_asn, where, message)
+
+        here = f"{where}.asns"
+        self._reject_unknown(table, {"file"}, here)
+        file = self._list_file(table.get("file"), parse_asn, here)
+
+        return tuple(entry.value for entry in file.entries) if file else ()
 
     def _import_refs(self, value: object, import_names: set[str], where: str) -> tuple[str, ...]:
         names = self._list_of(value, _is_name, where, "import must be a list of import names")

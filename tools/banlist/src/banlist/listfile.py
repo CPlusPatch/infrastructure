@@ -28,6 +28,16 @@ def parse_path(text: str) -> str:
     return text
 
 
+def parse_asn(text: str) -> int:
+    found = re.fullmatch(r"(?:AS)?(\d+)", text, re.IGNORECASE)
+
+    if not found or not 0 < int(found.group(1)) < 2**32:
+        msg = f'invalid AS number "{text}", expected 17621 or AS17621'
+        raise ValueError(msg)
+
+    return int(found.group(1))
+
+
 def parse_ip(text: str) -> Network:
     try:
         return parse_network(text)

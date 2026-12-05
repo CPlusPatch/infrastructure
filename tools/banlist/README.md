@@ -60,6 +60,7 @@ One entry per line. A line starting with `#` is a comment, and so is ` # ...` at
 | `ips` | An address or CIDR range, IPv4 or IPv6 |
 | `paths` | A path starting with `/` or `*`. `*` matches any characters, and the pattern must match the whole path |
 | `agents` | A case-insensitive substring of the `User-Agent` header |
+| `ips.asns` | An AS number, like `17621` or `AS17621` |
 
 ## rules.toml
 
@@ -89,7 +90,7 @@ The actions:
 
 | Key | Value |
 |-----|-------|
-| `ips` | `{ file, asns, import }`, at least one of them. `asns` bans every route the listed AS numbers announce. `import` names `[import.X]` tables |
+| `ips` | `{ file, asns, import }`, at least one of them. `asns` bans every route the AS numbers announce, given as a list or as `{ file }`. `import` names `[import.X]` tables |
 | `paths` | `{ file }` |
 | `agents` | `{ file }` |
 | `headers` | `[{ name, value }]`. A `value` of `*` matches any value, anything else is a case-insensitive exact match |

@@ -284,3 +284,28 @@ def test_rejects_an_ips_match_with_only_empty_asns(data_dir: Path) -> None:
         f'{data_dir / "rules.toml"}: rule "scanners" match.ips: '
         "ips match needs a file, asns or import"
     ]
+
+
+def test_reads_asns_from_a_list_file(data_dir: Path) -> None:
+    edit(data_dir, "asns.txt", "AS17621 # China Unicom Shanghai\n13335\n")
+    replace_in_rules(
+        data_dir, 'match.ips = { file = "ips.txt" }', 'match.ips = { asns = { file = "asns.txt" } }'
+    )
+
+    rules = {rule.name: rule for rule in load_rules(data_dir).rules}
+
+    assert rules["scanners"].match.ips is not None
+    assert rules["scanners"].match.ips.asns == (17621, 13335)
+
+
+def test_rejects_an_invalid_line_in_an_asn_file(data_dir: Path) -> None:
+    edit(data_dir, "asns.txt", "ASX\n")
+    replace_in_rules(
+        data_dir, 'match.ips = { file = "ips.txt" }', 'match.ips = { asns = { file = "asns.txt" } }'
+    )
+
+    problems = problems_of(data_dir)
+
+    assert problems == [
+        f'{data_dir / "asns.txt"}:1: invalid AS number "ASX", expected 17621 or AS17621'
+    ]
