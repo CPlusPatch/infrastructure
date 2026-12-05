@@ -24,7 +24,7 @@
   '';
 
   # Mirrors the banlist tool's haproxy target. Firewall rules have nothing to do in HAProxy
-  haproxyRules = lib.filter (rule: rule.action != "firewall-drop") rules;
+  haproxyRules = lib.filter (rule: (rule.enabled or true) && rule.action != "firewall-drop") rules;
 
   aclId = rule: "banlist_${lib.replaceStrings ["-"] ["_"] rule.name}";
 
@@ -65,8 +65,14 @@
     conditions = map (acl: acl.name) acls ++ map (h: h.name) headers ++ map (h: "!${h.name}") unless;
   };
 
-  ruleParts = map (rule: {inherit rule;} // ruleAcls rule) haproxyRules;
-  robotsParts = lib.filter (part: part.rule.robots or false) ruleParts;
+  parts = map (rule: {inherit rule;} // ruleAcls rule) haproxyRules;
+  allowParts = lib.filter (part: part.rule.action == "allow") parts;
+  blockParts = lib.filter (part: part.rule.action != "allow") parts;
+  robotsParts = lib.filter (part: part.rule.robots or false) blockParts;
+
+  # Allow rules beat every block rule
+  guard = lib.optionalString (allowParts != []) " !{ var(txn.banlist_allow) -m bool }";
+  when = part: "${lib.concatStringsSep " " part.conditions}${guard}";
 
   # Closes the connection without an answer, unlogged
   dropBackend = name: ''
@@ -117,9 +123,10 @@ in {
   # config lines have a length limit
   modules.haproxy.earlyAcls.banlist = lib.concatLines (
     lib.optional (robotsParts != []) "acl banlist_robots_txt path /robots.txt"
-    ++ lib.concatMap (part: part.lines) ruleParts
-    ++ map (part: "use_backend banlist-robots if banlist_robots_txt ${lib.concatStringsSep " " part.conditions}") robotsParts
-    ++ map (part: "use_backend banlist-${part.rule.name} if ${lib.concatStringsSep " " part.conditions}") ruleParts
+    ++ lib.concatMap (part: part.lines) parts
+    ++ map (part: "http-request set-var(txn.banlist_allow) bool(true) if ${lib.concatStringsSep " " part.conditions}") allowParts
+    ++ map (part: "use_backend banlist-robots if banlist_robots_txt ${when part}") robotsParts
+    ++ map (part: "use_backend banlist-${part.rule.name} if ${when part}") blockParts
   );
 
   # One backend per kind of ban, so HAProxy's metrics count them apart
@@ -130,14 +137,14 @@ in {
           http-request return status 200 content-type text/plain file ${robotsTxt}
       '';
     }
-    // lib.listToAttrs (map (rule: lib.nameValuePair "banlist-${rule.name}" (backendFor rule)) haproxyRules);
+    // lib.listToAttrs (map (part: lib.nameValuePair "banlist-${part.rule.name}" (backendFor part.rule)) blockParts);
 
-  # The firewall's drop counters, for node_exporter's textfile collector
+  # The firewall's drop and allow counters, for node_exporter's textfile collector
   services.prometheus.exporters.node.extraFlags = ["--collector.textfile.directory=${textfileDir}"];
   systemd.tmpfiles.rules = ["d ${textfileDir} 0755 root root -"];
 
   systemd.services.banlist-metrics = {
-    description = "Export the banlist's drop counters to node_exporter";
+    description = "Export the banlist's counters to node_exporter";
     wantedBy = ["multi-user.target"];
     after = ["banlist.service"];
     path = [pkgs.nftables pkgs.jq pkgs.coreutils];
@@ -145,11 +152,11 @@ in {
     script = ''
       while true; do
         nft -j list counters table inet banlist | jq -r '
-          [.nftables[].counter | select(.) | {name, packets, bytes} + (.name | capture("^dropped_(?<rule>.+)_(?<family>ipv[46])$"))] as $c
-          | "# TYPE banlist_dropped_packets_total counter",
-            ($c[] | "banlist_dropped_packets_total{rule=\"\(.rule)\",family=\"\(.family)\"} \(.packets)"),
-            "# TYPE banlist_dropped_bytes_total counter",
-            ($c[] | "banlist_dropped_bytes_total{rule=\"\(.rule)\",family=\"\(.family)\"} \(.bytes)")
+          [.nftables[].counter | select(.) | {packets, bytes} + (.name | capture("^(?<kind>dropped|allowed)_(?<rule>.+)_(?<family>ipv[46])$"))] as $c
+          | ("dropped", "allowed") as $kind
+          | ("packets", "bytes") as $unit
+          | "# TYPE banlist_\($kind)_\($unit)_total counter",
+            ($c[] | select(.kind == $kind) | "banlist_\($kind)_\($unit)_total{rule=\"\(.rule)\",family=\"\(.family)\"} \(.[$unit])")
         ' > ${textfileDir}/banlist.prom.tmp
         mv ${textfileDir}/banlist.prom.tmp ${textfileDir}/banlist.prom
         sleep 15
