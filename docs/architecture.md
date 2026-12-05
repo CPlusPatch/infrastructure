@@ -16,7 +16,6 @@ nix/
 scripts/
   new-host-key.sh      Generates a new host's age key before it's installed
   check-secrets.sh     Checks the sops files against the registry, run by nix flake check
-  tag-banlist.py       Tags banlist addresses with their AS, owner and country
 secrets/               Sops files, one per group of hosts
   registry.nix         Which secrets each file holds, and which hosts can read it
 terraform/             Hetzner servers and Cloudflare DNS

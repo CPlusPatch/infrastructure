@@ -200,8 +200,6 @@
           pkgs.opentofu
           pkgs.sops
           pkgs.age
-          # Runs scripts/tag-banlist.py
-          pkgs.uv
           # Format, lint, type-check and test tools/banlist
           pkgs.ruff
           pkgs.mypy
