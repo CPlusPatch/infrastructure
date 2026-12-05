@@ -107,6 +107,9 @@ in {
         user = "grafana";
         password = "$__file{${config.sops.secrets."postgresql/grafana".path}}";
         name = "grafana";
+        # One instance, so watchers get changes in-process instead of polling the database
+        # every 100 ms
+        high_availability = false;
       };
 
       auth = {
