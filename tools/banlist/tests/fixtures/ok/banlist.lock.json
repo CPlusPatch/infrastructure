@@ -1,0 +1,18 @@
+{
+  "asns": {
+    "15169": ["66.249.64.0/27"]
+  },
+  "imports": {
+    "googlebot": {"fetched": "2026-12-05", "ranges": ["66.249.64.0/27", "66.249.66.0/27"], "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+  },
+  "ranges": {
+    "1.2.3.0/24": {"asn": 123, "country": "US", "kind": "hosting", "others": 0, "owner": "Example Hosting"},
+    "66.249.64.0/27": {"asn": 15169, "country": "US", "kind": "crawler", "others": 0, "owner": "Google"},
+    "203.0.113.7/32": {"asn": 64511, "country": "ZZ", "kind": "unknown", "others": 0, "owner": "Documentation"},
+    "2001:db8::/32": {"asn": 64496, "country": "DE", "kind": "isp", "others": 2, "owner": "Example ISP"}
+  },
+  "sources": {
+    "ip2asn-v4": {"fetched": "2026-12-05", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  },
+  "version": 1
+}

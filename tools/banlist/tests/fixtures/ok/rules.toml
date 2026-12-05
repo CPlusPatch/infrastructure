@@ -1,0 +1,33 @@
+[[rule]]
+name = "scanners"
+action = "firewall-drop"
+ports = [80, 443]
+match.ips = { file = "ips.txt" }
+
+[[rule]]
+name = "paths"
+action = "silent-drop"
+match.paths = { file = "paths.txt" }
+
+[[rule]]
+name = "agents"
+action = "silent-drop"
+robots = true
+match.agents = { file = "agents.txt" }
+
+[[rule]]
+name = "googlebot"
+action = "silent-drop"
+robots = true
+match.agents = { file = "googlebot-agents.txt" }
+match.ips = { file = "googlebot-ips.txt", asns = [15169], import = ["googlebot"] }
+
+[[rule]]
+name = "cf-workers"
+action = "not-found"
+match.headers = [{ name = "Cf-Worker", value = "*" }]
+unless.headers = [{ name = "Cf-Worker", value = "discordapp.net" }]
+
+[import.googlebot]
+url = "https://developers.google.com/static/search/apis/ipranges/googlebot.json"
+format = "google"

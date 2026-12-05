@@ -1,0 +1,150 @@
+"""Types shared by the rules and the lock file."""
+
+from dataclasses import dataclass
+from ipaddress import IPv4Network, IPv6Network
+from pathlib import Path
+from typing import Literal, TypeIs, get_args
+
+type Network = IPv4Network | IPv6Network
+
+Action = Literal["firewall-drop", "silent-drop", "not-found"]
+Fallback = Literal["abort", "silent-drop", "not-found"]
+Kind = Literal[
+    "cloud",
+    "company",
+    "crawler",
+    "hosting",
+    "isp",
+    "mobile",
+    "transit",
+    "content",
+    "enterprise",
+    "education",
+    "government",
+    "non-profit",
+    "services",
+    "unknown",
+]
+
+ACTIONS: tuple[str, ...] = get_args(Action)
+FALLBACKS: tuple[str, ...] = get_args(Fallback)
+KINDS: tuple[str, ...] = get_args(Kind)
+
+
+def is_action(value: str) -> TypeIs[Action]:
+    return value in ACTIONS
+
+
+def is_fallback(value: str) -> TypeIs[Fallback]:
+    return value in FALLBACKS
+
+
+def is_kind(value: str) -> TypeIs[Kind]:
+    return value in KINDS
+
+
+@dataclass(frozen=True)
+class Entry[T]:
+    """One line of a list file."""
+
+    value: T
+    source: Path
+    line: int
+
+
+@dataclass(frozen=True)
+class ListFile[T]:
+    path: Path
+    entries: tuple[Entry[T], ...]
+
+
+@dataclass(frozen=True)
+class IpMatch:
+    file: ListFile[Network] | None
+    asns: tuple[int, ...]
+    imports: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class HeaderMatch:
+    name: str
+    value: str
+
+
+@dataclass(frozen=True)
+class Match:
+    ips: IpMatch | None
+    paths: ListFile[str] | None
+    agents: ListFile[str] | None
+    headers: tuple[HeaderMatch, ...] | None
+
+
+@dataclass(frozen=True)
+class Rule:
+    name: str
+    action: Action
+    ports: tuple[int, ...]
+    match: Match
+    unless_headers: tuple[HeaderMatch, ...]
+    robots: bool
+    targets: tuple[str, ...]
+    fallback: Fallback | None
+
+
+@dataclass(frozen=True)
+class Import:
+    name: str
+    url: str
+    format: str
+
+
+@dataclass(frozen=True)
+class Ruleset:
+    rules: tuple[Rule, ...]
+    imports: tuple[Import, ...]
+
+    def ip_files(self) -> list[ListFile[Network]]:
+        files = (rule.match.ips.file for rule in self.rules if rule.match.ips)
+
+        return list({file.path: file for file in files if file}.values())
+
+    def path_files(self) -> list[ListFile[str]]:
+        files = (rule.match.paths for rule in self.rules)
+
+        return list({file.path: file for file in files if file}.values())
+
+    def agent_files(self) -> list[ListFile[str]]:
+        files = (rule.match.agents for rule in self.rules)
+
+        return list({file.path: file for file in files if file}.values())
+
+
+@dataclass(frozen=True)
+class Source:
+    fetched: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class RangeInfo:
+    asn: int
+    owner: str
+    country: str
+    kind: Kind
+    others: int
+
+
+@dataclass(frozen=True)
+class ImportLock:
+    fetched: str
+    sha256: str
+    ranges: tuple[Network, ...]
+
+
+@dataclass(frozen=True)
+class Lock:
+    sources: dict[str, Source]
+    # None means the range isn't routed
+    ranges: dict[Network, RangeInfo | None]
+    asns: dict[int, tuple[Network, ...]]
+    imports: dict[str, ImportLock]
