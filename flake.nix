@@ -161,6 +161,12 @@
         # Its check phase runs the tests
         banlist = self.packages.x86_64-linux.banlist;
 
+        # The banlist data files parse and agree with each other
+        banlist-data = nixpkgs.legacyPackages.x86_64-linux.runCommand "check-banlist-data" {nativeBuildInputs = [self.packages.x86_64-linux.banlist];} ''
+          banlist check ${./nix/services/banlist}
+          touch $out
+        '';
+
         domains = let
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
         in

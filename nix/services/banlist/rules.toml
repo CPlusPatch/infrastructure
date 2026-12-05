@@ -1,0 +1,35 @@
+# Scrapers and vulnerability scanners that banlist.nix keeps out, see docs/banlist.md.
+# Each rule's HAProxy backend is banlist-<name>, which the HAProxy dashboard counts.
+
+# Only web traffic is dropped: mail, Minecraft and SSH stay reachable, since the list also
+# covers cloud providers that legitimate mail servers send from
+[[rule]]
+name = "addresses"
+action = "firewall-drop"
+ports = [80, 443]
+match.ips = { file = "ips.txt" }
+
+[[rule]]
+name = "paths"
+action = "not-found"
+match.paths = { file = "paths.txt" }
+
+[[rule]]
+name = "agents"
+action = "silent-drop"
+robots = true
+match.agents = { file = "agents.txt" }
+
+# Google's own crawlers, only from Google's addresses
+[[rule]]
+name = "googlebot"
+action = "silent-drop"
+robots = true
+match.agents = { file = "googlebot-agents.txt" }
+match.ips = { file = "googlebot-ips.txt" }
+
+[[rule]]
+name = "headers"
+action = "silent-drop"
+match.headers = [{ name = "Cf-Worker", value = "*" }]
+unless.headers = [{ name = "Cf-Worker", value = "discordapp.net" }]
