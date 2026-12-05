@@ -417,9 +417,6 @@ in {
   environment.systemPackages = [upgradePostgresql];
 
   systemd.tmpfiles.rules = [
-    # Lock directory for the backup jobs. archive-push uses PostgreSQL's private /tmp, which is
-    # fine as it takes different locks
-    "d /tmp/pgbackrest 1777 root root -"
     # Spool for async archive-push, which runs as postgres
     "d /var/spool/pgbackrest 0750 postgres postgres -"
   ];
