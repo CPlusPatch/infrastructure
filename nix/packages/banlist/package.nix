@@ -4,6 +4,8 @@
   python3Packages,
 }: let
   root = ../../../tools/banlist;
+  # Untracked bytecode would otherwise change the source of `path:` builds
+  withoutBytecode = lib.fileset.fileFilter (file: !file.hasExt "pyc");
 in
   python3Packages.buildPythonApplication {
     pname = "banlist";
@@ -14,8 +16,8 @@ in
       inherit root;
       fileset = lib.fileset.unions [
         (root + "/pyproject.toml")
-        (root + "/src")
-        (root + "/tests")
+        (withoutBytecode (root + "/src"))
+        (withoutBytecode (root + "/tests"))
       ];
     };
 
