@@ -59,7 +59,6 @@ lyrenth
 CragCrawler
 Andibot
 opencode
-YandexAdditionalBot
 LinkupBot
 img2dataset
 EchoboxBot
@@ -75,3 +74,9 @@ MJ12bot
 WeathervaneIntelResearchBot
 domaincrawler
 WardyneBot
+YandexAdditional
+Gemini-Deep-Research
+kimi.ai
+Lightpanda
+Brightbot
+ElevenlabsBot
