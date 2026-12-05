@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "banlist"
 version = "0.1.0"
-description = "Validates and maintains the banlist rules, lists and lock file"
+description = "Validates, maintains and renders the banlist rules, lists and lock file"
 requires-python = ">=3.13"
 dependencies = []
 

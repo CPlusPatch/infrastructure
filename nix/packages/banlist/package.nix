@@ -1,4 +1,4 @@
-# Command line tool that validates the banlist rules, lists and lock file
+# Command line tool that validates and renders the banlist rules, lists and lock file
 {
   lib,
   python3Packages,
@@ -24,7 +24,7 @@ in
     nativeCheckInputs = [python3Packages.pytestCheckHook];
 
     meta = {
-      description = "Validates the banlist rules, lists and lock file";
+      description = "Validates and renders the banlist rules, lists and lock file";
       mainProgram = "banlist";
     };
   }
