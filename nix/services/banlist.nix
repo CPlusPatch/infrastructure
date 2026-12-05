@@ -1,59 +1,20 @@
-# Bans scrapers and vulnerability scanners listed in banlist-data.nix: their addresses at the
-# firewall, their paths, user agents and headers in HAProxy
+# Bans scrapers and vulnerability scanners: their addresses at the firewall, their paths, user
+# agents and headers in HAProxy. The data lives in banlist/ and is rendered by the banlist tool
 {
   lib,
   pkgs,
   ...
 }: let
-  banlist = import ./banlist-data.nix;
+  data = ./banlist;
+  rules = (builtins.fromTOML (builtins.readFile ./banlist/rules.toml)).rule;
 
-  isIpv6 = lib.hasInfix ":";
-  ipv4 = lib.filter (ip: !isIpv6 ip) banlist.ips;
-  ipv6 = lib.filter isIpv6 banlist.ips;
-
-  # Only web traffic is dropped: mail, Minecraft and SSH stay reachable, since the list also
-  # covers cloud providers that legitimate mail servers send from
-  ruleset = pkgs.writeText "banlist.nft" ''
-    # Replaced in one transaction: creating the table first makes the delete always succeed
-    table inet banlist
-    delete table inet banlist
-
-    table inet banlist {
-      # auto-merge, as some ranges overlap
-      set ipv4 {
-        type ipv4_addr
-        flags interval
-        auto-merge
-        elements = { ${lib.concatStringsSep ", " ipv4} }
-      }
-
-      set ipv6 {
-        type ipv6_addr
-        flags interval
-        auto-merge
-        elements = { ${lib.concatStringsSep ", " ipv6} }
-      }
-
-      # Exported to Prometheus by banlist-metrics
-      counter dropped_ipv4 {}
-      counter dropped_ipv6 {}
-
-      # Before the NixOS firewall (iptables, at priority 0)
-      chain input {
-        type filter hook input priority -10; policy accept;
-        iifname "enp1s0" ip saddr @ipv4 meta l4proto { tcp, udp } th dport { 80, 443 } counter name dropped_ipv4 drop
-        iifname "enp1s0" ip6 saddr @ipv6 meta l4proto { tcp, udp } th dport { 80, 443 } counter name dropped_ipv6 drop
-      }
-    }
+  # The nftables table and HAProxy's pattern files
+  rendered = pkgs.runCommand "banlist-rendered" {nativeBuildInputs = [pkgs.banlist];} ''
+    banlist render nftables ${data} --out $out --interface enp1s0
+    banlist render haproxy-nix ${data} --out $out
   '';
 
   nft = "${pkgs.nftables}/bin/nft";
-
-  # Paths are shell-style globs, where * matches anything
-  globToRegex = glob: "^" + lib.concatMapStringsSep ".*" lib.escapeRegex (lib.splitString "*" glob) + "$";
-  # HAProxy's -i flag replaces the inline (?i)
-  caseInsensitive = lib.removePrefix "(?i)";
-  patterns = name: lines: pkgs.writeText "banlist-${name}" (lib.concatLines lines);
 
   # Banned crawlers asking for robots.txt are told to stay away, which the honest ones respect.
   # Everyone else gets the service's own robots.txt
@@ -62,7 +23,50 @@
     Disallow: /
   '';
 
-  bannedHeader = "banned_header" + lib.optionalString (banlist.headers.exclude != []) " !allowed_header";
+  # Mirrors the banlist tool's haproxy target. Firewall rules have nothing to do in HAProxy
+  haproxyRules = lib.filter (rule: rule.action != "firewall-drop") rules;
+
+  aclId = rule: "banlist_${lib.replaceStrings ["-"] ["_"] rule.name}";
+
+  headerAcl = name: header:
+    if header.value == "*"
+    then "acl ${name} req.hdr(${header.name}) -m found"
+    else "acl ${name} req.hdr(${header.name}) -i ${header.value}";
+
+  # The rule's acl lines and the conditions that select its requests
+  ruleAcls = rule: let
+    id = aclId rule;
+    match = rule.match;
+    numbered = prefix: headers:
+      lib.imap1 (n: header: {
+        name = "${id}_${prefix}_${toString n}";
+        inherit header;
+      })
+      headers;
+    headers = numbered "header" (match.headers or []);
+    unless = numbered "unless" (rule.unless.headers or []);
+    acls =
+      lib.optional (match ? paths) {
+        name = "${id}_path";
+        line = "path -m reg -f ${rendered}/${rule.name}.paths";
+      }
+      ++ lib.optional (match ? agents) {
+        name = "${id}_agent";
+        line = "req.fhdr(User-Agent) -m sub -i -f ${rendered}/${rule.name}.agents";
+      }
+      ++ lib.optional (match ? ips) {
+        name = "${id}_ip";
+        line = "src -f ${rendered}/${rule.name}.ips";
+      };
+  in {
+    lines =
+      map (acl: "acl ${acl.name} ${acl.line}") acls
+      ++ map (h: headerAcl h.name h.header) (headers ++ unless);
+    conditions = map (acl: acl.name) acls ++ map (h: h.name) headers ++ map (h: "!${h.name}") unless;
+  };
+
+  ruleParts = map (rule: {inherit rule;} // ruleAcls rule) haproxyRules;
+  robotsParts = lib.filter (part: part.rule.robots or false) ruleParts;
 
   # Closes the connection without an answer, unlogged
   dropBackend = name: ''
@@ -71,12 +75,19 @@
       http-request silent-drop
   '';
 
-  textfileDir = "/var/lib/prometheus-node-exporter-text";
+  backendFor = rule: let
+    name = "banlist-${rule.name}";
+  in
+    if rule.action == "silent-drop"
+    then dropBackend name
+    else if rule.action == "not-found"
+    then ''
+      backend ${name}
+        http-request return status 404
+    ''
+    else throw "banlist: unsupported action ${rule.action} in rule ${rule.name}";
 
-  headerAcl = acl: header:
-    if header.value == "*"
-    then "acl ${acl} req.hdr(${header.name}) -m found"
-    else "acl ${acl} req.hdr(${header.name}) -i ${header.value}";
+  textfileDir = "/var/lib/prometheus-node-exporter-text";
 in {
   # For nft list table inet banlist
   environment.systemPackages = [pkgs.nftables];
@@ -89,7 +100,7 @@ in {
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      ExecStart = "${nft} -f ${ruleset}";
+      ExecStart = "${nft} -f ${rendered}/banlist.nft";
       ExecStop = "${nft} delete table inet banlist";
     };
   };
@@ -97,45 +108,29 @@ in {
   # Checks the ruleset at build time, like the NixOS nftables module, in a userspace kernel
   system.checks = [
     (pkgs.runCommand "check-banlist-ruleset" {} ''
-      LD_PRELOAD="${pkgs.lklWithFirewall.lib}/lib/liblkl-hijack.so" ${nft} --check --file ${ruleset}
+      LD_PRELOAD="${pkgs.lklWithFirewall.lib}/lib/liblkl-hijack.so" ${nft} --check --file ${rendered}/banlist.nft
       touch $out
     '')
   ];
 
   # Ahead of every vhost and unlogged, see docs/banlist.md. Each list is a file, as HAProxy's
   # config lines have a length limit
-  modules.haproxy.earlyAcls.banlist = ''
-    acl banned_path path -m reg -f ${patterns "paths" (map globToRegex banlist.paths)}
-    acl banned_agent req.fhdr(User-Agent) -m reg -i -f ${patterns "user-agents" [(caseInsensitive banlist.userAgents)]}
-    ${lib.concatMapStringsSep "\n" (headerAcl "banned_header") banlist.headers.include}
-    ${lib.concatMapStringsSep "\n" (headerAcl "allowed_header") banlist.headers.exclude}
-    # Google's own crawlers, from Google's addresses
-    acl googlebot_agent req.fhdr(User-Agent) -m reg -i -f ${patterns "googlebot-agents" [(caseInsensitive banlist.googlebot.userAgents)]}
-    acl googlebot_ip src -f ${patterns "googlebot-ips" banlist.googlebot.ips}
-
-    acl robots_txt path /robots.txt
-
-    use_backend banlist-robots if robots_txt banned_agent || robots_txt googlebot_agent googlebot_ip
-    use_backend banlist-paths if banned_path
-    use_backend banlist-agents if banned_agent
-    use_backend banlist-googlebot if googlebot_agent googlebot_ip
-    ${lib.optionalString (banlist.headers.include != []) "use_backend banlist-headers if ${bannedHeader}"}
-  '';
+  modules.haproxy.earlyAcls.banlist = lib.concatLines (
+    lib.optional (robotsParts != []) "acl banlist_robots_txt path /robots.txt"
+    ++ lib.concatMap (part: part.lines) ruleParts
+    ++ map (part: "use_backend banlist-robots if banlist_robots_txt ${lib.concatStringsSep " " part.conditions}") robotsParts
+    ++ map (part: "use_backend banlist-${part.rule.name} if ${lib.concatStringsSep " " part.conditions}") ruleParts
+  );
 
   # One backend per kind of ban, so HAProxy's metrics count them apart
-  modules.haproxy.backends = {
-    banlist-robots = ''
-      backend banlist-robots
-        http-request return status 200 content-type text/plain file ${robotsTxt}
-    '';
-    banlist-paths = ''
-      backend banlist-paths
-        http-request return status 404
-    '';
-    banlist-agents = dropBackend "banlist-agents";
-    banlist-googlebot = dropBackend "banlist-googlebot";
-    banlist-headers = lib.mkIf (banlist.headers.include != []) (dropBackend "banlist-headers");
-  };
+  modules.haproxy.backends =
+    lib.optionalAttrs (robotsParts != []) {
+      banlist-robots = ''
+        backend banlist-robots
+          http-request return status 200 content-type text/plain file ${robotsTxt}
+      '';
+    }
+    // lib.listToAttrs (map (rule: lib.nameValuePair "banlist-${rule.name}" (backendFor rule)) haproxyRules);
 
   # The firewall's drop counters, for node_exporter's textfile collector
   services.prometheus.exporters.node.extraFlags = ["--collector.textfile.directory=${textfileDir}"];
@@ -150,11 +145,11 @@ in {
     script = ''
       while true; do
         nft -j list counters table inet banlist | jq -r '
-          [.nftables[].counter | select(.) | {family: (.name | ltrimstr("dropped_")), packets, bytes}] as $c
+          [.nftables[].counter | select(.) | {name, packets, bytes} + (.name | capture("^dropped_(?<rule>.+)_(?<family>ipv[46])$"))] as $c
           | "# TYPE banlist_dropped_packets_total counter",
-            ($c[] | "banlist_dropped_packets_total{family=\"\(.family)\"} \(.packets)"),
+            ($c[] | "banlist_dropped_packets_total{rule=\"\(.rule)\",family=\"\(.family)\"} \(.packets)"),
             "# TYPE banlist_dropped_bytes_total counter",
-            ($c[] | "banlist_dropped_bytes_total{family=\"\(.family)\"} \(.bytes)")
+            ($c[] | "banlist_dropped_bytes_total{rule=\"\(.rule)\",family=\"\(.family)\"} \(.bytes)")
         ' > ${textfileDir}/banlist.prom.tmp
         mv ${textfileDir}/banlist.prom.tmp ${textfileDir}/banlist.prom
         sleep 15

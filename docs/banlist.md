@@ -1,12 +1,22 @@
 # Banlist
 
-`nix/services/banlist-data.nix` lists scrapers and scanners to keep out, with each address tagged by its origin AS, owner, country and network type. `nix/services/banlist.nix` enforces it on `faithplate`.
+The data lives in `nix/services/banlist/`. `nix/services/banlist.nix` renders it with the `banlist` tool (`tools/banlist/`) and enforces it on `faithplate`.
+
+## Data
+
+| File | Holds |
+|------|-------|
+| `rules.toml` | The rules: what each one matches and its action |
+| `ips.txt`, `paths.txt`, `agents.txt`, `googlebot-*.txt` | The lists the rules point to |
+| `banlist.lock.json` | Each range's AS, owner, country and kind. Nothing shows it yet |
+
+List files have one entry per line, and `#` starts a comment. Agents are case-insensitive substrings. Paths are shell globs, matched from the start of the path.
 
 | Entry | What happens |
 |-------|--------------|
 | IPs and ranges | Dropped by the nftables table `inet banlist`, on ports 80 and 443 only, so mail from listed cloud providers still arrives |
-| Paths (shell globs, matched from the start of the path) | Empty 404 |
-| User agents (case-insensitive regex), headers, Google's crawlers from Google's addresses | Connection closed without an answer, unlogged |
+| Paths | Empty 404 |
+| User agents, headers, Google's crawlers from Google's addresses | Connection closed without an answer, unlogged |
 | Banned crawlers asking for `robots.txt` | A `robots.txt` that disallows everything |
 
 Nothing tells a bot it's blocked, so it has no reason to come back disguised.
@@ -15,15 +25,13 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 
 ## Updating it
 
-1. Edit `nix/services/banlist-data.nix`.
-2. Tag new addresses with `scripts/tag-banlist.py`.
+1. Edit the files in `nix/services/banlist/`.
+2. Run `banlist check nix/services/banlist`. It fails on errors and prints warnings, such as ranges that aren't routed. `nix flake check` runs it too.
 3. Deploy `faithplate`. The build checks both the nftables ruleset and HAProxy's config.
 
-| `tag-banlist.py` option | Does |
-|-------------------------|------|
-| `--all` | Refreshes every tag |
-| `--print FORMAT` | Prints the list in another format |
-| ranges as arguments, or `-` for stdin | Tags and prints those ranges instead |
+New addresses need their tags in the lock. `banlist update` will write them, but it doesn't exist yet.
+
+`banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 
 `nft list table inet banlist` shows what's loaded.
 
