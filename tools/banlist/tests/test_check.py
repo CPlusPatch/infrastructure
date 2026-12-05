@@ -221,6 +221,44 @@ def test_does_not_warn_about_ranges_removed_from_the_lock_and_files(data_dir: Pa
     assert check(data_dir) == []
 
 
+def test_reports_a_rule_asn_missing_from_the_lock(data_dir: Path) -> None:
+    replace_in_rules(data_dir, "asns = [15169]", "asns = [15169, 64496]")
+
+    errors = messages(data_dir, "error")
+
+    assert errors == [
+        'banlist.lock.json: error: rule "googlebot": AS64496 is missing from the lock file, '
+        "run `banlist update`"
+    ]
+
+
+def test_reports_a_rule_import_missing_from_the_lock(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'import = ["googlebot"]', 'import = ["googlebot", "bing"]')
+    replace_in_rules(
+        data_dir,
+        "[import.googlebot]",
+        '[import.bing]\nurl = "u"\nformat = "prefixes-json"\n\n[import.googlebot]',
+    )
+
+    errors = messages(data_dir, "error")
+
+    assert errors == [
+        'banlist.lock.json: error: rule "googlebot": import "bing" is missing from the lock file, '
+        "run `banlist update`"
+    ]
+
+
+def test_warns_about_lock_asns_and_imports_no_rule_uses(data_dir: Path) -> None:
+    replace_in_rules(data_dir, ', asns = [15169], import = ["googlebot"]', "")
+
+    warnings = messages(data_dir, "warning")
+
+    assert warnings == [
+        "banlist.lock.json: warning: AS15169 is not used by any rule",
+        'banlist.lock.json: warning: import "googlebot" is not used by any rule',
+    ]
+
+
 def test_formats_findings_without_a_line() -> None:
     finding = Problem(Path("lock.json"), None, "message", "warning")
 

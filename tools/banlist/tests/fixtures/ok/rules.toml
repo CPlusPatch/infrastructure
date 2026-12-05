@@ -30,4 +30,4 @@ unless.headers = [{ name = "Cf-Worker", value = "discordapp.net" }]
 
 [import.googlebot]
 url = "https://developers.google.com/static/search/apis/ipranges/googlebot.json"
-format = "google"
+format = "prefixes-json"

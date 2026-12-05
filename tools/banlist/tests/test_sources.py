@@ -5,7 +5,7 @@ import pytest
 from banlist.model import Origin
 from banlist.ranges import parse_network
 from banlist.sources import SourceError, peeringdb
-from banlist.sources.ip2asn import load_table, origins, parse_table
+from banlist.sources.ip2asn import load_table, networks_of, origins, parse_table
 
 SOURCES = Path(__file__).parent / "fixtures" / "sources"
 
@@ -86,3 +86,29 @@ def test_rejects_invalid_peeringdb_content(tmp_path: Path, text: str) -> None:
 def test_rejects_a_table_that_is_not_utf8() -> None:
     with pytest.raises(SourceError, match="ip2asn-v4: not valid UTF-8"):
         parse_table(b"\xff\xfe", "ip2asn-v4")
+
+
+def test_lists_the_networks_of_an_as_collapsed_and_sorted() -> None:
+    table = parse_table(
+        b"1.2.3.0\t1.2.3.127\t7\tUS\tA\n1.2.3.128\t1.2.4.255\t7\tUS\tA\n"
+        b"1.2.5.0\t1.2.5.255\t8\tUS\tB\n0.0.0.0\t0.0.0.0\t7\tUS\tA\n",
+        "ip2asn-v4",
+    )
+
+    found = networks_of(table, 4, 7)
+
+    assert [str(network) for network in found] == ["0.0.0.0/32", "1.2.3.0/24", "1.2.4.0/24"]
+
+
+def test_lists_the_ipv6_networks_of_an_as() -> None:
+    table = load_table(SOURCES / "ip2asn-v6.tsv")
+
+    found = networks_of(table, 6, 64496)
+
+    assert found == [parse_network("2001:db8::/33")]
+
+
+def test_an_as_without_routes_has_no_networks() -> None:
+    table = load_table(SOURCES / "ip2asn-v4.tsv")
+
+    assert networks_of(table, 4, 65001) == []

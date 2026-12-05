@@ -4,9 +4,11 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import partial
 
-from banlist.model import Network, Origin, Source
-from banlist.sources import ip2asn, peeringdb
+from banlist.model import Import, ImportLock, Network, Origin, Source
+from banlist.ranges import collapse, sort_key
+from banlist.sources import SourceError, ip2asn, peeringdb
 from banlist.sources.cache import Fetch
+from banlist.sources.prefixes import FORMATS
 
 
 @dataclass(frozen=True)
@@ -17,6 +19,22 @@ class Sources:
 
     def origins(self, network: Network) -> Counter[Origin]:
         return ip2asn.origins(self.tables[network.version], network)
+
+    def asn_networks(self, asn: int) -> tuple[Network, ...]:
+        """Every network the AS originates in both tables; an AS announcing nothing is an error."""
+        networks = tuple(
+            network
+            for version, table in self.tables.items()
+            for network in ip2asn.networks_of(table, version, asn)
+        )
+
+        if not networks:
+            msg = (
+                f"AS{asn} announces no routes in the ip2asn tables, so banning it would do nothing"
+            )
+            raise SourceError(msg)
+
+        return networks
 
 
 def load_sources(fetch: Fetch) -> Sources:
@@ -32,3 +50,12 @@ def load_sources(fetch: Fetch) -> Sources:
     locked[peeringdb.NAME] = Source(fetched.fetched, fetched.sha256)
 
     return Sources(tables, peeringdb.load(fetched.path), locked)
+
+
+def load_import(fetch: Fetch, source: Import) -> ImportLock:
+    name = f"import-{source.name}"
+    parse = FORMATS[source.format]
+    fetched = fetch(name, source.url, lambda data: parse(data, name))
+    ranges = tuple(sorted(collapse(parse(fetched.path.read_bytes(), name)), key=sort_key))
+
+    return ImportLock(fetched.fetched, fetched.sha256, ranges)

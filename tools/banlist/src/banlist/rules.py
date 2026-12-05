@@ -21,6 +21,7 @@ from banlist.model import (
     is_action,
     is_fallback,
 )
+from banlist.sources.prefixes import FORMATS
 from banlist.validate import (
     DataError,
     Problem,
@@ -148,6 +149,10 @@ class _Loader:
             self._reject_unknown(fields, {"url", "format"}, where)
             url = self._string(fields.get("url"), where, "url")
             data_format = self._string(fields.get("format"), where, "format")
+
+            if data_format and data_format not in FORMATS:
+                known = ", ".join(sorted(FORMATS))
+                self._error(where, f'unknown format "{data_format}", known formats: {known}')
 
             if url and data_format:
                 imports[name] = Import(name, url, data_format)

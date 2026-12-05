@@ -3,10 +3,11 @@
 import bisect
 from collections import Counter
 from dataclasses import dataclass
-from ipaddress import ip_address
+from ipaddress import IPv4Address, IPv6Address, ip_address, summarize_address_range
 from pathlib import Path
 
 from banlist.model import Network, Origin
+from banlist.ranges import collapse, sort_key
 from banlist.sources import SourceError, decode
 
 SOURCES = {
@@ -62,3 +63,16 @@ def origins(table: Table, network: Network) -> Counter[Origin]:
         index += 1
 
     return found
+
+
+def networks_of(table: Table, version: int, asn: int) -> list[Network]:
+    """The collapsed, sorted networks of the routes the AS originates; version is 4 or 6."""
+    address = IPv4Address if version == 4 else IPv6Address
+    networks = [
+        network
+        for route in table.routes
+        if route.origin.asn == asn
+        for network in summarize_address_range(address(route.start), address(route.end))
+    ]
+
+    return sorted(collapse(networks), key=sort_key)

@@ -134,4 +134,43 @@ def _lock_findings(ruleset: Ruleset, lock: Lock, lock_path: Path) -> list[Proble
         if network not in listed
     )
 
+    findings.extend(_reference_findings(ruleset, lock, lock_path))
+
+    return findings
+
+
+def _reference_findings(ruleset: Ruleset, lock: Lock, lock_path: Path) -> list[Problem]:
+    findings: list[Problem] = []
+    referenced_asns = ruleset.asns()
+    referenced_imports: set[str] = set()
+
+    for rule in ruleset.rules:
+        if rule.match.ips is None:
+            continue
+
+        referenced_imports.update(rule.match.ips.imports)
+        missing = [f"AS{asn}" for asn in rule.match.ips.asns if asn not in lock.asns]
+        missing += [
+            f'import "{name}"' for name in rule.match.ips.imports if name not in lock.imports
+        ]
+        findings.extend(
+            Problem(
+                lock_path,
+                None,
+                f'rule "{rule.name}": {what} is missing from the lock file, run `banlist update`',
+            )
+            for what in missing
+        )
+
+    findings.extend(
+        Problem(lock_path, None, f"AS{asn} is not used by any rule", "warning")
+        for asn in lock.asns
+        if asn not in referenced_asns
+    )
+    findings.extend(
+        Problem(lock_path, None, f'import "{name}" is not used by any rule', "warning")
+        for name in lock.imports
+        if name not in referenced_imports
+    )
+
     return findings

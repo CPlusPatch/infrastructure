@@ -1,0 +1,8 @@
+{
+  "creationTime": "2026-12-05T00:00:00.000000",
+  "synctoken": "1",
+  "prefixes": [
+    {"ipv4Prefix": "66.249.66.0/27"},
+    {"ipv4Prefix": "66.249.64.0/27"}
+  ]
+}

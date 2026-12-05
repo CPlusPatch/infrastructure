@@ -25,6 +25,7 @@ def fetch() -> Fetch:
         "ip2asn-v4": "ip2asn-v4.tsv",
         "ip2asn-v6": "ip2asn-v6.tsv",
         "peeringdb": "peeringdb.json",
+        "import-googlebot": "googlebot.json",
     }
 
     def fake(name: str, _url: str, _check: Check | None = None) -> Fetched:

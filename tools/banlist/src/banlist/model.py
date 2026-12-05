@@ -108,6 +108,9 @@ class Ruleset:
 
         return list({file.path: file for file in files if file}.values())
 
+    def asns(self) -> set[int]:
+        return {asn for rule in self.rules if rule.match.ips for asn in rule.match.ips.asns}
+
     def path_files(self) -> list[ListFile[str]]:
         files = (rule.match.paths for rule in self.rules)
 

@@ -1,6 +1,5 @@
 """banlist update: tags every listed range and rewrites the lock file."""
 
-from dataclasses import replace
 from pathlib import Path
 
 from banlist.classify import tag
@@ -13,7 +12,7 @@ from banlist.ranges import sort_key
 from banlist.rules import load_rules
 from banlist.sources.cache import Fetch
 from banlist.sources.cache import fetch as cached_fetch
-from banlist.sources.load import load_sources
+from banlist.sources.load import load_import, load_sources
 
 
 def run(directory: Path, fetch: Fetch = cached_fetch) -> int:
@@ -38,11 +37,25 @@ def update(directory: Path, fetch: Fetch) -> list[str]:
     ranges = {
         network: tag(sources.origins(network), sources.peeringdb, curated) for network in listed
     }
+    asns = {asn: sources.asn_networks(asn) for asn in sorted(ruleset.asns())}
+    imports = {source.name: load_import(fetch, source) for source in ruleset.imports}
 
-    write_lock(lock_path, replace(old, sources=sources.locked, ranges=ranges))
+    write_lock(lock_path, Lock(sources.locked, ranges, asns, imports))
 
     changes = _changes(old.ranges, ranges)
     lines = [f"{network}: {before} -> {after}" for network, before, after in changes]
+    lines.extend(
+        _set_changes(
+            {f"AS{asn}": found for asn, found in old.asns.items()},
+            {f"AS{asn}": found for asn, found in asns.items()},
+        )
+    )
+    lines.extend(
+        _set_changes(
+            {f"import {name}": item.ranges for name, item in old.imports.items()},
+            {f"import {name}": item.ranges for name, item in imports.items()},
+        )
+    )
     lines.append(f"{len(ranges)} ranges, {len(changes)} changed")
 
     return lines
@@ -63,3 +76,18 @@ def _changes(
     )
 
     return sorted(changes, key=lambda change: sort_key(change[0]))
+
+
+def _set_changes(
+    old: dict[str, tuple[Network, ...]], new: dict[str, tuple[Network, ...]]
+) -> list[str]:
+    lines = [
+        f"{label}: new, {len(found)} ranges"
+        if label not in old
+        else f"{label}: {len(old[label])} -> {len(found)} ranges"
+        for label, found in new.items()
+        if old.get(label) != found
+    ]
+    lines.extend(f"{label}: removed" for label in old if label not in new)
+
+    return lines

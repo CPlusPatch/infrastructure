@@ -168,9 +168,18 @@ def test_rejects_import_that_is_not_defined(data_dir: Path) -> None:
 
 
 def test_rejects_import_without_url_and_format(data_dir: Path) -> None:
-    replace_in_rules(data_dir, 'format = "google"', "")
+    replace_in_rules(data_dir, 'format = "prefixes-json"', "")
 
     assert "format must be a non-empty string" in problems_of(data_dir)[0]
+
+
+def test_rejects_an_unknown_import_format_naming_the_known_ones(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'format = "prefixes-json"', 'format = "google"')
+
+    problems = problems_of(data_dir)
+
+    assert len(problems) == 1
+    assert 'unknown format "google", known formats: prefixes-json' in problems[0]
 
 
 def test_rejects_duplicate_rule_names(data_dir: Path) -> None:
