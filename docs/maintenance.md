@@ -41,4 +41,4 @@ The DNS challenge checks propagation through Cloudflare's resolver (1.1.1.1). Th
    Around 03:00, the pgBackRest backup to `kleiner` can take a while.
 2. Reboot `freeman` last if you're doing all three, since everything else depends on it.
 
-Services on `faithplate` reconnect once `freeman` is back. Versia waits for the databases before starting.
+Services on `faithplate` reconnect once `freeman` is back.

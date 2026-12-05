@@ -13,7 +13,8 @@
     ../../services/nextcloud.nix
     ../../services/sharkey.nix
     ../../services/immich.nix
-    ../../services/versia2.nix
+    # Off: its idle connection pools crowded PostgreSQL's max_connections
+    # ../../services/versia2.nix
     ../../services/verso.nix
     ../../services/static.nix
     ../../services/status-feed.nix
