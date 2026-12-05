@@ -1666,7 +1666,7 @@
 			"id": 22,
 			"type": "timeseries",
 			"title": "Blocked requests by reason",
-			"description": "robots: banned crawlers sent a deny-all robots.txt. paths: scanners sent a 404. agents, googlebot, headers: connection closed",
+			"description": "robots: banned crawlers sent a deny-all robots.txt. paths: scanners sent a 404. agents, headers, search engines, link previews: connection closed",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "eegmzxgejop34d"

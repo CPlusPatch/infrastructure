@@ -1,2 +1,0 @@
-googlebot
-GoogleOther

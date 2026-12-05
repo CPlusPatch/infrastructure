@@ -4,22 +4,16 @@
 AS1443 # CooperVision, Inc, US, unknown, 2 routes
 AS8068 # Microsoft Corporation, US, content, 48 routes
 AS12202 # FST Networks LTD, CA, unknown, 1 route
-AS13414 # Twitter Inc, US, company, 14 routes
 AS17621 # China Unicom Shanghai, CN, isp, 546 routes
 AS24069 # Winc Australia Pty Limited, AU, unknown, 1 route
 AS26950 # Lippert Components Manufacturing, Inc, US, unknown, 1 route
 AS28210 # GIGA MAIS FIBRA TELECOMUNICACOES S.A, BR, isp, 24 routes
-AS32934 # Facebook, Inc, US, company, 36 routes
 AS34380 # AMDOCS (ISRAEL) LTD, IL, unknown, 2 routes
-AS35995 # Twitter Inc, US, company, 4 routes
 AS38215 # Syuhei Uda, JP, non-profit, 3 routes
 AS39592 # Benjamin Ashton, GB, services, 1 route
 AS40521 # Bluefin Trading, LLC, US, unknown, 1 route
 AS48090 # TECHOFF SRV LIMITED, GB, hosting, 10 routes
-AS54115 # Facebook Inc, US, company, 3 routes
-AS63179 # Twitter Inc, US, company, 3 routes
 AS63194 # Crashlytics, Inc, US, company, 1 route
-AS63293 # Facebook, Inc, US, company, 82 routes
 AS63555 # Beijing Beilong Yunhai Network Data Technology Corporation, CN, hosting, 10 routes
 AS63593 # HeyTap PTE.LTD, CN, company, 5 routes
 AS132833 # CHINANET-ANHUI-WUHU-NEWIDC, CN, hosting, 3 routes

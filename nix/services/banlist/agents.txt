@@ -7,13 +7,11 @@ allenai
 Bytespider
 bytedance
 Meta-External
-Applebot
 CCBot
 Diffbot
 Amazon
 Google-Extended
-Facebook
-Twitter
+FacebookBot
 anthropic-ai
 Claude
 cohere-
@@ -66,7 +64,6 @@ DeepSeekBot
 AzureAI
 AgentTimes
 YepBot
-Baiduspider
 ElevenlabsCrawler
 Reflectionbot
 KeenableBot

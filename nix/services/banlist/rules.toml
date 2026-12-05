@@ -7,7 +7,7 @@
 name = "addresses"
 action = "firewall-drop"
 ports = [80, 443]
-match.ips = { file = "ips.txt", asns = { file = "banned-asns.txt" }, import = ["gptbot", "bingbot", "applebot", "ccbot"] }
+match.ips = { file = "ips.txt", asns = { file = "banned-asns.txt" }, import = ["gptbot", "ccbot"] }
 
 [[rule]]
 name = "paths"
@@ -20,23 +20,98 @@ action = "silent-drop"
 robots = true
 match.agents = { file = "agents.txt" }
 
-# Google's own crawlers, only from Google's addresses
-[[rule]]
-name = "googlebot"
-action = "silent-drop"
-robots = true
-match.agents = { file = "googlebot-agents.txt" }
-match.ips = { import = ["googlebot"] }
-
 [[rule]]
 name = "headers"
 action = "silent-drop"
 match.headers = [{ name = "Cf-Worker", value = "*" }]
 unless.headers = [{ name = "Cf-Worker", value = "discordapp.net" }]
 
+# Search engines and link previews: set `action` to "allow" or "silent-drop". Allow beats
+# every block rule, including the addresses above.
+
+[[rule]]
+name = "google"
+action = "silent-drop"
+robots = true
+match = { agents = ["Googlebot", "Storebot-Google", "Google-InspectionTool", "GoogleOther", "AdsBot-Google", "Mediapartners-Google"], ips = { import = ["googlebot", "google-special"] } }
+
+[[rule]]
+name = "bing"
+action = "silent-drop"
+robots = true
+match = { agents = ["bingbot"], ips = { import = ["bingbot"] } }
+
+[[rule]]
+name = "apple"
+action = "silent-drop"
+robots = true
+match = { agents = ["Applebot"], ips = { import = ["applebot"] } }
+
+[[rule]]
+name = "duckduckgo"
+action = "silent-drop"
+robots = true
+match = { agents = ["DuckDuckBot"], ips = { import = ["duckduckbot"] } }
+
+[[rule]]
+name = "telegram"
+action = "silent-drop"
+robots = true
+match = { agents = ["TelegramBot"], ips = { asns = [62041] } }
+
+# These publish no addresses (Baidu crawls from Chinese ISPs), so anyone can send their user
+# agent to get past every block rule while they're allowed
+[[rule]]
+name = "baidu"
+action = "silent-drop"
+robots = true
+match = { agents = ["Baiduspider"] }
+
+[[rule]]
+name = "discord"
+action = "silent-drop"
+robots = true
+match = { agents = ["Discordbot"] }
+
+[[rule]]
+name = "slack"
+action = "silent-drop"
+robots = true
+match = { agents = ["Slackbot", "Slack-ImgProxy"] }
+
+# Meta and X: the block rule drops every request from their ASes, previews and AI crawlers
+# alike. Enable the allow rule to let only the preview agents through.
+[[rule]]
+name = "meta-allow"
+action = "allow"
+enabled = false
+match = { agents = ["facebookexternalhit", "facebookcatalog"], ips = { asns = [32934, 54115, 63293] } }
+
+[[rule]]
+name = "meta-block"
+action = "silent-drop"
+robots = true
+match = { ips = { asns = [32934, 54115, 63293] } }
+
+[[rule]]
+name = "twitter-allow"
+action = "allow"
+enabled = false
+match = { agents = ["Twitterbot"], ips = { asns = [13414, 35995, 63179] } }
+
+[[rule]]
+name = "twitter-block"
+action = "silent-drop"
+robots = true
+match = { ips = { asns = [13414, 35995, 63179] } }
+
 # Crawler addresses as their operators publish them
 [import.googlebot]
-url = "https://developers.google.com/static/search/apis/ipranges/googlebot.json"
+url = "https://developers.google.com/static/crawling/ipranges/common-crawlers.json"
+format = "prefixes-json"
+
+[import.google-special]
+url = "https://developers.google.com/static/crawling/ipranges/special-crawlers.json"
 format = "prefixes-json"
 
 [import.gptbot]
@@ -49,6 +124,10 @@ format = "prefixes-json"
 
 [import.applebot]
 url = "https://search.developer.apple.com/applebot.json"
+format = "prefixes-json"
+
+[import.duckduckbot]
+url = "https://duckduckgo.com/duckduckbot.json"
 format = "prefixes-json"
 
 [import.ccbot]
