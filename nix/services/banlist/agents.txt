@@ -77,3 +77,4 @@ kimi.ai
 Lightpanda
 Brightbot
 ElevenlabsBot
+ickfinder
