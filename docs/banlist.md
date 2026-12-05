@@ -8,7 +8,8 @@ The data lives in `nix/services/banlist/`. `nix/services/banlist.nix` renders it
 |------|-------|
 | `rules.toml` | The rules: what each one matches and its action |
 | `ips.txt`, `paths.txt`, `agents.txt`, `googlebot-*.txt` | The lists the rules point to |
-| `banlist.lock.json` | Each range's AS, owner, country and kind. Nothing shows it yet |
+| `asns.toml` | The kind of the ASNs that ip2asn and PeeringDB get wrong, and a name where the registry gives a handle |
+| `banlist.lock.json` | Each range's AS, owner, country and kind, written by `banlist update`. Nothing shows it yet |
 
 List files have one entry per line, and `#` starts a comment. Agents are case-insensitive substrings. Paths are shell globs, matched from the start of the path.
 
@@ -26,10 +27,11 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 ## Updating it
 
 1. Edit the files in `nix/services/banlist/`.
-2. Run `banlist check nix/services/banlist`. It fails on errors and prints warnings, such as ranges that aren't routed. `nix flake check` runs it too.
-3. Deploy `faithplate`. The build checks both the nftables ruleset and HAProxy's config.
+2. Run `banlist update nix/services/banlist`. It downloads ip2asn and PeeringDB (cached for a day in `~/.cache/banlist`), retags every listed range in the lock and prints the tags that changed.
+3. Run `banlist check nix/services/banlist`. It fails on errors and prints warnings, such as ranges that aren't routed. `nix flake check` runs it too.
+4. Deploy `faithplate`. The build checks both the nftables ruleset and HAProxy's config.
 
-New addresses need their tags in the lock. `banlist update` will write them, but it doesn't exist yet.
+`banlist tag RANGE...` prints the tags of ranges without writing anything, and `-` reads them from stdin. Add `--data nix/services/banlist` to use `asns.toml`.
 
 `banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 

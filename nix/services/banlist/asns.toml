@@ -1,0 +1,258 @@
+# ASNs whose kind ip2asn and PeeringDB get wrong, see docs/banlist.md.
+# name replaces ip2asn's owner, for registry entries that give a handle or an address.
+
+[8070] # Microsoft Corporation
+kind = "cloud"
+
+[8075] # Microsoft Corporation
+kind = "cloud"
+
+[13335] # Cloudflare, Inc
+kind = "cloud"
+
+[14618] # Amazon.com, Inc
+kind = "cloud"
+
+[15169] # Google LLC
+kind = "cloud"
+
+[16509] # Amazon.com, Inc
+kind = "cloud"
+
+[19527] # Google LLC
+kind = "cloud"
+
+[31898] # Oracle Corporation
+kind = "cloud"
+
+[36351] # SoftLayer Technologies (IBM Cloud)
+kind = "cloud"
+
+[37963] # Hangzhou Alibaba Advertising Co.,Ltd
+kind = "cloud"
+
+[38365] # Beijing Baidu Netcom Science and Technology Co., Ltd
+kind = "cloud"
+
+[45062] # Netease-Network
+kind = "cloud"
+
+[45090] # Shenzhen Tencent Computer Systems Company Limited
+kind = "cloud"
+
+[45102] # Alibaba (US) Technology Co., Ltd
+kind = "cloud"
+
+[55990] # Huawei Cloud Service data center
+kind = "cloud"
+
+[55992] # Beijing Qihu Technology Company Limited
+kind = "cloud"
+
+[59019] # Beijing Kingsoft Cloud Internet Technology Co., Ltd
+kind = "cloud"
+
+[132203] # TENCENT-NET-AP-CN
+kind = "cloud"
+
+[134963] # Alibaba Cloud (Singapore) Private Limited
+kind = "cloud"
+
+[135377] # UCLOUD INFORMATION TECHNOLOGY (HK) LIMITED
+kind = "cloud"
+
+[136907] # HUAWEI CLOUDS
+kind = "cloud"
+
+[137263] # NETEASE HONG KONG LIMITED
+kind = "cloud"
+
+[137280] # Kingsoft cloud corporation limited
+kind = "cloud"
+
+[137718] # Beijing Volcano Engine Technology Co., Ltd
+kind = "cloud"
+
+[150436] # Byteplus Pte. Ltd
+kind = "cloud"
+
+[396982] # Google LLC
+kind = "cloud"
+
+[714] # Apple Inc
+kind = "company"
+
+[13414] # Twitter Inc
+kind = "company"
+
+[24429] # Zhejiang Taobao Network Co.,Ltd
+kind = "company"
+
+[32934] # Facebook, Inc
+kind = "company"
+
+[35995] # Twitter Inc
+kind = "company"
+
+[54115] # Facebook Inc
+kind = "company"
+
+[63179] # Twitter Inc
+kind = "company"
+
+[63194] # Crashlytics, Inc
+kind = "company"
+
+[63293] # Facebook, Inc
+kind = "company"
+
+[63593] # HeyTap PTE.LTD
+kind = "company"
+
+[396986] # Bytedance Inc
+kind = "company"
+
+[209366] # SEMrush CY LTD
+kind = "crawler"
+
+[218653] # BABBAR SAS
+kind = "crawler"
+
+[912] # Hut 8 Mining Corp
+kind = "hosting"
+
+[7536] # chiaochiao ltd
+kind = "hosting"
+
+[9009] # M247 Europe SRL
+kind = "hosting"
+
+[9123] # TimeWeb-AS JSC "TIMEWEB"
+kind = "hosting"
+
+[14061] # DigitalOcean, LLC
+kind = "hosting"
+
+[16276] # OVH SAS
+kind = "hosting"
+
+[17561] # LARUS Limited
+kind = "hosting"
+
+[20473] # The Constant Company, LLC
+kind = "hosting"
+
+[21859] # Zenlayer Inc
+kind = "hosting"
+
+[24940] # Hetzner Online GmbH
+kind = "hosting"
+
+[27411] # Leaseweb USA, Inc
+kind = "hosting"
+
+[28753] # Leaseweb Deutschland GmbH
+kind = "hosting"
+
+[30633] # Leaseweb USA, Inc
+kind = "hosting"
+
+[32613] # Leaseweb Canada Inc
+kind = "hosting"
+
+[54994] # Meteverse Limited
+kind = "hosting"
+
+[57043] # HOSTKEY B.V
+kind = "hosting"
+
+[60781] # LeaseWeb Netherlands B.V
+kind = "hosting"
+
+[62610] # Zenlayer Inc
+kind = "hosting"
+
+[135120] # PROJECT ELIV
+kind = "hosting"
+
+[139259] # ADC GROUP CO.,LIMITED
+kind = "hosting"
+
+[142014] # MARVEL LINK LIMITED
+kind = "hosting"
+
+[153671] # Liasail Global Hongkong Limited
+kind = "hosting"
+
+[197992] # DEFSOLUTION LLC
+kind = "hosting"
+
+[200546] # Alexandre SAGE trading as VELYS SOFTWARE
+kind = "hosting"
+
+[205544] # Leaseweb UK Limited
+kind = "hosting"
+
+[207449] # Hostinity LEBREUILLY Jeremy trading as Hostinity and as CORENIX
+kind = "hosting"
+
+[212504] # AdKyNet AdKyNet SAS
+kind = "hosting"
+
+[213169] # Catixs-Edge Catixs Ltd
+kind = "hosting"
+
+[214216] # HONG KONG NST LABS TECH CO., LIMITED
+kind = "hosting"
+
+[214266] # ZERODESK LTD
+kind = "hosting"
+
+[393889] # EightJoy Network LLC
+kind = "hosting"
+
+[1221] # Telstra Limited
+kind = "isp"
+
+[4134] # CHINANET-BACKBONE
+kind = "isp"
+
+[7018] # AT&T Enterprises, LLC
+kind = "isp"
+
+[7713] # PT Telekomunikasi Indonesia
+kind = "isp"
+
+[8151] # UNINET
+kind = "isp"
+
+[9304] # HGC Global Communications Limited
+kind = "isp"
+
+[11404] # Wave Broadband
+kind = "isp"
+
+[12389] # PJSC Rostelecom
+kind = "isp"
+
+[17621] # CNCGROUP-SH
+kind = "isp"
+name = "China Unicom Shanghai"
+
+[29226] # JSC Mastertel
+kind = "isp"
+
+[55821] # RADIUS TELECOMS, INC
+kind = "isp"
+
+[263387] # PLANET NET
+kind = "isp"
+
+[328452] # DRC - Internet service provider association - DRC
+kind = "isp"
+
+[25159] # PJSC MegaFon
+kind = "mobile"
+
+[36925] # MEDITELECOM
+kind = "mobile"
