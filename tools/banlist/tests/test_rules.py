@@ -116,6 +116,15 @@ def test_rejects_invalid_ports(data_dir: Path, ports: str) -> None:
     assert len(problems_of(data_dir)) == 1
 
 
+def test_rejects_a_port_listed_twice(data_dir: Path) -> None:
+    replace_in_rules(data_dir, "ports = [80, 443]", "ports = [80, 443, 80]")
+
+    problems = problems_of(data_dir)
+
+    assert len(problems) == 1
+    assert "port 80 is listed twice" in problems[0]
+
+
 def test_rejects_fallback_with_other_actions(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "paths"\n', 'name = "paths"\nfallback = "abort"\n')
 
@@ -168,6 +177,13 @@ def test_rejects_duplicate_rule_names(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "paths"', 'name = "scanners"')
 
     assert "name is used by another rule" in problems_of(data_dir)[0]
+
+
+@pytest.mark.parametrize("name", ["Scanners", "1st", "-dash", "snake_case", "dots.here", "a b"])
+def test_rejects_invalid_rule_names(data_dir: Path, name: str) -> None:
+    replace_in_rules(data_dir, 'name = "paths"', f'name = "{name}"')
+
+    assert "name must match [a-z][a-z0-9-]*" in problems_of(data_dir)[0]
 
 
 def test_rejects_rule_without_match_parts(data_dir: Path) -> None:

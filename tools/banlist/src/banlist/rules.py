@@ -1,5 +1,6 @@
 """Loads and validates rules.toml and the list files it references."""
 
+import re
 import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,6 +32,7 @@ from banlist.validate import (
 )
 
 RULES_FILE = "rules.toml"
+RULE_NAME = re.compile(r"[a-z][a-z0-9-]*")
 
 
 class RulesError(DataError):
@@ -196,6 +198,9 @@ class _Loader:
         rule_name = self._string(name, where, "name")
 
         if rule_name:
+            if not RULE_NAME.fullmatch(rule_name):
+                self._error(where, "name must match [a-z][a-z0-9-]*")
+
             if rule_name in names:
                 self._error(where, "name is used by another rule")
 
@@ -257,7 +262,9 @@ class _Loader:
         ports: list[int] = []
 
         for port in items:
-            if is_int(port) and 1 <= port <= 65535:
+            if is_int(port) and port in ports:
+                self._error(where, f"port {port} is listed twice")
+            elif is_int(port) and 1 <= port <= 65535:
                 ports.append(port)
             else:
                 self._error(where, f"port {port!r} must be an integer from 1 to 65535")
