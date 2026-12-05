@@ -171,20 +171,31 @@ def test_rejects_a_port_listed_twice(data_dir: Path) -> None:
     assert "port 80 is listed twice" in problems[0]
 
 
-def test_rejects_fallback_with_other_actions(data_dir: Path) -> None:
-    replace_in_rules(data_dir, 'name = "paths"\n', 'name = "paths"\nfallback = "abort"\n')
+def test_rejects_fallback_as_an_unknown_key(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\n', 'name = "paths"\nfallback = "not-found"\n')
 
     problems = problems_of(data_dir)
 
-    assert "fallback is only allowed with firewall-drop" in problems[0]
+    assert "unknown key" in problems[0]
+    assert "fallback" in problems[0]
 
 
-def test_accepts_fallback_with_firewall_drop(data_dir: Path) -> None:
-    replace_in_rules(data_dir, 'fallback = "abort"', 'fallback = "silent-drop"')
+def test_accepts_a_rule_without_an_action(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\n')
 
-    rules = load_rules(data_dir).rules
+    rules = {rule.name: rule for rule in load_rules(data_dir).rules}
 
-    assert rules[0].fallback == "silent-drop"
+    assert rules["paths"].action is None
+
+
+def test_rejects_ports_without_an_action(data_dir: Path) -> None:
+    replace_in_rules(
+        data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\nports = [80]\n'
+    )
+
+    problems = problems_of(data_dir)
+
+    assert "ports is only allowed with firewall-drop" in problems[0]
 
 
 def test_enabled_defaults_to_true(data_dir: Path) -> None:

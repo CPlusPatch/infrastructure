@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from banlist.lock import LOCK_FILE, read_lock
-from banlist.model import Action, Fallback, Lock, Network, Rule
+from banlist.model import Lock, Network, Rule
 from banlist.ranges import collapse, sort_key
 from banlist.rules import RULES_FILE, load_rules
 from banlist.targets import TARGETS
@@ -65,11 +65,10 @@ def render(
             for name in rule.targets
             if name not in TARGETS
         )
-        action = _select(target, rule, rules_path, problems)
 
-        if action is not None:
+        if _select(target, rule, rules_path, problems):
             networks = _networks(rule, lock, directory / LOCK_FILE, problems)
-            selected.append(Selected(rule, action, networks))
+            selected.append(Selected(rule, networks))
 
     options = Options(interface or "", out)
 
@@ -93,33 +92,31 @@ def _load[T](load: Callable[[], T], problems: list[Problem]) -> T | None:
         return None
 
 
-def _select(
-    target: Target, rule: Rule, rules_path: Path, problems: list[Problem]
-) -> Action | Fallback | None:
-    """The action the target enforces for the rule, or None if it doesn't handle the rule."""
+def _select(target: Target, rule: Rule, rules_path: Path, problems: list[Problem]) -> bool:
+    """Whether the target writes the rule, adding a problem if it can't."""
     listed = target.name in rule.targets
 
-    if (
-        not rule.enabled
-        or (rule.targets and not listed)
-        or (rule.action in target.skipped and not listed)
-    ):
-        return None
+    if not rule.enabled or (rule.targets and not listed):
+        return False
 
-    kinds = match_kinds(rule)
-    actions: list[Action | Fallback] = [rule.action]
+    if not target.uses_action:
+        return True
 
-    if rule.fallback is not None:
-        actions.append(rule.fallback)
+    if rule.action is None:
+        message = f"{target.name} needs an action"
+    elif rule.action in target.skipped and not listed:
+        return False
+    else:
+        kinds = match_kinds(rule)
 
-    for action in actions:
-        if all((kind, action) in target.supported for kind in kinds):
-            return action
+        if all((kind, rule.action) in target.supported for kind in kinds):
+            return True
 
-    message = f"{target.name} can't do {rule.action} on {', '.join(kinds)}"
+        message = f"{target.name} can't do {rule.action} on {', '.join(kinds)}"
+
     problems.append(Problem(rules_path, None, f'rule "{rule.name}": {message}'))
 
-    return None
+    return False
 
 
 def _networks(

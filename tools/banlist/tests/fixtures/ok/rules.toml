@@ -2,7 +2,6 @@
 name = "scanners"
 action = "firewall-drop"
 ports = [80, 443]
-fallback = "abort"
 match.ips = { file = "ips.txt" }
 
 [[rule]]

@@ -85,7 +85,7 @@ def test_nftables_without_rules_has_an_empty_chain(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "scanners"', 'name = "scanners"\ntargets = ["haproxy-nix"]')
     replace_in_rules(data_dir, 'name = "friends"', 'name = "friends"\nenabled = false')
     replace_in_rules(data_dir, 'action = "firewall-drop"', 'action = "silent-drop"')
-    replace_in_rules(data_dir, 'ports = [80, 443]\nfallback = "abort"\n', "")
+    replace_in_rules(data_dir, "ports = [80, 443]\n", "")
 
     content = rendered("nftables", data_dir)["banlist.nft"]
 
@@ -183,21 +183,6 @@ def test_reports_unsupported_unless_headers(data_dir: Path) -> None:
         'rules.toml: error: rule "scanners": '
         "nftables can't do firewall-drop on ips, unless.headers"
     ]
-
-
-def test_uses_the_fallback_when_the_target_supports_it(data_dir: Path) -> None:
-    replace_in_rules(data_dir, 'fallback = "abort"', 'fallback = "silent-drop"')
-    replace_in_rules(
-        data_dir,
-        'match.ips = { file = "ips.txt" }',
-        'match.ips = { file = "ips.txt" }\nmatch.paths = { file = "paths.txt" }\n'
-        'targets = ["haproxy-nix"]',
-    )
-
-    files = rendered("haproxy-nix", data_dir)
-
-    assert files["scanners.paths"] == "^/wp\\-login\\.php$\n^.*/\\.env$\n"
-    assert files["scanners.ips"] == "1.2.3.0/24\n2001:db8::/32\n"
 
 
 def test_reports_an_unknown_target_even_on_a_skipped_rule(data_dir: Path) -> None:
@@ -338,12 +323,61 @@ def test_haproxy_negates_the_unless_acls(data_dir: Path) -> None:
     assert f"{line}\n" in files["frontend.cfg"]
 
 
-def test_caddy_reports_firewall_drop_without_a_fallback(data_dir: Path) -> None:
-    replace_in_rules(data_dir, 'fallback = "abort"\n', "")
+def test_caddy_renders_firewall_drop_and_action_less_rules_as_matchers(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\n')
 
-    assert problems_of("caddy", data_dir) == [
-        'rules.toml: error: rule "scanners": caddy can\'t do firewall-drop on ips'
+    content = rendered("caddy", data_dir)["banlist.caddy"]
+
+    assert "@banlist-scanners {\n\tclient_ip 1.2.3.0/24\n" in content
+    assert "@banlist-paths {\n\tpath_regexp" in content
+
+
+def test_nftables_ignores_an_action_less_rule_for_caddy(data_dir: Path) -> None:
+    replace_in_rules(
+        data_dir,
+        'name = "paths"\naction = "silent-drop"\n',
+        'name = "paths"\ntargets = ["caddy"]\n',
+    )
+
+    assert "paths" not in rendered("nftables", data_dir)["banlist.nft"]
+
+
+def test_nftables_ignores_a_disabled_action_less_rule(data_dir: Path) -> None:
+    replace_in_rules(
+        data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\nenabled = false\n'
+    )
+
+    assert "paths" not in rendered("nftables", data_dir)["banlist.nft"]
+
+
+def test_nftables_reports_an_action_less_rule_it_targets(data_dir: Path) -> None:
+    replace_in_rules(
+        data_dir,
+        'name = "paths"\naction = "silent-drop"\n',
+        'name = "paths"\ntargets = ["nftables"]\n',
+    )
+
+    assert problems_of("nftables", data_dir) == [
+        'rules.toml: error: rule "paths": nftables needs an action'
     ]
+
+
+def test_caddy_renders_an_allow_rule_as_a_plain_matcher(data_dir: Path) -> None:
+    content = rendered("caddy", data_dir)["banlist.caddy"]
+
+    assert "@banlist-friends {\n\tclient_ip 66.249.64.0/27\n" in content
+    assert "not {" not in content
+    assert "route" not in content
+    assert "robots" not in content
+
+
+@pytest.mark.parametrize("target", ["nftables", "haproxy", "haproxy-nix"])
+def test_reports_a_rule_without_an_action(data_dir: Path, target: str) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\n')
+
+    problems = problems_of(target, data_dir)
+
+    assert f'rules.toml: error: rule "paths": {target} needs an action' in problems
 
 
 def test_caddy_skips_a_rule_that_lists_other_targets(data_dir: Path) -> None:
@@ -354,18 +388,10 @@ def test_caddy_skips_a_rule_that_lists_other_targets(data_dir: Path) -> None:
     assert "scanners" not in content
 
 
-def test_caddy_logs_abort_and_skips_the_log_for_silent_drop(data_dir: Path) -> None:
-    content = rendered("caddy", data_dir)["banlist.caddy"]
-
-    assert "\tabort @banlist-scanners\n" in content
-    assert "log_skip @banlist-scanners" not in content
-    assert "\tlog_skip @banlist-paths\n\tabort @banlist-paths\n" in content
-
-
 def test_caddy_without_rules_writes_only_the_header(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "scanners"', 'name = "scanners"\ntargets = ["nftables"]')
 
-    for name in ("paths", "agents", "googlebot", "cf-workers"):
+    for name in ("paths", "agents", "googlebot", "friends", "cf-workers"):
         replace_in_rules(data_dir, f'name = "{name}"', f'name = "{name}"\ntargets = ["nftables"]')
 
     assert rendered("caddy", data_dir)["banlist.caddy"] == (

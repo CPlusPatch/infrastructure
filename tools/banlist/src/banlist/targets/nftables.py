@@ -27,7 +27,7 @@ def render(selected: list[Selected], options: Options) -> dict[str, str]:
 
     for item in selected:
         identifier = item.rule.name.replace("-", "_")
-        allow = item.action == "allow"
+        allow = item.rule.action == "allow"
         ports = ", ".join(str(port) for port in item.rule.ports)
 
         for version, family, address in ((4, "ipv4", "ip"), (6, "ipv6", "ip6")):

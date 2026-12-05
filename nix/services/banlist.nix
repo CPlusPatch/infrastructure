@@ -24,7 +24,7 @@
   '';
 
   # Mirrors the banlist tool's haproxy target. Firewall rules have nothing to do in HAProxy
-  haproxyRules = lib.filter (rule: (rule.enabled or true) && rule.action != "firewall-drop") rules;
+  haproxyRules = lib.filter (rule: (rule.enabled or true) && (rule.action or (throw "banlist: rule ${rule.name} needs an action")) != "firewall-drop") rules;
 
   aclId = rule: "banlist_${lib.replaceStrings ["-"] ["_"] rule.name}";
 

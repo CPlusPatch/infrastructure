@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TypeIs
 
 from banlist.match_reader import RULES_FILE, MatchReader
-from banlist.model import Action, Fallback, Import, Rule, Ruleset, is_action, is_fallback
+from banlist.model import Action, Import, Rule, Ruleset, is_action
 from banlist.sources.prefixes import FORMATS
 from banlist.validate import DataError, Problem, as_list, as_table, is_int
 
@@ -154,7 +154,6 @@ class _Loader(MatchReader):
                 "ports",
                 "robots",
                 "targets",
-                "fallback",
                 "match",
                 "unless",
             },
@@ -174,7 +173,6 @@ class _Loader(MatchReader):
 
         action = self._action(fields.get("action"), where)
         ports = self._ports(fields.get("ports"), action, where)
-        fallback = self._fallback(fields.get("fallback"), action, where)
         robots = fields.get("robots", False)
 
         if not isinstance(robots, bool):
@@ -189,7 +187,7 @@ class _Loader(MatchReader):
         match = self._match(fields.get("match"), import_names, where)
         unless_headers = self._unless(fields.get("unless"), where)
 
-        if len(self.problems) > before or not (rule_name and action and match):
+        if len(self.problems) > before or not (rule_name and match):
             return None
 
         return Rule(
@@ -201,11 +199,13 @@ class _Loader(MatchReader):
             # Kept on an allow rule so switching its action back to a block needs no other edit
             robots=bool(robots) and action != "allow",
             targets=targets,
-            fallback=fallback,
             enabled=bool(enabled),
         )
 
     def _action(self, value: object, where: str) -> Action | None:
+        if value is None:
+            return None
+
         if isinstance(value, str) and is_action(value):
             return value
 
@@ -220,7 +220,7 @@ class _Loader(MatchReader):
 
             return ()
 
-        if action is not None and action != "firewall-drop":
+        if action != "firewall-drop":
             self._error(where, "ports is only allowed with firewall-drop")
 
             return ()
@@ -243,22 +243,6 @@ class _Loader(MatchReader):
                 self._error(where, f"port {port!r} must be an integer from 1 to 65535")
 
         return tuple(ports)
-
-    def _fallback(self, value: object, action: Action | None, where: str) -> Fallback | None:
-        if value is None:
-            return None
-
-        if action is not None and action != "firewall-drop":
-            self._error(where, "fallback is only allowed with firewall-drop")
-
-            return None
-
-        if isinstance(value, str) and is_fallback(value):
-            return value
-
-        self._error(where, 'fallback must be "abort", "silent-drop" or "not-found"')
-
-        return None
 
     def _targets(self, value: object, where: str) -> tuple[str, ...]:
         return self._list_of(

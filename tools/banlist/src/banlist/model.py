@@ -8,7 +8,6 @@ from typing import Literal, TypeIs, get_args
 type Network = IPv4Network | IPv6Network
 
 Action = Literal["firewall-drop", "silent-drop", "not-found", "allow"]
-Fallback = Literal["abort", "silent-drop", "not-found"]
 Kind = Literal[
     "cloud",
     "company",
@@ -27,16 +26,11 @@ Kind = Literal[
 ]
 
 ACTIONS: tuple[str, ...] = get_args(Action)
-FALLBACKS: tuple[str, ...] = get_args(Fallback)
 KINDS: tuple[str, ...] = get_args(Kind)
 
 
 def is_action(value: str) -> TypeIs[Action]:
     return value in ACTIONS
-
-
-def is_fallback(value: str) -> TypeIs[Fallback]:
-    return value in FALLBACKS
 
 
 def is_kind(value: str) -> TypeIs[Kind]:
@@ -88,13 +82,12 @@ class Match:
 @dataclass(frozen=True)
 class Rule:
     name: str
-    action: Action
+    action: Action | None
     ports: tuple[int, ...]
     match: Match
     unless_headers: tuple[HeaderMatch, ...]
     robots: bool
     targets: tuple[str, ...]
-    fallback: Fallback | None
     enabled: bool = True
 
 

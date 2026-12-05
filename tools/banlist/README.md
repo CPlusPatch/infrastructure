@@ -69,13 +69,12 @@ Each `[[rule]]` has these keys:
 | Key | Value |
 |-----|-------|
 | `name` | Unique, matching `[a-z][a-z0-9-]*`. Names the generated sets, ACLs, backends and matchers |
-| `action` | `firewall-drop`, `silent-drop`, `not-found` or `allow` |
+| `action` | `firewall-drop`, `silent-drop`, `not-found` or `allow`. Optional, but every target except `caddy` needs it |
 | `enabled` | `false` leaves the rule out of every target and out of `asn` coverage. Its files, ASes and imports are still checked and locked. Defaults to `true` |
 | `ports` | Ports to drop on. Required with `firewall-drop` and only allowed there |
 | `match` | What a request must match. Every part given must hold |
 | `unless.headers` | Headers that exempt a request, as `[{ name, value }]` |
-| `robots` | `true` answers `/robots.txt` with a file that disallows everything, for requests the rule matches. Ignored on `allow`, so a rule can switch between `allow` and a block by its action alone |
-| `fallback` | What to do instead of `firewall-drop` on a target without a firewall: `abort`, `silent-drop` or `not-found` |
+| `robots` | `true` answers `/robots.txt` with a file that disallows everything, for requests the rule matches. Only `haproxy` writes it. Ignored on `allow`, so a rule can switch between `allow` and a block by its action alone |
 | `targets` | The targets that handle the rule. Leave it out for every target that supports it |
 
 The actions:
@@ -85,8 +84,7 @@ The actions:
 | `firewall-drop` | Packets from the addresses are dropped on the given ports |
 | `silent-drop` | The connection is closed without an answer, and the request isn't logged |
 | `not-found` | An empty 404 |
-| `allow` | Traffic the rule matches skips every block rule, wherever the rule sits. `ports` and `fallback` aren't allowed with it |
-| `abort` (fallback only) | The connection is closed without an answer, and the request is logged |
+| `allow` | Traffic the rule matches skips every block rule, wherever the rule sits. `ports` isn't allowed with it |
 
 `match` takes any of these:
 
@@ -138,14 +136,14 @@ A tag ends with the cloud service and region when the range is published by a cl
 
 ## Targets
 
-`render` checks every rule first and fails on any it can't render, so a rule is never dropped without a message. A target skips actions another layer handles, unless the rule lists it in `targets`. It then uses the rule's `fallback`.
+`render` checks every rule first and fails on any it can't render, so a rule is never dropped without a message. A target skips actions another layer handles, unless the rule lists it in `targets`. A rule without an `action` fails on every target except `caddy`.
 
 | Target | Handles | Skips |
 |--------|---------|-------|
 | `nftables` | `firewall-drop` on `ips`, and `allow` (only its `ips`) | `silent-drop`, `not-found` |
 | `haproxy` | `silent-drop`, `not-found` and `allow` on any match | `firewall-drop` |
 | `haproxy-nix` | Same as `haproxy` | `firewall-drop` |
-| `caddy` | `silent-drop`, `not-found`, `abort` and `allow` on any match | Nothing |
+| `caddy` | Every rule, whatever its action, on any match | Nothing |
 
 ### nftables
 
@@ -167,12 +165,22 @@ Only the pattern files: `<rule>.ips`, `<rule>.paths` and `<rule>.agents`. It's f
 
 ### caddy
 
-Writes `banlist.caddy` to import inside a site block:
+Writes `banlist.caddy` with one named matcher, `@banlist-<rule>`, per rule, in `rules.toml` order. It ignores actions, so every enabled rule is written, `firewall-drop` and `allow` rules too. An `allow` rule is a plain matcher like the others, so put its `handle` first in your own `route`. Robots files are left to you.
 
 ```caddyfile
 example.com {
-	import /path/to/banlist.caddy
+	route {
+		import /path/to/banlist.caddy
+
+		handle @banlist-friends {
+			reverse_proxy localhost:8080
+		}
+
+		handle @banlist-paths {
+			respond 404
+		}
+	}
 }
 ```
 
-Caddy has no firewall layer, so a `firewall-drop` rule needs a `fallback` or `targets` that leaves out `caddy`. `render` also fails on lists Caddy can't express safely: an empty `ips` or `agents` list (it would match everyone), a backtick in an entry, or the same header name twice in one rule.
+`render` fails on lists Caddy can't express safely: an empty `ips` or `agents` list (it would match everyone), a backtick in an entry, or the same header name twice in one rule.

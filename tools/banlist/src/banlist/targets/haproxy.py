@@ -25,14 +25,15 @@ def render(selected: list[Selected], options: Options) -> dict[str, str]:
         rule = item.rule
         conditions = _acls(item, options, acls)
 
-        if item.action == "allow":
+        if rule.action == "allow":
             allows.append(
                 f"http-request set-var(txn.banlist_allow) bool(true) if {' '.join(conditions)}"
             )
             continue
 
+        assert rule.action is not None
         uses.append(f"use_backend banlist-{rule.name} if {' '.join(conditions)}{guard}")
-        backends.append(_backend(f"banlist-{rule.name}", _ACTION_LINES[item.action]))
+        backends.append(_backend(f"banlist-{rule.name}", _ACTION_LINES[rule.action]))
 
         if rule.robots:
             robots.append(
@@ -60,7 +61,7 @@ def render(selected: list[Selected], options: Options) -> dict[str, str]:
 
 
 def _has_allow(selected: list[Selected]) -> bool:
-    return any(item.action == "allow" for item in selected)
+    return any(item.rule.action == "allow" for item in selected)
 
 
 def _acls(item: Selected, options: Options, acls: list[str]) -> list[str]:
