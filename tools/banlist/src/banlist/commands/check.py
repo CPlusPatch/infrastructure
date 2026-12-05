@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Callable, Hashable
 from pathlib import Path
 
+from banlist.classify.asns import load_asns
 from banlist.lock import LOCK_FILE, read_lock
 from banlist.model import Entry, ListFile, Lock, Network, Ruleset
 from banlist.ranges import find_overlaps
@@ -33,6 +34,7 @@ def check(directory: Path) -> list[Problem]:
     else:
         findings.append(Problem(lock_path, None, "missing lock file"))
 
+    _load(lambda: load_asns(directory), findings)
     findings.extend(_list_findings(loaded.ruleset))
 
     if loaded.rules_ok and lock:

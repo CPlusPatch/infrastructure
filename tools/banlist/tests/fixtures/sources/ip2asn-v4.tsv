@@ -1,0 +1,6 @@
+0.0.0.0	0.255.255.255	0	None	Not routed
+1.2.0.0	1.2.3.127	64500	US	Example Hosting Inc.
+1.2.3.128	1.2.3.159	64501	DE	OTHER-NET Other Co
+1.2.3.160	1.2.3.255	0	None	Not routed
+1.2.4.0	1.2.4.255	64502	US	Neighbour
+66.249.64.0	66.249.79.255	15169	US	GOOGLE

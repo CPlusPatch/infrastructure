@@ -1,0 +1,9 @@
+{
+  "data": [
+    {"asn": 15169, "info_type": "Content"},
+    {"asn": 64496, "info_type": "Cable/DSL/ISP"},
+    {"asn": 64501, "info_type": "NSP"},
+    {"asn": 64999, "info_type": ""}
+  ],
+  "meta": {}
+}

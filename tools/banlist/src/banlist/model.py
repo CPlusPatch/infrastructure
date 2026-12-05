@@ -126,6 +126,15 @@ class Source:
 
 
 @dataclass(frozen=True)
+class Origin:
+    """An AS as the ip2asn table names it."""
+
+    asn: int
+    country: str
+    name: str
+
+
+@dataclass(frozen=True)
 class RangeInfo:
     asn: int
     owner: str

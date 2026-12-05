@@ -5,6 +5,7 @@ import re
 from datetime import date
 from pathlib import Path
 
+from banlist.atomic import write_atomic
 from banlist.model import ImportLock, Lock, Network, RangeInfo, Source, is_kind
 from banlist.ranges import parse_network, sort_key
 from banlist.validate import DataError, Problems, as_list, as_table, is_int, unknown_keys
@@ -35,7 +36,7 @@ def read_lock(path: Path) -> Lock:
 
 
 def write_lock(path: Path, lock: Lock) -> None:
-    path.write_text(dump_lock(lock), encoding="utf-8")
+    write_atomic(path, dump_lock(lock).encode("utf-8"))
 
 
 def parse_lock(text: str, path: Path) -> Lock:

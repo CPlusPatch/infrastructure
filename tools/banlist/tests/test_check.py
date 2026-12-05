@@ -243,3 +243,18 @@ def test_skips_lock_cross_checks_when_the_rules_are_invalid(data_dir: Path) -> N
     errors = messages(data_dir, "error")
 
     assert errors == ['rules.toml: error: rule "scanners": firewall-drop requires ports']
+
+
+def test_reports_asns_toml_problems_as_errors(data_dir: Path) -> None:
+    edit(data_dir, "asns.toml", '[abc]\nkind = "isp"\n\n[1]\nkind = "bank"\n')
+
+    errors = messages(data_dir, "error")
+
+    assert errors[0] == "asns.toml: error: [abc]: the key must be a positive AS number"
+    assert len(errors) == 2
+
+
+def test_accepts_a_valid_asns_toml(data_dir: Path) -> None:
+    edit(data_dir, "asns.toml", '[1]\nkind = "isp"\nname = "Example"\n')
+
+    assert check(data_dir) == []

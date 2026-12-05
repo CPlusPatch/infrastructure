@@ -198,3 +198,15 @@ def test_writes_asns_in_numeric_order() -> None:
     output = dump_lock(parse_lock(json.dumps(data), LOCK_PATH))
 
     assert output.index('"999"') < output.index('"1000"')
+
+
+def test_writing_leaves_no_temp_files_and_replaces_the_old_content(tmp_path: Path) -> None:
+    target = tmp_path / "banlist.lock.json"
+    target.write_text("old", encoding="utf-8")
+    lock = read_lock(Path(__file__).parent / "fixtures" / "ok" / "banlist.lock.json")
+
+    write_lock(target, lock)
+
+    assert [path.name for path in tmp_path.iterdir()] == ["banlist.lock.json"]
+    assert read_lock(target) == lock
+    assert target.stat().st_mode & 0o777 == 0o644
