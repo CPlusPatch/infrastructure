@@ -58,7 +58,7 @@ One entry per line. A line starting with `#` is a comment, and so is ` # ...` at
 | Match | Entry |
 |-------|-------|
 | `ips` | An address or CIDR range, IPv4 or IPv6 |
-| `paths` | A path starting with `/` or `*`. `*` matches any characters, and the pattern must match the whole path |
+| `paths` | A path starting with `/` or `*`. `*` matches any characters, and the pattern must match the whole path, ignoring case |
 | `agents` | A case-insensitive substring of the `User-Agent` header |
 | `ips.asns` | An AS number, like `17621` or `AS17621` |
 

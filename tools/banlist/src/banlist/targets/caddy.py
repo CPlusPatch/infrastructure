@@ -27,7 +27,7 @@ def _conditions(item: Selected) -> list[str]:
 
     if match.paths:
         paths = "|".join(glob_regex(entry.value) for entry in match.paths.entries)
-        conditions.append(f"path_regexp `^(?:{paths})$`")
+        conditions.append(f"path_regexp `(?i)^(?:{paths})$`")
 
     if match.agents:
         agents = "|".join(re.escape(entry.value) for entry in match.agents.entries)

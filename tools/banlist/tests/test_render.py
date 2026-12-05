@@ -371,6 +371,11 @@ def test_caddy_renders_an_allow_rule_as_a_plain_matcher(data_dir: Path) -> None:
     assert "robots" not in content
 
 
+def test_paths_match_case_insensitively(data_dir: Path) -> None:
+    assert "path_regexp `(?i)^(?:" in rendered("caddy", data_dir)["banlist.caddy"]
+    assert "path -m reg -i -f /out/paths.paths" in rendered("haproxy", data_dir)["frontend.cfg"]
+
+
 @pytest.mark.parametrize("target", ["nftables", "haproxy", "haproxy-nix"])
 def test_reports_a_rule_without_an_action(data_dir: Path, target: str) -> None:
     replace_in_rules(data_dir, 'name = "paths"\naction = "silent-drop"\n', 'name = "paths"\n')

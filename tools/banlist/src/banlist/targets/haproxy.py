@@ -77,7 +77,7 @@ def _acls(item: Selected, options: Options, acls: list[str]) -> list[str]:
         conditions.append(f"!{name}" if negate else name)
 
     if match.paths:
-        add("path", f"path -m reg -f {options.out}/{rule.name}.paths")
+        add("path", f"path -m reg -i -f {options.out}/{rule.name}.paths")
 
     if match.agents:
         add("agent", f"req.fhdr(User-Agent) -m sub -i -f {options.out}/{rule.name}.agents")

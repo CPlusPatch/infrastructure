@@ -4,7 +4,7 @@
 	client_ip 2001:db8::/32
 }
 @banlist-paths {
-	path_regexp `^(?:/wp\-login\.php|.*/\.env)$`
+	path_regexp `(?i)^(?:/wp\-login\.php|.*/\.env)$`
 }
 @banlist-agents {
 	header_regexp User-Agent `(?i)(?:BadBot)`

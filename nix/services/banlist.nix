@@ -48,7 +48,7 @@
     acls =
       lib.optional (match ? paths) {
         name = "${id}_path";
-        line = "path -m reg -f ${rendered}/${rule.name}.paths";
+        line = "path -m reg -i -f ${rendered}/${rule.name}.paths";
       }
       ++ lib.optional (match ? agents) {
         name = "${id}_agent";
