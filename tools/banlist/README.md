@@ -69,7 +69,7 @@ Each `[[rule]]` has these keys:
 | Key | Value |
 |-----|-------|
 | `name` | Unique, matching `[a-z][a-z0-9-]*`. Names the generated sets, ACLs, backends and matchers |
-| `action` | `firewall-drop`, `silent-drop` or `not-found` |
+| `action` | `firewall-drop`, `silent-drop`, `not-found` or `allow` |
 | `enabled` | `false` leaves the rule out of every target and out of `asn` coverage. Its files, ASes and imports are still checked and locked. Defaults to `true` |
 | `ports` | Ports to drop on. Required with `firewall-drop` and only allowed there |
 | `match` | What a request must match. Every part given must hold |
@@ -85,6 +85,7 @@ The actions:
 | `firewall-drop` | Packets from the addresses are dropped on the given ports |
 | `silent-drop` | The connection is closed without an answer, and the request isn't logged |
 | `not-found` | An empty 404 |
+| `allow` | Traffic the rule matches skips every block rule, wherever the rule sits. `ports`, `fallback` and `robots` aren't allowed with it |
 | `abort` (fallback only) | The connection is closed without an answer, and the request is logged |
 
 `match` takes any of these:
@@ -141,14 +142,16 @@ A tag ends with the cloud service and region when the range is published by a cl
 
 | Target | Handles | Skips |
 |--------|---------|-------|
-| `nftables` | `firewall-drop` on `ips` | `silent-drop`, `not-found` |
-| `haproxy` | `silent-drop` and `not-found` on any match | `firewall-drop` |
+| `nftables` | `firewall-drop` on `ips`, and `allow` (only its `ips`) | `silent-drop`, `not-found` |
+| `haproxy` | `silent-drop`, `not-found` and `allow` on any match | `firewall-drop` |
 | `haproxy-nix` | Same as `haproxy` | `firewall-drop` |
-| `caddy` | `silent-drop`, `not-found` and `abort` on any match | Nothing |
+| `caddy` | `silent-drop`, `not-found`, `abort` and `allow` on any match | Nothing |
 
 ### nftables
 
 Writes `banlist.nft` with the table `inet banlist`, which replaces itself when loaded. It drops TCP and UDP to the rule's ports on `--interface`, before filter chains at priority 0. Each rule gets a set and a counter per family, named `dropped_<rule>_ipv4` and `dropped_<rule>_ipv6`, with `-` in the rule name turned into `_`.
+
+An `allow` rule accepts its `ips` in the same table, before any drop, and counts them in `allowed_<rule>_<family>`. An allow rule with other matches still accepts every listed address. An accept only ends the banlist chain, so other tables can still filter the packet.
 
 ```sh
 nft -f out/banlist.nft
@@ -156,7 +159,7 @@ nft -f out/banlist.nft
 
 ### haproxy
 
-Writes pattern files, `frontend.cfg` with the ACLs and `use_backend` lines, `backends.cfg` with one `banlist-<rule>` backend per rule, and `robots.txt`. The config refers to the other files by their absolute path under `--out`, so render to where HAProxy will read them. Load `frontend.cfg` inside your frontend and `backends.cfg` at the top level, for example by pasting them in or with your config tooling.
+Writes pattern files, `frontend.cfg` with the ACLs and `use_backend` lines, `backends.cfg` with one `banlist-<rule>` backend per rule, and `robots.txt`. An `allow` rule becomes an `http-request set-var(txn.banlist_allow)` line, and every `use_backend` line, `robots` ones included, is skipped when the variable is set. The config refers to the other files by their absolute path under `--out`, so render to where HAProxy will read them. Load `frontend.cfg` inside your frontend and `backends.cfg` at the top level, for example by pasting them in or with your config tooling.
 
 ### haproxy-nix
 

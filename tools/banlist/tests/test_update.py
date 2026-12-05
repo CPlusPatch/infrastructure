@@ -85,7 +85,10 @@ def test_fills_the_asns_with_every_route_of_the_referenced_ases(
     (data_dir / "banlist.lock.json").unlink()
     rules = data_dir / "rules.toml"
     rules.write_text(
-        rules.read_text(encoding="utf-8").replace("asns = [15169]", "asns = [15169, 64496]"),
+        rules.read_text(encoding="utf-8").replace(
+            'file = "googlebot-ips.txt", asns = [15169]',
+            'file = "googlebot-ips.txt", asns = [15169, 64496]',
+        ),
         encoding="utf-8",
     )
 
@@ -145,7 +148,7 @@ def test_drops_the_asns_and_imports_no_rule_uses(
     data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     rules = data_dir / "rules.toml"
-    text = rules.read_text(encoding="utf-8")
+    text = rules.read_text(encoding="utf-8").replace("match.ips = { asns = [15169] }\n", "")
     rules.write_text(
         text.replace(', asns = [15169], import = ["googlebot"]', "").split("[import.googlebot]")[0],
         encoding="utf-8",
@@ -196,7 +199,10 @@ def test_an_as_without_routes_is_an_error_and_leaves_the_lock(
 ) -> None:
     rules = data_dir / "rules.toml"
     rules.write_text(
-        rules.read_text(encoding="utf-8").replace("asns = [15169]", "asns = [15169, 65001]"),
+        rules.read_text(encoding="utf-8").replace(
+            'file = "googlebot-ips.txt", asns = [15169]',
+            'file = "googlebot-ips.txt", asns = [15169, 65001]',
+        ),
         encoding="utf-8",
     )
     before = (data_dir / "banlist.lock.json").read_bytes()

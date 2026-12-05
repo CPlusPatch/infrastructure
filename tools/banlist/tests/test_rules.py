@@ -38,6 +38,7 @@ def test_loads_the_valid_fixture(data_dir: Path) -> None:
         "paths",
         "agents",
         "googlebot",
+        "friends",
         "cf-workers",
     ]
     assert [import_.name for import_ in ruleset.imports] == ["googlebot"]
@@ -53,6 +54,25 @@ def test_keeps_rule_fields(data_dir: Path) -> None:
     assert rules["googlebot"].match.ips.asns == (15169,)
     assert rules["googlebot"].match.ips.imports == ("googlebot",)
     assert rules["cf-workers"].unless_headers[0].value == "discordapp.net"
+    assert rules["friends"].action == "allow"
+
+
+def test_rejects_robots_with_allow(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "friends"\n', 'name = "friends"\nrobots = true\n')
+
+    problems = problems_of(data_dir)
+
+    assert problems == [
+        f'{data_dir / "rules.toml"}: rule "friends": robots is not allowed with allow'
+    ]
+
+
+def test_rejects_ports_with_allow(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "friends"\n', 'name = "friends"\nports = [80]\n')
+
+    assert problems_of(data_dir) == [
+        f'{data_dir / "rules.toml"}: rule "friends": ports is only allowed with firewall-drop'
+    ]
 
 
 def test_keeps_source_file_and_line_of_each_entry(data_dir: Path) -> None:

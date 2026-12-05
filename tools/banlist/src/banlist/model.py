@@ -7,7 +7,7 @@ from typing import Literal, TypeIs, get_args
 
 type Network = IPv4Network | IPv6Network
 
-Action = Literal["firewall-drop", "silent-drop", "not-found"]
+Action = Literal["firewall-drop", "silent-drop", "not-found", "allow"]
 Fallback = Literal["abort", "silent-drop", "not-found"]
 Kind = Literal[
     "cloud",

@@ -222,7 +222,11 @@ def test_does_not_warn_about_ranges_removed_from_the_lock_and_files(data_dir: Pa
 
 
 def test_reports_a_rule_asn_missing_from_the_lock(data_dir: Path) -> None:
-    replace_in_rules(data_dir, "asns = [15169]", "asns = [15169, 64496]")
+    replace_in_rules(
+        data_dir,
+        'file = "googlebot-ips.txt", asns = [15169]',
+        'file = "googlebot-ips.txt", asns = [15169, 64496]',
+    )
 
     errors = messages(data_dir, "error")
 
@@ -250,6 +254,7 @@ def test_reports_a_rule_import_missing_from_the_lock(data_dir: Path) -> None:
 
 def test_warns_about_lock_asns_and_imports_no_rule_uses(data_dir: Path) -> None:
     replace_in_rules(data_dir, ', asns = [15169], import = ["googlebot"]', "")
+    replace_in_rules(data_dir, "match.ips = { asns = [15169] }\n", "")
 
     warnings = messages(data_dir, "warning")
 

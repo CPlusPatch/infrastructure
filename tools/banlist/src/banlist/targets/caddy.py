@@ -16,11 +16,15 @@ def render(selected: list[Selected], _options: Options) -> dict[str, str]:
     matchers: list[str] = []
     robots: list[str] = []
     actions: list[str] = []
+    exempt = [_not_block(_conditions(item)) for item in selected if item.action == "allow"]
 
     for item in selected:
+        if item.action == "allow":
+            continue
+
         rule = item.rule
         name = f"@banlist-{rule.name}"
-        conditions = _conditions(item)
+        conditions = [*_conditions(item), *exempt]
         matchers.append(_matcher(name, conditions))
 
         if rule.robots:
@@ -40,6 +44,10 @@ def render(selected: list[Selected], _options: Options) -> dict[str, str]:
 
 def _matcher(name: str, conditions: list[str]) -> str:
     return f"{name} {{\n" + "".join(f"\t{condition}\n" for condition in conditions) + "}\n"
+
+
+def _not_block(conditions: list[str]) -> str:
+    return "not {\n" + "".join(f"\t\t{condition}\n" for condition in conditions) + "\t}"
 
 
 def _conditions(item: Selected) -> list[str]:
@@ -132,7 +140,9 @@ def check(selected: list[Selected], _options: Options) -> list[str]:
 CADDY = Target(
     name="caddy",
     supported=frozenset(
-        (kind, action) for kind in MATCH_KINDS for action in ("silent-drop", "not-found", "abort")
+        (kind, action)
+        for kind in MATCH_KINDS
+        for action in ("silent-drop", "not-found", "abort", "allow")
     ),
     skipped=frozenset(),
     render=render,

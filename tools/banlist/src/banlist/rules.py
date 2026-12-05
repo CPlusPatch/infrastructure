@@ -228,6 +228,8 @@ class _Loader:
 
         if not isinstance(robots, bool):
             self._error(where, "robots must be true or false")
+        elif robots and action == "allow":
+            self._error(where, "robots is not allowed with allow")
 
         enabled = fields.get("enabled", True)
 
@@ -257,7 +259,7 @@ class _Loader:
         if isinstance(value, str) and is_action(value):
             return value
 
-        self._error(where, 'action must be "firewall-drop", "silent-drop" or "not-found"')
+        self._error(where, 'action must be "firewall-drop", "silent-drop", "not-found" or "allow"')
 
         return None
 

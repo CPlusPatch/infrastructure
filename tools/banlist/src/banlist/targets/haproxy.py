@@ -18,16 +18,25 @@ def render(selected: list[Selected], options: Options) -> dict[str, str]:
     robots: list[str] = []
     backends: list[str] = []
     uses: list[str] = []
+    allows: list[str] = []
+    guard = " !{ var(txn.banlist_allow) -m bool }" if _has_allow(selected) else ""
 
     for item in selected:
         rule = item.rule
         conditions = _acls(item, options, acls)
-        uses.append(f"use_backend banlist-{rule.name} if {' '.join(conditions)}")
+
+        if item.action == "allow":
+            allows.append(
+                f"http-request set-var(txn.banlist_allow) bool(true) if {' '.join(conditions)}"
+            )
+            continue
+
+        uses.append(f"use_backend banlist-{rule.name} if {' '.join(conditions)}{guard}")
         backends.append(_backend(f"banlist-{rule.name}", _ACTION_LINES[item.action]))
 
         if rule.robots:
             robots.append(
-                f"use_backend banlist-robots if banlist_robots_txt {' '.join(conditions)}"
+                f"use_backend banlist-robots if banlist_robots_txt {' '.join(conditions)}{guard}"
             )
 
     if robots:
@@ -42,10 +51,16 @@ def render(selected: list[Selected], options: Options) -> dict[str, str]:
         )
         files["robots.txt"] = _ROBOTS_TXT
 
-    files["frontend.cfg"] = _HEADER + "".join(f"{line}\n" for line in [*acls, *robots, *uses])
+    files["frontend.cfg"] = _HEADER + "".join(
+        f"{line}\n" for line in [*acls, *allows, *robots, *uses]
+    )
     files["backends.cfg"] = _HEADER + "\n".join(backends)
 
     return files
+
+
+def _has_allow(selected: list[Selected]) -> bool:
+    return any(item.action == "allow" for item in selected)
 
 
 def _acls(item: Selected, options: Options, acls: list[str]) -> list[str]:
@@ -88,6 +103,7 @@ _ACTION_LINES = {
     "not-found": ["http-request return status 404"],
     "silent-drop": ["http-request set-log-level silent", "http-request silent-drop"],
     "firewall-drop": [],
+    "allow": [],
 }
 
 
@@ -119,7 +135,7 @@ def check(selected: list[Selected], options: Options) -> list[str]:
 HAPROXY = Target(
     name="haproxy",
     supported=frozenset(
-        (kind, action) for kind in MATCH_KINDS for action in ("silent-drop", "not-found")
+        (kind, action) for kind in MATCH_KINDS for action in ("silent-drop", "not-found", "allow")
     ),
     skipped=frozenset({"firewall-drop"}),
     render=render,

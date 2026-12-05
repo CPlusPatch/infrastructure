@@ -2,15 +2,31 @@
 @banlist-scanners {
 	client_ip 1.2.3.0/24
 	client_ip 2001:db8::/32
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 }
 @banlist-paths {
 	path_regexp `^(?:/wp\-login\.php|.*/\.env)$`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 }
 @banlist-agents {
 	header_regexp User-Agent `(?i)(?:BadBot)`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 }
 @banlist-agents_robots {
 	header_regexp User-Agent `(?i)(?:BadBot)`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 	path /robots.txt
 }
 @banlist-googlebot {
@@ -18,17 +34,29 @@
 	client_ip 66.249.66.0/27
 	client_ip 203.0.113.7/32
 	header_regexp User-Agent `(?i)(?:Googlebot)`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 }
 @banlist-googlebot_robots {
 	client_ip 66.249.64.0/27
 	client_ip 66.249.66.0/27
 	client_ip 203.0.113.7/32
 	header_regexp User-Agent `(?i)(?:Googlebot)`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 	path /robots.txt
 }
 @banlist-cf-workers {
 	header Cf-Worker *
 	not header_regexp Cf-Worker `^(?i)discordapp\.net$`
+	not {
+		client_ip 66.249.64.0/27
+		header_regexp User-Agent `(?i)(?:FriendBot)`
+	}
 }
 route {
 	respond @banlist-agents_robots "User-agent: *

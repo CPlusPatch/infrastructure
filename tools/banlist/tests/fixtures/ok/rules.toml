@@ -24,6 +24,12 @@ match.agents = { file = "googlebot-agents.txt" }
 match.ips = { file = "googlebot-ips.txt", asns = [15169], import = ["googlebot"] }
 
 [[rule]]
+name = "friends"
+action = "allow"
+match.agents = { file = "friends-agents.txt" }
+match.ips = { asns = [15169] }
+
+[[rule]]
 name = "cf-workers"
 action = "not-found"
 match.headers = [{ name = "Cf-Worker", value = "*" }]

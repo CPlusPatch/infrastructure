@@ -21,7 +21,10 @@ from banlist.sources.load import load_sources
 def run(directory: Path, asn: int, fetch: Fetch = cached_fetch) -> int:
     def action() -> int:
         loaded = load_rules(directory)
-        ruleset = Ruleset(tuple(rule for rule in loaded.rules if rule.enabled), loaded.imports)
+        ruleset = Ruleset(
+            tuple(rule for rule in loaded.rules if rule.enabled and rule.action != "allow"),
+            loaded.imports,
+        )
         lock = read_lock(directory / LOCK_FILE)
         curated = load_asns(directory)
         sources = load_sources(fetch)

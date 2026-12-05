@@ -83,6 +83,7 @@ def test_nftables_prints_hosts_as_slash_32(data_dir: Path) -> None:
 
 def test_nftables_without_rules_has_an_empty_chain(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "scanners"', 'name = "scanners"\ntargets = ["haproxy-nix"]')
+    replace_in_rules(data_dir, 'name = "friends"', 'name = "friends"\nenabled = false')
     replace_in_rules(data_dir, 'action = "firewall-drop"', 'action = "silent-drop"')
     replace_in_rules(data_dir, 'ports = [80, 443]\nfallback = "abort"\n', "")
 
@@ -109,6 +110,40 @@ def test_caddy_skips_a_disabled_rule(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "paths"', 'name = "paths"\nenabled = false')
 
     assert "banlist-paths" not in rendered("caddy", data_dir)["banlist.caddy"]
+
+
+def test_haproxy_without_allow_rules_has_no_allow_variable(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "friends"', 'name = "friends"\nenabled = false')
+
+    files = rendered("haproxy", data_dir)
+
+    assert "banlist_allow" not in files["frontend.cfg"]
+    assert "friends" not in files["frontend.cfg"]
+
+
+@pytest.mark.parametrize(
+    ("target", "file"),
+    [("nftables", "banlist.nft"), ("caddy", "banlist.caddy"), ("haproxy", "frontend.cfg")],
+)
+def test_a_disabled_allow_rule_disappears(data_dir: Path, target: str, file: str) -> None:
+    replace_in_rules(data_dir, 'name = "friends"', 'name = "friends"\nenabled = false')
+
+    content = rendered(target, data_dir)[file]
+
+    assert "friends" not in content
+    assert "FriendBot" not in content
+    assert "banlist_allow" not in content
+    assert "not {" not in content
+
+
+def test_nftables_accepts_come_before_drops(data_dir: Path) -> None:
+    lines = rendered("nftables", data_dir)["banlist.nft"].splitlines()
+
+    verdicts = [line for line in lines if line.endswith((" accept", " drop"))]
+    assert verdicts[0].endswith(" accept")
+    assert [line.rsplit(" ", 1)[1] for line in verdicts] == sorted(
+        (line.rsplit(" ", 1)[1] for line in verdicts), key=lambda word: word != "accept"
+    )
 
 
 def test_haproxy_nix_skips_firewall_drop(data_dir: Path) -> None:
@@ -192,7 +227,9 @@ def test_reports_a_missing_asn_in_the_lock_file(data_dir: Path) -> None:
 
     assert problems_of("haproxy-nix", data_dir) == [
         'banlist.lock.json: error: rule "googlebot": AS15169 is missing from the lock file, '
-        "run `banlist update`"
+        "run `banlist update`",
+        'banlist.lock.json: error: rule "friends": AS15169 is missing from the lock file, '
+        "run `banlist update`",
     ]
 
 
@@ -206,6 +243,7 @@ def test_reports_a_missing_import_in_the_lock_file(data_dir: Path) -> None:
 
 
 def test_ignores_the_lock_entries_of_unselected_rules(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "friends"', 'name = "friends"\nenabled = false')
     edit_lock(data_dir, "asns", "15169")
 
     assert "scanners_ipv4" in rendered("nftables", data_dir)["banlist.nft"]
@@ -295,6 +333,7 @@ def test_haproxy_negates_the_unless_acls(data_dir: Path) -> None:
 
     line = (
         "use_backend banlist-cf-workers if banlist_cf_workers_header_1 !banlist_cf_workers_unless_1"
+        " !{ var(txn.banlist_allow) -m bool }"
     )
     assert f"{line}\n" in files["frontend.cfg"]
 

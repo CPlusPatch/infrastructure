@@ -99,6 +99,22 @@ def test_ignores_disabled_rules(
     assert out[-1].endswith("; not banned by any rule")
 
 
+def test_an_allow_rule_does_not_ban_an_as(
+    data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rules = data_dir / "rules.toml"
+    rules.write_text(
+        rules.read_text(encoding="utf-8").replace(
+            "match.ips = { asns = [15169] }", "match.ips = { asns = [64500] }"
+        ),
+        encoding="utf-8",
+    )
+
+    run(data_dir, 64500, fetch)
+
+    assert lines(capsys)[-1].endswith("; not banned by any rule")
+
+
 def test_the_curated_name_wins(
     data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
 ) -> None:

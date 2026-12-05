@@ -42,7 +42,7 @@ def _lines(values: Iterable[str]) -> str:
 HAPROXY_NIX = Target(
     name="haproxy-nix",
     supported=frozenset(
-        (kind, action) for kind in MATCH_KINDS for action in ("silent-drop", "not-found")
+        (kind, action) for kind in MATCH_KINDS for action in ("silent-drop", "not-found", "allow")
     ),
     skipped=frozenset({"firewall-drop"}),
     render=pattern_files,
