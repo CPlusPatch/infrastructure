@@ -33,7 +33,7 @@
     "*/tinymce/*"
   ];
 
-  userAgents = "(?i)(AI2Bot|OAI-SearchBot|ChatGPT|GPTBot|openai|allenai|Bytespider|bytedance|Meta-External|Applebot|CCBot|Diffbot|Amazon|Google-Extended|Facebook|Twitter|anthropic-ai|Claude|cohere-|FriendlyCrawler|DuckAssistBot|Crawlspace|iaskspider|ICC-Crawler|PetalBot|Scrapy|Semrush|Sidetrade|Webzio|Google-CloudVertexBot|peer39_|dataforseo|omgili|GoogleAgent|NovaAct|devin|bigsur|gemini-deep|LinerBot|Mistral|Perplexity|cotoyogi|datenbank|netestate|PanguBot|AddSearchBot|YouBot|cludo|seranking|Censys|ahrefs|babbar|alibaba|Not_A|zhanzhang|scrapy|tiktok|dotbot|lyrenth|CragCrawler|Andibot|opencode|Scrapy|YandexAdditionalBot|LinkupBot|LinerBot|img2dataset|Gemini-Deep-Research|FriendlyCrawler|EchoboxBot|DeepSeekBot|AzureAI|AgentTimes|YepBot)";
+  userAgents = "(?i)(AI2Bot|OAI-SearchBot|ChatGPT|GPTBot|openai|allenai|Bytespider|bytedance|Meta-External|Applebot|CCBot|Diffbot|Amazon|Google-Extended|Facebook|Twitter|anthropic-ai|Claude|cohere-|FriendlyCrawler|DuckAssistBot|Crawlspace|iaskspider|ICC-Crawler|PetalBot|Scrapy|Semrush|Sidetrade|Webzio|Google-CloudVertexBot|peer39_|dataforseo|omgili|GoogleAgent|NovaAct|devin|bigsur|gemini-deep|LinerBot|Mistral|Perplexity|cotoyogi|datenbank|netestate|PanguBot|AddSearchBot|YouBot|cludo|seranking|Censys|ahrefs|babbar|alibaba|Not_A|zhanzhang|scrapy|tiktok|dotbot|lyrenth|CragCrawler|Andibot|opencode|Scrapy|YandexAdditionalBot|LinkupBot|LinerBot|img2dataset|Gemini-Deep-Research|FriendlyCrawler|EchoboxBot|DeepSeekBot|AzureAI|AgentTimes|YepBot|Baiduspider|ElevenlabsCrawler|Reflectionbot|KeenableBot|MJ12bot|WeathervaneIntelResearchBot|domaincrawler|WardyneBot)";
 
   headers = {
     include = [
