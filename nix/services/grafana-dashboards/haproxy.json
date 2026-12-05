@@ -908,7 +908,7 @@
 			"id": 14,
 			"type": "table",
 			"title": "Backend summary",
-			"description": "Rates over the last 5 minutes. Response time is HAProxy's average over the last 1024 requests",
+			"description": "Rates over the last 5 minutes. Response time is HAProxy's average over the last 1024 requests. Synapse has none: its long-polling /sync holds requests open",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "eegmzxgejop34d"
@@ -967,7 +967,7 @@
 						"type": "prometheus",
 						"uid": "eegmzxgejop34d"
 					},
-					"expr": "max by (proxy) (haproxy_backend_response_time_average_seconds{proxy=~\"$backend\"})",
+					"expr": "max by (proxy) (haproxy_backend_response_time_average_seconds{proxy=~\"$backend\",proxy!=\"synapse\"})",
 					"legendFormat": "",
 					"refId": "E",
 					"instant": true,
