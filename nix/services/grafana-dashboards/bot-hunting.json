@@ -44,6 +44,16 @@
 					"text": "",
 					"value": ""
 				}
+			},
+			{
+				"name": "exclude",
+				"label": "Exclude addresses (CIDR, comma-separated)",
+				"type": "textbox",
+				"query": "2a01:4f8:1c17:738a::1/128",
+				"current": {
+					"text": "2a01:4f8:1c17:738a::1/128",
+					"value": "2a01:4f8:1c17:738a::1/128"
+				}
 			}
 		]
 	},
@@ -105,7 +115,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT count() FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"rawSql": "SELECT count() FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
 					"refId": "A"
 				}
 			],
@@ -156,7 +166,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT uniq(ip) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"rawSql": "SELECT uniq(ip) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
 					"refId": "A"
 				}
 			],
@@ -207,7 +217,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT uniq(asn) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"rawSql": "SELECT uniq(asn) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
 					"refId": "A"
 				}
 			],
@@ -258,7 +268,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT countIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)')) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
+					"rawSql": "SELECT countIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)')) FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}')",
 					"refId": "A"
 				}
 			],
@@ -322,7 +332,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(ip) AS Clients, round(count() / uniq(ip)) AS `Per client`, uniq(user_agent) AS `User agents`, countIf(user_agent LIKE 'Mozilla/%') / count() AS `Browser share`, countIf(status = 404) / count() AS `404 share` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn, as_name, country ORDER BY Requests DESC LIMIT 50",
+					"rawSql": "SELECT asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(ip) AS Clients, round(count() / uniq(ip)) AS `Per client`, uniq(user_agent) AS `User agents`, countIf(user_agent LIKE 'Mozilla/%') / count() AS `Browser share`, countIf(status = 404) / count() AS `404 share` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn, as_name, country ORDER BY Requests DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -496,7 +506,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, uniq(asn) AS Networks, topK(1)(as_name)[1] AS `Main network`, countIf(status >= 400) / count() AS `Error share`, max(time) AS `Last seen` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, uniq(asn) AS Networks, topK(1)(as_name)[1] AS `Main network`, countIf(status >= 400) / count() AS `Error share`, max(time) AS `Last seen` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -611,7 +621,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT toString(ip) AS Address, asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(path) AS Paths, uniq(host) AS Domains, countIf(status = 404) AS `404s`, topK(1)(user_agent)[1] AS `Main user agent` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY ip, asn, as_name, country ORDER BY Requests DESC LIMIT 50",
+					"rawSql": "SELECT toString(ip) AS Address, asn AS AS, as_name AS Network, if(length(country) = 2, concat(char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 1, 1)) - 65), char(0xF0, 0x9F, 0x87, 0xA6 + ascii(substring(country, 2, 1)) - 65), ' ', country), country) AS Country, count() AS Requests, uniq(path) AS Paths, uniq(host) AS Domains, countIf(status = 404) AS `404s`, topK(1)(user_agent)[1] AS `Main user agent` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY ip, asn, as_name, country ORDER BY Requests DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -743,7 +753,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(ip) AS Clients, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)') GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -808,7 +818,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(host) AS Domains, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND path = '/robots.txt' GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
+					"rawSql": "SELECT user_agent AS `User agent`, count() AS Requests, uniq(host) AS Domains, topK(1)(as_name)[1] AS `Main network` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND path = '/robots.txt' GROUP BY user_agent ORDER BY Requests DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -873,7 +883,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT toString(ip) AS Address, as_name AS Network, uniq(path) AS `404 paths`, count() AS `404s`, arrayStringConcat(topK(5)(path), ' ') AS `Common paths` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY ip, as_name HAVING `404 paths` >= 10 ORDER BY `404 paths` DESC LIMIT 50",
+					"rawSql": "SELECT toString(ip) AS Address, as_name AS Network, uniq(path) AS `404 paths`, count() AS `404s`, arrayStringConcat(topK(5)(path), ' ') AS `Common paths` FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY ip, as_name HAVING `404 paths` >= 10 ORDER BY `404 paths` DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -959,7 +969,7 @@
 					"editorType": "sql",
 					"format": 1,
 					"queryType": "table",
-					"rawSql": "SELECT path AS Path, count() AS Requests, uniq(ip) AS Clients, uniq(host) AS Domains FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY path HAVING Clients >= 3 ORDER BY Clients DESC LIMIT 50",
+					"rawSql": "SELECT path AS Path, count() AS Requests, uniq(ip) AS Clients, uniq(host) AS Domains FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND status = 404 GROUP BY path HAVING Clients >= 3 ORDER BY Clients DESC LIMIT 50",
 					"refId": "A"
 				}
 			],
@@ -1028,7 +1038,7 @@
 					"editorType": "sql",
 					"format": 0,
 					"queryType": "timeseries",
-					"rawSql": "SELECT $__timeInterval(time) AS t, as_name, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND asn IN (SELECT asn FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn ORDER BY count() DESC LIMIT 10) GROUP BY t, as_name ORDER BY t",
+					"rawSql": "SELECT $__timeInterval(time) AS t, as_name, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') AND asn IN (SELECT asn FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY asn ORDER BY count() DESC LIMIT 10) GROUP BY t, as_name ORDER BY t",
 					"refId": "A"
 				}
 			],
@@ -1088,7 +1098,7 @@
 					"editorType": "sql",
 					"format": 0,
 					"queryType": "timeseries",
-					"rawSql": "SELECT $__timeInterval(time) AS t, multiIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)'), 'Bot', user_agent LIKE 'Mozilla/%', 'Browser', 'Other') AS kind, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY t, kind ORDER BY t",
+					"rawSql": "SELECT $__timeInterval(time) AS t, multiIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)'), 'Bot', user_agent LIKE 'Mozilla/%', 'Browser', 'Other') AS kind, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY t, kind ORDER BY t",
 					"refId": "A"
 				}
 			],
