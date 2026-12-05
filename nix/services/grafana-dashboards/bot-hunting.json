@@ -1084,7 +1084,7 @@
 			"id": 17,
 			"type": "timeseries",
 			"title": "Browsers, bots and others",
-			"description": "Browser: a Mozilla/ user agent. Bot: names a bot or a script library. Other: anything else, including empty",
+			"description": "Bot: names a bot or a script library. Federation: Matrix and fediverse server software. Browser: any other Mozilla/ user agent. Other: anything else, including empty",
 			"datasource": {
 				"type": "grafana-clickhouse-datasource",
 				"uid": "clickhouse"
@@ -1098,7 +1098,7 @@
 					"editorType": "sql",
 					"format": 0,
 					"queryType": "timeseries",
-					"rawSql": "SELECT $__timeInterval(time) AS t, multiIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)'), 'Bot', user_agent LIKE 'Mozilla/%', 'Browser', 'Other') AS kind, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY t, kind ORDER BY t",
+					"rawSql": "SELECT $__timeInterval(time) AS t, multiIf(match(user_agent, '(?i)(bot|crawl|spider|fetch|scrape|slurp|python|curl|wget|go-http|java/|okhttp|headless|httpclient|axios|node-fetch|libwww|aiohttp)'), 'Bot', match(user_agent, '(?i)(synapse/|mastodon|misskey|sharkey|akkoma|pleroma|iceshrimp|pixelfed|takahe|lemmy|gotosocial|friendica|catstodon|cherrypick|wafrn|smithereen|loops/|bskyappview|mbin|peertube|hubzilla|firefish|snac/|http\\.rb)'), 'Federation', user_agent LIKE 'Mozilla/%', 'Browser', 'Other') AS kind, count() AS requests FROM haproxy.requests WHERE $__timeFilter(time) AND host IN (${host:singlequote}) AND backend NOT LIKE 'banlist-%' AND NOT arrayExists(r -> isIPAddressInRange(toString(ip), r), arrayFilter(r -> r != '', splitByChar(',', replaceAll('${exclude}', ' ', '')))) AND (user_agent ILIKE '%${search}%' OR as_name ILIKE '%${search}%' OR toString(asn) = '${search}' OR toString(ip) = '${search}') GROUP BY t, kind ORDER BY t",
 					"refId": "A"
 				}
 			],
