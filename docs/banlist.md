@@ -37,6 +37,8 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 
 `banlist show DIR` prints every listed range with its tag from the lock. `banlist stats DIR` counts them by kind, country and AS (`--top N` limits the country and AS rows, 10 by default). Neither uses the network.
 
+`banlist collapse DIR` merges listed ranges that are adjacent or nested and have the same AS, owner, country and kind. It keeps the comment of the first merged line, deletes the other lines and updates the lock to match. Ranges that aren't routed never merge.
+
 `banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 
 `nft list table inet banlist` shows what's loaded.

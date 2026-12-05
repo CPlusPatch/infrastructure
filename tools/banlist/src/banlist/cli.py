@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from banlist.commands import check, render, show, stats, tag, update
+from banlist.commands import check, collapse, render, show, stats, tag, update
 from banlist.targets import TARGETS
 
 
@@ -55,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--top", type=_positive, default=10, metavar="N", help="rows to show for country and AS"
     )
 
+    collapse_parser = commands.add_parser(
+        "collapse", help="merge adjacent listed ranges with the same tag and update the lock file"
+    )
+    collapse_parser.add_argument("directory", type=Path, help="directory with rules.toml")
+
     return parser
 
 
@@ -75,5 +80,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "stats":
         return stats.run(args.directory, args.top)
+
+    if args.command == "collapse":
+        return collapse.run(args.directory)
 
     return check.run(args.directory)
