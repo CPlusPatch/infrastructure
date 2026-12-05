@@ -8,6 +8,7 @@ The data lives in `nix/services/banlist/`. `nix/services/banlist.nix` renders it
 |------|-------|
 | `rules.toml` | The rules: what each one matches and its action, and the published address lists they import |
 | `ips.txt`, `paths.txt`, `agents.txt`, `googlebot-agents.txt` | The lists the rules point to |
+| `banned-asns.txt` | The ASes the `addresses` rule bans whole, with each one's owner, country, kind and route count as a comment |
 | `asns.toml` | The kind of the ASNs that ip2asn and PeeringDB get wrong, and a name where the registry gives a handle |
 | `banlist.lock.json` | Each range's AS, owner, country, kind and cloud service, the ranges of each banned AS and the imported ranges, written by `banlist update` |
 

@@ -7,7 +7,7 @@
 name = "addresses"
 action = "firewall-drop"
 ports = [80, 443]
-match.ips = { file = "ips.txt", import = ["gptbot", "bingbot", "applebot", "ccbot"] }
+match.ips = { file = "ips.txt", asns = { file = "banned-asns.txt" }, import = ["gptbot", "bingbot", "applebot", "ccbot"] }
 
 [[rule]]
 name = "paths"

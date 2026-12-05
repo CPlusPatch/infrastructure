@@ -1,0 +1,42 @@
+# ASes banned by the addresses rule: AS, owner, country, kind, announced routes.
+# Every route of each was listed range by range when it was added here.
+
+AS1443 # CooperVision, Inc, US, unknown, 2 routes
+AS8068 # Microsoft Corporation, US, content, 48 routes
+AS12202 # FST Networks LTD, CA, unknown, 1 route
+AS13414 # Twitter Inc, US, company, 14 routes
+AS17621 # China Unicom Shanghai, CN, isp, 546 routes
+AS24069 # Winc Australia Pty Limited, AU, unknown, 1 route
+AS26950 # Lippert Components Manufacturing, Inc, US, unknown, 1 route
+AS28210 # GIGA MAIS FIBRA TELECOMUNICACOES S.A, BR, isp, 24 routes
+AS32934 # Facebook, Inc, US, company, 36 routes
+AS34380 # AMDOCS (ISRAEL) LTD, IL, unknown, 2 routes
+AS35995 # Twitter Inc, US, company, 4 routes
+AS38215 # Syuhei Uda, JP, non-profit, 3 routes
+AS39592 # Benjamin Ashton, GB, services, 1 route
+AS40521 # Bluefin Trading, LLC, US, unknown, 1 route
+AS48090 # TECHOFF SRV LIMITED, GB, hosting, 10 routes
+AS54115 # Facebook Inc, US, company, 3 routes
+AS63179 # Twitter Inc, US, company, 3 routes
+AS63194 # Crashlytics, Inc, US, company, 1 route
+AS63293 # Facebook, Inc, US, company, 82 routes
+AS63555 # Beijing Beilong Yunhai Network Data Technology Corporation, CN, hosting, 10 routes
+AS63593 # HeyTap PTE.LTD, CN, company, 5 routes
+AS132833 # CHINANET-ANHUI-WUHU-NEWIDC, CN, hosting, 3 routes
+AS136194 # CHINATELECOM-HUBEI-HUANGSHI-IDC, CN, hosting, 5 routes
+AS137539 # UNICOM-Harbin-IDC, CN, hosting, 2 routes
+AS138407 # The Internet Data Center of Guizhou Mobile Communication Company Limited, CN, hosting, 60 routes
+AS140707 # UNICOM Ningxia province network, CN, hosting, 5 routes
+AS141180 # HUAWEI INTERNATIONAL PTE. LTD, SG, unknown, 9 routes
+AS148969 # CHINANET-JIANGXI-LINKONG-IDC, CN, hosting, 7 routes
+AS149178 # CT-HEFEI-NANGANG-IDC, CN, hosting, 7 routes
+AS149659 # Chaldal Limited, BD, enterprise, 1 route
+AS153671 # Liasail Global Hongkong Limited, HK, hosting, 14 routes
+AS197945 # Interoko Ltd, UA, unknown, 1 route
+AS203513 # alibabacloud Alibaba Cloud (Singapore) Private Limited, SG, hosting, 1 route
+AS209366 # SEMrush CY LTD, CY, crawler, 4 routes
+AS211843 # Nanjing Tiankai Information Technology Co.Ltd, CN, non-profit, 5 routes
+AS328452 # DRC - Internet service provider association - DRC, CD, isp, 1 route
+AS400282 # UPX US LLC, US, content, 2 routes
+AS401075 # Skyspark Hosting LLC, US, hosting, 3 routes
+AS402151 # Infinite Portal LLC, US, unknown, 1 route
