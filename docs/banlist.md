@@ -39,6 +39,8 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 
 `banlist collapse DIR` merges listed ranges that are adjacent or nested and have the same AS, owner, country and kind. It keeps the comment of the first merged line, deletes the other lines and updates the lock to match. Ranges that aren't routed never merge.
 
+`banlist asn DIR AS17621` lists the routes of an AS and whether the lists cover each one. The covered ranges include the ranges of banned ASes and imports. The last line gives the share of addresses listed and the rules that ban the AS.
+
 `banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 
 `nft list table inet banlist` shows what's loaded.

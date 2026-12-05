@@ -1,10 +1,21 @@
 """Command line entry point."""
 
 import argparse
+import re
 from pathlib import Path
 
-from banlist.commands import check, collapse, render, show, stats, tag, update
+from banlist.commands import asn, check, collapse, render, show, stats, tag, update
 from banlist.targets import TARGETS
+
+
+def _asn(text: str) -> int:
+    found = re.fullmatch(r"(?:as)?(\d+)", text, re.IGNORECASE)
+
+    if not found:
+        msg = f'invalid AS number "{text}", expected 17621 or AS17621'
+        raise argparse.ArgumentTypeError(msg)
+
+    return int(found.group(1))
 
 
 def _positive(text: str) -> int:
@@ -60,6 +71,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     collapse_parser.add_argument("directory", type=Path, help="directory with rules.toml")
 
+    asn_parser = commands.add_parser(
+        "asn", help="show how much of an AS's routes are listed (uses the network)"
+    )
+    asn_parser.add_argument("directory", type=Path, help="directory with rules.toml")
+    asn_parser.add_argument("asn", type=_asn, help="AS number, like 17621 or AS17621")
+
     return parser
 
 
@@ -83,5 +100,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "collapse":
         return collapse.run(args.directory)
+
+    if args.command == "asn":
+        return asn.run(args.directory, args.asn)
 
     return check.run(args.directory)
