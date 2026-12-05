@@ -196,7 +196,17 @@ class _Loader:
         before = len(self.problems)
         self._reject_unknown(
             fields,
-            {"name", "action", "ports", "robots", "targets", "fallback", "match", "unless"},
+            {
+                "name",
+                "action",
+                "enabled",
+                "ports",
+                "robots",
+                "targets",
+                "fallback",
+                "match",
+                "unless",
+            },
             where,
         )
 
@@ -219,6 +229,11 @@ class _Loader:
         if not isinstance(robots, bool):
             self._error(where, "robots must be true or false")
 
+        enabled = fields.get("enabled", True)
+
+        if not isinstance(enabled, bool):
+            self._error(where, "enabled must be true or false")
+
         targets = self._targets(fields.get("targets"), where)
         match = self._match(fields.get("match"), import_names, where)
         unless_headers = self._unless(fields.get("unless"), where)
@@ -235,6 +250,7 @@ class _Loader:
             robots=bool(robots),
             targets=targets,
             fallback=fallback,
+            enabled=bool(enabled),
         )
 
     def _action(self, value: object, where: str) -> Action | None:

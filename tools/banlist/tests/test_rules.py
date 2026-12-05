@@ -141,6 +141,23 @@ def test_accepts_fallback_with_firewall_drop(data_dir: Path) -> None:
     assert rules[0].fallback == "silent-drop"
 
 
+def test_enabled_defaults_to_true(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\n', 'name = "paths"\nenabled = false\n')
+
+    rules = {rule.name: rule.enabled for rule in load_rules(data_dir).rules}
+
+    assert rules["paths"] is False
+    assert rules["agents"] is True
+
+
+def test_rejects_enabled_that_is_not_a_bool(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"\n', 'name = "paths"\nenabled = "no"\n')
+
+    problems = problems_of(data_dir)
+
+    assert problems == [f'{data_dir / "rules.toml"}: rule "paths": enabled must be true or false']
+
+
 def test_rejects_unknown_action(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'action = "not-found"', 'action = "explode"')
 

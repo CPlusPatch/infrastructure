@@ -259,6 +259,12 @@ def test_warns_about_lock_asns_and_imports_no_rule_uses(data_dir: Path) -> None:
     ]
 
 
+def test_a_disabled_rule_still_uses_its_asns_and_imports(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "googlebot"', 'name = "googlebot"\nenabled = false')
+
+    assert messages(data_dir, "warning") == []
+
+
 def test_formats_findings_without_a_line() -> None:
     finding = Problem(Path("lock.json"), None, "message", "warning")
 

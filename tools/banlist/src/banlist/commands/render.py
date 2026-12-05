@@ -99,7 +99,11 @@ def _select(
     """The action the target enforces for the rule, or None if it doesn't handle the rule."""
     listed = target.name in rule.targets
 
-    if (rule.targets and not listed) or (rule.action in target.skipped and not listed):
+    if (
+        not rule.enabled
+        or (rule.targets and not listed)
+        or (rule.action in target.skipped and not listed)
+    ):
         return None
 
     kinds = match_kinds(rule)

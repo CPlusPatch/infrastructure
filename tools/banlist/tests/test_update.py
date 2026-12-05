@@ -127,6 +127,20 @@ def test_collapses_and_sorts_the_import_ranges(data_dir: Path, fetch: Fetch) -> 
     assert ranges == (parse_network("66.249.66.0/26"), parse_network("2001:db8::/32"))
 
 
+def test_locks_the_asns_and_imports_of_a_disabled_rule(data_dir: Path, fetch: Fetch) -> None:
+    rules = data_dir / "rules.toml"
+    text = rules.read_text(encoding="utf-8")
+    rules.write_text(
+        text.replace('name = "googlebot"', 'name = "googlebot"\nenabled = false'), encoding="utf-8"
+    )
+
+    run(data_dir, fetch)
+
+    lock = read_lock(data_dir / "banlist.lock.json")
+    assert 15169 in lock.asns
+    assert "googlebot" in lock.imports
+
+
 def test_drops_the_asns_and_imports_no_rule_uses(
     data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -70,6 +70,7 @@ Each `[[rule]]` has these keys:
 |-----|-------|
 | `name` | Unique, matching `[a-z][a-z0-9-]*`. Names the generated sets, ACLs, backends and matchers |
 | `action` | `firewall-drop`, `silent-drop` or `not-found` |
+| `enabled` | `false` leaves the rule out of every target and out of `asn` coverage. Its files, ASes and imports are still checked and locked. Defaults to `true` |
 | `ports` | Ports to drop on. Required with `firewall-drop` and only allowed there |
 | `match` | What a request must match. Every part given must hold |
 | `unless.headers` | Headers that exempt a request, as `[{ name, value }]` |

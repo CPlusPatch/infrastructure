@@ -89,6 +89,7 @@ class Rule:
     robots: bool
     targets: tuple[str, ...]
     fallback: Fallback | None
+    enabled: bool = True
 
 
 @dataclass(frozen=True)

@@ -80,6 +80,25 @@ def test_the_summary_names_the_rules_that_ban_the_as(
     assert lines(capsys)[-1].endswith('; banned by rule "googlebot"')
 
 
+def test_ignores_disabled_rules(
+    data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rules = data_dir / "rules.toml"
+    rules.write_text(
+        rules.read_text(encoding="utf-8")
+        .replace("asns = [15169]", "asns = [15169, 64500]")
+        .replace('name = "scanners"', 'name = "scanners"\nenabled = false')
+        .replace('name = "googlebot"', 'name = "googlebot"\nenabled = false'),
+        encoding="utf-8",
+    )
+
+    run(data_dir, 64500, fetch)
+
+    out = lines(capsys)
+    assert "1.2.3.0/25  not listed" in out
+    assert out[-1].endswith("; not banned by any rule")
+
+
 def test_the_curated_name_wins(
     data_dir: Path, fetch: Fetch, capsys: pytest.CaptureFixture[str]
 ) -> None:

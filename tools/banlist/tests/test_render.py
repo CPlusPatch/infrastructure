@@ -99,6 +99,18 @@ def test_skips_a_rule_that_lists_other_targets(data_dir: Path) -> None:
     assert "paths.paths" not in rendered("haproxy-nix", data_dir)
 
 
+def test_nftables_skips_a_disabled_rule(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "scanners"', 'name = "scanners"\nenabled = false')
+
+    assert "scanners" not in rendered("nftables", data_dir)["banlist.nft"]
+
+
+def test_caddy_skips_a_disabled_rule(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'name = "paths"', 'name = "paths"\nenabled = false')
+
+    assert "banlist-paths" not in rendered("caddy", data_dir)["banlist.caddy"]
+
+
 def test_haproxy_nix_skips_firewall_drop(data_dir: Path) -> None:
     files = rendered("haproxy-nix", data_dir)
 
