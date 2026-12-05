@@ -35,6 +35,8 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 
 `banlist tag RANGE...` prints the tags of ranges without writing anything, and `-` reads them from stdin. Add `--data nix/services/banlist` to use `asns.toml`.
 
+`banlist show DIR` prints every listed range with its tag from the lock. `banlist stats DIR` counts them by kind, country and AS (`--top N` limits the country and AS rows, 10 by default). Neither uses the network.
+
 `banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 
 `nft list table inet banlist` shows what's loaded.

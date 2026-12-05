@@ -3,8 +3,21 @@
 import argparse
 from pathlib import Path
 
-from banlist.commands import check, render, tag, update
+from banlist.commands import check, render, show, stats, tag, update
 from banlist.targets import TARGETS
+
+
+def _positive(text: str) -> int:
+    try:
+        number = int(text)
+    except ValueError:
+        number = 0
+
+    if number < 1:
+        msg = f'invalid count "{text}", expected a positive number'
+        raise argparse.ArgumentTypeError(msg)
+
+    return number
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,6 +44,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     tag_parser.add_argument("--data", type=Path, help="directory with asns.toml to apply")
 
+    show_parser = commands.add_parser("show", help="print every listed range with its tag")
+    show_parser.add_argument("directory", type=Path, help="directory with rules.toml")
+
+    stats_parser = commands.add_parser(
+        "stats", help="count the listed ranges by kind, country and AS"
+    )
+    stats_parser.add_argument("directory", type=Path, help="directory with rules.toml")
+    stats_parser.add_argument(
+        "--top", type=_positive, default=10, metavar="N", help="rows to show for country and AS"
+    )
+
     return parser
 
 
@@ -45,5 +69,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "tag":
         return tag.run(args.ranges, args.data)
+
+    if args.command == "show":
+        return show.run(args.directory)
+
+    if args.command == "stats":
+        return stats.run(args.directory, args.top)
 
     return check.run(args.directory)
