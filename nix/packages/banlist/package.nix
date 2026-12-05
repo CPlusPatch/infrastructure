@@ -1,0 +1,30 @@
+# Command line tool that validates the banlist rules, lists and lock file
+{
+  lib,
+  python3Packages,
+}: let
+  root = ../../../tools/banlist;
+in
+  python3Packages.buildPythonApplication {
+    pname = "banlist";
+    version = "0.1.0";
+    pyproject = true;
+
+    src = lib.fileset.toSource {
+      inherit root;
+      fileset = lib.fileset.unions [
+        (root + "/pyproject.toml")
+        (root + "/src")
+        (root + "/tests")
+      ];
+    };
+
+    build-system = [python3Packages.hatchling];
+
+    nativeCheckInputs = [python3Packages.pytestCheckHook];
+
+    meta = {
+      description = "Validates the banlist rules, lists and lock file";
+      mainProgram = "banlist";
+    };
+  }

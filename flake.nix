@@ -87,6 +87,7 @@
             versia-fe.overlays.default
             (final: prev: {
               cpluspatch-pages = final.callPackage ./nix/packages/pages/package.nix {};
+              banlist = final.callPackage ./nix/packages/banlist/package.nix {};
               marcusolsson-hourly-heatmap-panel = final.callPackage ./nix/packages/marcusolsson-hourly-heatmap-panel/package.nix {};
               # stupid fucking piece of shit software
               versia-server = prev.versia-server.overrideAttrs (old: {
@@ -151,10 +152,15 @@
       builtins.mapAttrs (host: node: nixpkgs.lib.sort nixpkgs.lib.lessThan (nixpkgs.lib.unique node.config.modules.dns.domains)) self.colmenaHive.nodes
     );
 
+    packages.x86_64-linux.banlist = nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/packages/banlist/package.nix {};
+
     checks.x86_64-linux =
       # Builds every host's system closure, e.g. with `nix flake check`
       self.colmenaHive.toplevel
       // {
+        # Its check phase runs the tests
+        banlist = self.packages.x86_64-linux.banlist;
+
         domains = let
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
         in
@@ -190,6 +196,10 @@
           pkgs.age
           # Runs scripts/tag-banlist.py
           pkgs.uv
+          # Format, lint, type-check and test tools/banlist
+          pkgs.ruff
+          pkgs.mypy
+          (pkgs.python3.withPackages (ps: [ps.pytest]))
         ];
       };
     });
