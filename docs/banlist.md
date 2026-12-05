@@ -43,6 +43,16 @@ Each kind of ban goes to its own HAProxy backend (`banlist-paths`, `banlist-agen
 
 `banlist render TARGET DATA_DIR --out OUT` writes what a target loads, and `nix/services/banlist.nix` uses `nftables` and `haproxy-nix`.
 
+`banlist render caddy DATA_DIR --out OUT` writes `OUT/banlist.caddy`, a file to import inside a Caddy site block:
+
+```caddyfile
+example.com {
+	import /path/to/banlist.caddy
+}
+```
+
+Caddy has no firewall layer, so a `firewall-drop` rule needs `fallback = "abort"`, `"silent-drop"` or `"not-found"`, or `targets` that leaves out `caddy`. `render` fails otherwise. `abort` closes the connection and Caddy logs the request. `silent-drop` closes it the same way but skips the log.
+
 `nft list table inet banlist` shows what's loaded.
 
 The [request log](monitoring.md#request-log) is where to find new bots.

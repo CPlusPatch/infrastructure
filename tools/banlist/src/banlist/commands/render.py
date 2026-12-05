@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from banlist.lock import LOCK_FILE, read_lock
-from banlist.model import Action, Lock, Network, Rule, is_action
+from banlist.model import Action, Fallback, Lock, Network, Rule
 from banlist.ranges import collapse, sort_key
 from banlist.rules import RULES_FILE, load_rules
 from banlist.targets import TARGETS
@@ -93,7 +93,9 @@ def _load[T](load: Callable[[], T], problems: list[Problem]) -> T | None:
         return None
 
 
-def _select(target: Target, rule: Rule, rules_path: Path, problems: list[Problem]) -> Action | None:
+def _select(
+    target: Target, rule: Rule, rules_path: Path, problems: list[Problem]
+) -> Action | Fallback | None:
     """The action the target enforces for the rule, or None if it doesn't handle the rule."""
     listed = target.name in rule.targets
 
@@ -101,9 +103,9 @@ def _select(target: Target, rule: Rule, rules_path: Path, problems: list[Problem
         return None
 
     kinds = match_kinds(rule)
-    actions = [rule.action]
+    actions: list[Action | Fallback] = [rule.action]
 
-    if rule.fallback is not None and is_action(rule.fallback):
+    if rule.fallback is not None:
         actions.append(rule.fallback)
 
     for action in actions:

@@ -167,6 +167,24 @@
           touch $out
         '';
 
+        # Caddy accepts the rendered fixture
+        banlist-caddy = let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        in
+          pkgs.runCommand "check-banlist-caddy" {nativeBuildInputs = [pkgs.caddy];} ''
+            cat > Caddyfile <<'EOF'
+            {
+              admin off
+            }
+            http://:8080 {
+              import ${./tools/banlist/tests/fixtures/expected/caddy/banlist.caddy}
+              respond "ok"
+            }
+            EOF
+            HOME=$TMPDIR XDG_DATA_HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR caddy validate --adapter caddyfile --config Caddyfile
+            touch $out
+          '';
+
         domains = let
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
         in

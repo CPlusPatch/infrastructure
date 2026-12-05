@@ -134,11 +134,11 @@ def test_rejects_fallback_with_other_actions(data_dir: Path) -> None:
 
 
 def test_accepts_fallback_with_firewall_drop(data_dir: Path) -> None:
-    replace_in_rules(data_dir, "ports = [80, 443]\n", 'ports = [80]\nfallback = "abort"\n')
+    replace_in_rules(data_dir, 'fallback = "abort"', 'fallback = "silent-drop"')
 
     rules = load_rules(data_dir).rules
 
-    assert rules[0].fallback == "abort"
+    assert rules[0].fallback == "silent-drop"
 
 
 def test_rejects_unknown_action(data_dir: Path) -> None:

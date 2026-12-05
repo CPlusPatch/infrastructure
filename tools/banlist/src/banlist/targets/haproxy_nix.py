@@ -26,8 +26,13 @@ def pattern_files(selected: list[Selected], _options: Options) -> dict[str, str]
     return files
 
 
+def glob_regex(glob: str) -> str:
+    """The regex body for a glob where * matches anything, without anchors."""
+    return ".*".join(re.escape(piece) for piece in glob.split("*"))
+
+
 def _path_regex(glob: str) -> str:
-    return "^" + ".*".join(re.escape(piece) for piece in glob.split("*")) + "$"
+    return f"^{glob_regex(glob)}$"
 
 
 def _lines(values: Iterable[str]) -> str:

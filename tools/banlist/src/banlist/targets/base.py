@@ -1,12 +1,14 @@
 """What a render target declares and receives."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from banlist.model import Action, Network, Rule
+from banlist.model import Action, Fallback, Network, Rule
 
 MATCH_KINDS = ("ips", "paths", "agents", "headers", "unless.headers")
+HEADER_TOKEN = re.compile(r"[A-Za-z0-9!#$%&'*+.^_`|~-]+")
 
 
 @dataclass(frozen=True)
@@ -14,7 +16,7 @@ class Selected:
     """A rule chosen for a target, with the action the target will enforce."""
 
     rule: Rule
-    action: Action
+    action: Action | Fallback
     # Collapsed and sorted; empty when the rule has no ips match
     networks: tuple[Network, ...]
 
@@ -30,7 +32,7 @@ class Options:
 class Target:
     name: str
     # (match kind, action) pairs; a rule needs every one of its kinds with its action
-    supported: frozenset[tuple[str, Action]]
+    supported: frozenset[tuple[str, Action | Fallback]]
     # Actions another layer handles; skipped unless a rule lists this target
     skipped: frozenset[Action]
     # Filename to content
