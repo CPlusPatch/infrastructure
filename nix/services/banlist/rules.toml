@@ -7,7 +7,7 @@
 name = "addresses"
 action = "firewall-drop"
 ports = [80, 443]
-match.ips = { file = "ips.txt" }
+match.ips = { file = "ips.txt", import = ["gptbot", "bingbot", "applebot", "ccbot"] }
 
 [[rule]]
 name = "paths"
@@ -26,10 +26,31 @@ name = "googlebot"
 action = "silent-drop"
 robots = true
 match.agents = { file = "googlebot-agents.txt" }
-match.ips = { file = "googlebot-ips.txt" }
+match.ips = { import = ["googlebot"] }
 
 [[rule]]
 name = "headers"
 action = "silent-drop"
 match.headers = [{ name = "Cf-Worker", value = "*" }]
 unless.headers = [{ name = "Cf-Worker", value = "discordapp.net" }]
+
+# Crawler addresses as their operators publish them
+[import.googlebot]
+url = "https://developers.google.com/static/search/apis/ipranges/googlebot.json"
+format = "prefixes-json"
+
+[import.gptbot]
+url = "https://openai.com/gptbot.json"
+format = "prefixes-json"
+
+[import.bingbot]
+url = "https://www.bing.com/toolbox/bingbot.json"
+format = "prefixes-json"
+
+[import.applebot]
+url = "https://search.developer.apple.com/applebot.json"
+format = "prefixes-json"
+
+[import.ccbot]
+url = "https://index.commoncrawl.org/ccbot.json"
+format = "prefixes-json"
