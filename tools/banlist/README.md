@@ -93,8 +93,8 @@ The actions:
 | Key | Value |
 |-----|-------|
 | `ips` | `{ file, asns, import }`, at least one of them. `asns` bans every route the AS numbers announce, given as a list or as `{ file }`. `import` names `[import.X]` tables |
-| `paths` | `{ file }` |
-| `agents` | `{ file }` |
+| `paths` | `{ file }`, or the entries as a list |
+| `agents` | `{ file }`, or the entries as a list, like `["Applebot"]` |
 | `headers` | `[{ name, value }]`. A `value` of `*` matches any value, anything else is a case-insensitive exact match |
 
 An import fetches the addresses an operator publishes:

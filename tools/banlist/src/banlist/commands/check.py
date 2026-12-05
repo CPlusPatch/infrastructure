@@ -7,7 +7,7 @@ from pathlib import Path
 
 from banlist.classify.asns import load_asns
 from banlist.lock import LOCK_FILE, read_lock
-from banlist.model import Entry, ListFile, Lock, Network, Ruleset
+from banlist.model import INLINE, Entry, ListFile, Lock, Network, Ruleset
 from banlist.ranges import find_overlaps
 from banlist.rules import load_rules_partial
 from banlist.validate import DataError, Problem
@@ -80,6 +80,8 @@ def _duplicates[T](file: ListFile[T], key: Callable[[T], Hashable]) -> list[Prob
             entry.line,
             f"duplicate entry {entry.value} (first at line {group[0].line})",
         )
+        if entry.line != INLINE
+        else Problem(entry.source, None, f"duplicate entry {entry.value} in an inline list")
         for group in groups.values()
         for entry in group[1:]
     ]

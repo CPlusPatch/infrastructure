@@ -67,6 +67,34 @@ def test_rejects_robots_with_allow(data_dir: Path) -> None:
     ]
 
 
+def test_reads_an_inline_agent_list(data_dir: Path) -> None:
+    replace_in_rules(
+        data_dir,
+        'match.agents = { file = "friends-agents.txt" }',
+        'match.agents = ["Pal", "Buddy"]',
+    )
+
+    rules = {rule.name: rule for rule in load_rules(data_dir).rules}
+
+    agents = rules["friends"].match.agents
+    assert agents is not None
+    assert [entry.value for entry in agents.entries] == ["Pal", "Buddy"]
+    assert agents.path == data_dir / "rules.toml"
+
+
+def test_rejects_an_invalid_inline_path(data_dir: Path) -> None:
+    replace_in_rules(data_dir, 'match.paths = { file = "paths.txt" }', 'match.paths = ["admin"]')
+
+    assert "must start with / or *" in problems_of(data_dir)[0]
+
+
+@pytest.mark.parametrize("items", ['[""]', "[1]"])
+def test_rejects_inline_entries_that_are_not_strings(data_dir: Path, items: str) -> None:
+    replace_in_rules(data_dir, 'match.paths = { file = "paths.txt" }', f"match.paths = {items}")
+
+    assert "entries must be non-empty strings" in problems_of(data_dir)[0]
+
+
 def test_rejects_ports_with_allow(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "friends"\n', 'name = "friends"\nports = [80]\n')
 

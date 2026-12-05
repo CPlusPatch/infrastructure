@@ -128,6 +128,17 @@ def test_reports_duplicate_agents_case_insensitively(data_dir: Path) -> None:
     assert errors == ["agents.txt:2: error: duplicate entry badbot (first at line 1)"]
 
 
+def test_reports_duplicates_in_an_inline_list(data_dir: Path) -> None:
+    rules = data_dir / "rules.toml"
+    text = rules.read_text(encoding="utf-8")
+    old = 'match.agents = { file = "friends-agents.txt" }'
+    rules.write_text(text.replace(old, 'match.agents = ["Pal", "pal"]'), encoding="utf-8")
+
+    errors = messages(data_dir, "error")
+
+    assert errors == ["rules.toml: error: duplicate entry pal in an inline list"]
+
+
 def test_treats_paths_as_case_sensitive(data_dir: Path) -> None:
     edit(data_dir, "paths.txt", "/Admin\n/admin\n")
 

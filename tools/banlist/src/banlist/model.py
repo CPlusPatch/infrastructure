@@ -43,9 +43,13 @@ def is_kind(value: str) -> TypeIs[Kind]:
     return value in KINDS
 
 
+INLINE = 0
+"""The line of an entry written as a list in rules.toml instead of in a list file."""
+
+
 @dataclass(frozen=True)
 class Entry[T]:
-    """One line of a list file."""
+    """One line of a list file, or an item of an inline list."""
 
     value: T
     source: Path
@@ -54,6 +58,8 @@ class Entry[T]:
 
 @dataclass(frozen=True)
 class ListFile[T]:
+    """A list file's entries, or an inline list's, whose path is then rules.toml."""
+
     path: Path
     entries: tuple[Entry[T], ...]
 
@@ -112,15 +118,12 @@ class Ruleset:
     def asns(self) -> set[int]:
         return {asn for rule in self.rules if rule.match.ips for asn in rule.match.ips.asns}
 
+    # By value, not path: inline lists all share rules.toml as their path
     def path_files(self) -> list[ListFile[str]]:
-        files = (rule.match.paths for rule in self.rules)
-
-        return list({file.path: file for file in files if file}.values())
+        return list(dict.fromkeys(rule.match.paths for rule in self.rules if rule.match.paths))
 
     def agent_files(self) -> list[ListFile[str]]:
-        files = (rule.match.agents for rule in self.rules)
-
-        return list({file.path: file for file in files if file}.values())
+        return list(dict.fromkeys(rule.match.agents for rule in self.rules if rule.match.agents))
 
 
 @dataclass(frozen=True)

@@ -5,7 +5,7 @@ from pathlib import Path, PurePath
 from typing import TypeIs
 
 from banlist.listfile import parse_asn, parse_ip, parse_path, read_list_file
-from banlist.model import HeaderMatch, IpMatch, ListFile, Match
+from banlist.model import INLINE, Entry, HeaderMatch, IpMatch, ListFile, Match
 from banlist.validate import Problems, as_list, as_table, is_int, unknown_keys
 
 RULES_FILE = "rules.toml"
@@ -130,16 +130,39 @@ class MatchReader:
         if value is None:
             return None
 
+        items = as_list(value)
+
+        if items is not None:
+            return self._inline_list(items, parse, where)
+
         table = as_table(value)
 
         if table is None:
-            self._error(where, "must be a table with file")
+            self._error(where, "must be a list or a table with file")
 
             return None
 
         self._reject_unknown(table, {"file"}, where)
 
         return self._list_file(table.get("file"), parse, where)
+
+    def _inline_list[T](
+        self, items: list[object], parse: Callable[[str], T], where: str
+    ) -> ListFile[T] | None:
+        entries: list[Entry[T]] = []
+
+        for item in items:
+            if not isinstance(item, str) or not item:
+                self._error(where, "entries must be non-empty strings")
+
+                return None
+
+            try:
+                entries.append(Entry(parse(item), self.path, INLINE))
+            except ValueError as error:
+                self._error(where, str(error))
+
+        return ListFile(self.path, tuple(entries))
 
     def _list_file[T](
         self, value: object, parse: Callable[[str], T], where: str
