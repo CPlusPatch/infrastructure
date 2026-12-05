@@ -11,7 +11,7 @@ in {
 
   sops.templates."plausible.env" = {
     content = ''
-      DATABASE_URL=postgres://plausible:${config.sops.placeholder."postgresql/plausible"}@${pg.address}/plausible
+      DATABASE_URL=postgres://plausible:${config.sops.placeholder."postgresql/plausible"}@${pg.address}/plausible?pool_size=5
       CLICKHOUSE_DATABASE_URL=${ch.url}/plausible_events_db
     '';
   };
