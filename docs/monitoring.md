@@ -49,7 +49,9 @@ The rules are in `nix/services/prometheus.nix`:
 | `BackupStale` | A daily backup timer hasn't run for 36 hours, or a weekly one for 8 days |
 | `PostgresDown` | The Postgres exporter can't reach the database |
 | `WalArchivingStalled` | PostgreSQL hasn't archived WAL for 30 minutes, usually because a pgBackRest repository is unreachable |
+| `PostgresConnectionsHigh` | Over 80% of `max_connections` in use for 10 minutes |
 | `RedisDown` | A Redis server can't be reached by the exporter |
+| `RedisMemoryHigh` | A Redis server uses over 10% of `freeman`'s memory for 15 minutes. Redis has no `maxmemory`, as eviction would drop Sharkey's queued jobs |
 | `CertificateExpiringSoon` | A probed certificate expires in under 14 days (renewal normally happens at 30) |
 | `ScrapeTargetDown` | Any other metrics endpoint is down for 10 minutes |
 

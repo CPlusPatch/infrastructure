@@ -172,6 +172,14 @@
           annotations.summary = "Redis {{ $labels.instance }} is down";
         }
         {
+          # No maxmemory: Sharkey's job queues live in Redis and eviction would drop jobs
+          alert = "RedisMemoryHigh";
+          expr = ''redis_memory_used_bytes / on() group_left() node_memory_MemTotal_bytes{instance="freeman"} > 0.1'';
+          for = "15m";
+          labels.severity = "warning";
+          annotations.summary = "Redis {{ $labels.instance }} uses {{ $value | humanizePercentage }} of freeman's memory";
+        }
+        {
           # archive_timeout archives a segment at least every 5 minutes, so this usually means
           # a pgbackrest repo is unreachable
           alert = "WalArchivingStalled";
@@ -186,6 +194,13 @@
           for = "2m";
           labels.severity = "critical";
           annotations.summary = "PostgreSQL is down on {{ $labels.instance }}";
+        }
+        {
+          alert = "PostgresConnectionsHigh";
+          expr = "sum by (instance) (pg_stat_activity_count) / on(instance) pg_settings_max_connections > 0.8";
+          for = "10m";
+          labels.severity = "warning";
+          annotations.summary = "PostgreSQL on {{ $labels.instance }} uses {{ $value | humanizePercentage }} of max_connections";
         }
       ];
     }
@@ -252,6 +267,8 @@ in {
       ++ [
         {
           job_name = "postgres";
+          # The exporter's queries (pg_stat_statements most of all) load PostgreSQL
+          scrape_interval = "60s";
           static_configs = [
             {
               targets = ["localhost:${toString cfg.exporters.postgres.port}"];
