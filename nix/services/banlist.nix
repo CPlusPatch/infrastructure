@@ -106,11 +106,11 @@ in {
   # config lines have a length limit
   modules.haproxy.earlyAcls.banlist = ''
     acl banned_path path -m reg -f ${patterns "paths" (map globToRegex banlist.paths)}
-    acl banned_agent hdr(User-Agent) -m reg -i -f ${patterns "user-agents" [(caseInsensitive banlist.userAgents)]}
+    acl banned_agent req.fhdr(User-Agent) -m reg -i -f ${patterns "user-agents" [(caseInsensitive banlist.userAgents)]}
     ${lib.concatMapStringsSep "\n" (headerAcl "banned_header") banlist.headers.include}
     ${lib.concatMapStringsSep "\n" (headerAcl "allowed_header") banlist.headers.exclude}
     # Google's own crawlers, from Google's addresses
-    acl googlebot_agent hdr(User-Agent) -m reg -i -f ${patterns "googlebot-agents" [(caseInsensitive banlist.googlebot.userAgents)]}
+    acl googlebot_agent req.fhdr(User-Agent) -m reg -i -f ${patterns "googlebot-agents" [(caseInsensitive banlist.googlebot.userAgents)]}
     acl googlebot_ip src -f ${patterns "googlebot-ips" banlist.googlebot.ips}
 
     acl robots_txt path /robots.txt

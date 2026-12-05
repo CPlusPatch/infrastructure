@@ -47,7 +47,7 @@
   logFormat = ''
     http-request set-log-level notice
     http-request capture req.hdr(Host) len 64
-    http-request capture req.hdr(User-Agent) len 256
+    http-request capture req.fhdr(User-Agent) len 256
     log-format "%ci:%cp [%tr] %ft %b/%s %ST %TR/%Tw/%Tc/%Tr/%Ta %ac/%fc/%bc/%sc/%rc %[capture.req.hdr(0)] %HM %{+Q}HU %sslv %{+Q}[capture.req.hdr(1)]"
     http-request set-var(txn.long_poll) bool(1) if { path_beg /_matrix/ } { path_end /sync }
     http-after-response set-log-level info if !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { res.timer.hdr lt 2000 } || !{ ssl_fc_protocol TLSv1.2 } { status lt 500 } { var(txn.long_poll) -m bool }
@@ -348,7 +348,7 @@ in {
           http-request track-sc0 src
           acl protected_backend hdr(host) -i ${lib.concatStringsSep " " protectedDomains}
           acl is_challenge_req path_beg /_challenge
-          acl protected_ua hdr(User-Agent) -m beg Mozilla/
+          acl protected_ua req.fhdr(User-Agent) -m beg Mozilla/
           acl protected acl(protected_backend,protected_ua,!is_challenge_req)
           acl accepted sc_get_gpt(1,0) gt 0
           http-request return status 200 content-type "text/html; charset=UTF-8" hdr "Cache-control" "max-age=0, no-cache" lf-file ${pkgs.cpluspatch-pages}/challenge.html if protected !accepted
