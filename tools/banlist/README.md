@@ -74,7 +74,7 @@ Each `[[rule]]` has these keys:
 | `ports` | Ports to drop on. Required with `firewall-drop` and only allowed there |
 | `match` | What a request must match. Every part given must hold |
 | `unless.headers` | Headers that exempt a request, as `[{ name, value }]` |
-| `robots` | `true` answers `/robots.txt` with a file that disallows everything, for requests the rule matches |
+| `robots` | `true` answers `/robots.txt` with a file that disallows everything, for requests the rule matches. Ignored on `allow`, so a rule can switch between `allow` and a block by its action alone |
 | `fallback` | What to do instead of `firewall-drop` on a target without a firewall: `abort`, `silent-drop` or `not-found` |
 | `targets` | The targets that handle the rule. Leave it out for every target that supports it |
 
@@ -85,7 +85,7 @@ The actions:
 | `firewall-drop` | Packets from the addresses are dropped on the given ports |
 | `silent-drop` | The connection is closed without an answer, and the request isn't logged |
 | `not-found` | An empty 404 |
-| `allow` | Traffic the rule matches skips every block rule, wherever the rule sits. `ports`, `fallback` and `robots` aren't allowed with it |
+| `allow` | Traffic the rule matches skips every block rule, wherever the rule sits. `ports` and `fallback` aren't allowed with it |
 | `abort` (fallback only) | The connection is closed without an answer, and the request is logged |
 
 `match` takes any of these:

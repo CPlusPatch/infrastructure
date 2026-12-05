@@ -57,14 +57,12 @@ def test_keeps_rule_fields(data_dir: Path) -> None:
     assert rules["friends"].action == "allow"
 
 
-def test_rejects_robots_with_allow(data_dir: Path) -> None:
+def test_ignores_robots_on_allow(data_dir: Path) -> None:
     replace_in_rules(data_dir, 'name = "friends"\n', 'name = "friends"\nrobots = true\n')
 
-    problems = problems_of(data_dir)
+    rules = {rule.name: rule for rule in load_rules(data_dir).rules}
 
-    assert problems == [
-        f'{data_dir / "rules.toml"}: rule "friends": robots is not allowed with allow'
-    ]
+    assert rules["friends"].robots is False
 
 
 def test_reads_an_inline_agent_list(data_dir: Path) -> None:

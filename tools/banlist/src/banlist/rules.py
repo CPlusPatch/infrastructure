@@ -179,8 +179,6 @@ class _Loader(MatchReader):
 
         if not isinstance(robots, bool):
             self._error(where, "robots must be true or false")
-        elif robots and action == "allow":
-            self._error(where, "robots is not allowed with allow")
 
         enabled = fields.get("enabled", True)
 
@@ -200,7 +198,8 @@ class _Loader(MatchReader):
             ports=ports,
             match=match,
             unless_headers=unless_headers,
-            robots=bool(robots),
+            # Kept on an allow rule so switching its action back to a block needs no other edit
+            robots=bool(robots) and action != "allow",
             targets=targets,
             fallback=fallback,
             enabled=bool(enabled),
