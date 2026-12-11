@@ -8,7 +8,7 @@ Three Hetzner Cloud servers in Falkenstein (`fsn1`), all NixOS on a single ZFS p
 | `eli` | cx33 | `fd4b:3012:8da1:1::2` | Minecraft |
 | `faithplate` | cx33 | `fd4b:3012:8da1:1::3` | HAProxy and every public service |
 
-`freeman` is IPv6 only. The others are dual stack.
+`faithplate` has the only public IPv4 address. The others are IPv6 only.
 
 > [!WARNING]
 > The servers are on grandfathered prices. Never change `server_type` in `terraform/servers.tf`: resizing moves the server to current pricing for good.

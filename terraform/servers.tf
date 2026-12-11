@@ -4,7 +4,7 @@ locals {
   servers = {
     faithplate = { server_type = "cx33", ipv4 = true }
     freeman    = { server_type = "cx23", ipv4 = false }
-    eli        = { server_type = "cx33", ipv4 = true }
+    eli        = { server_type = "cx33", ipv4 = false }
   }
 
   # Domain => server name, generated from the NixOS configuration (see flake.nix)
