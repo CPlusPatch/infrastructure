@@ -22,7 +22,7 @@
       AllowedIPs = ["${address}/128"];
     }
     // lib.optionalAttrs (infra.hosts ? ${peer}) {
-      Endpoint = "${infra.hosts.${peer}.network_ipv4}:${toString port}";
+      Endpoint = "[${infra.hosts.${peer}.ipv6}]:${toString port}";
     })
   others;
 in {
@@ -54,7 +54,7 @@ in {
   # For `wg show`
   environment.systemPackages = [pkgs.wireguard-tools];
 
-  # The servers peer over the private network, kleiner over the public one
+  # enp7s0 is for hosts that still dial the private network
   networking.firewall.interfaces.enp7s0.allowedUDPPorts = [port];
   networking.firewall.interfaces.enp1s0.allowedUDPPorts = [port];
 

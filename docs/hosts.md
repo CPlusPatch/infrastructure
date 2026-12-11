@@ -26,7 +26,7 @@ Disko only creates datasets at install time. On a running host, create a new one
 
 ## Mesh
 
-The hosts talk over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`) on Hetzner's private network (`enp7s0`). The private network only carries the mesh's UDP port.
+The hosts talk over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`) between their public IPv6 addresses.
 
 On the mesh, the firewall only opens the ports in `modules.endpoints`, so a service another host connects to must declare one there. Every host resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
 
@@ -36,7 +36,7 @@ Tailscale stays on the servers for admin access. It isn't trusted, so it opens n
 
 `kleiner` is my machine at home, on the mesh at `fd4b:3012:8da1:1::10` (`kleiner.mesh.internal`). It runs the media services HAProxy forwards to (Jellyfin, Seer, Radarr, Sonarr) and Immich's machine learning, and is the second backup target.
 
-It's behind NAT, so it dials each server's public IPv6 address, and the servers open the mesh's UDP port on `enp1s0` for it.
+It's behind NAT, so it dials the servers and they have no endpoint for it.
 
 `kleiner` isn't NixOS. Its `/etc/wireguard/wg-mesh.conf` takes the PSKs from `sops -d --extract '["wireguard"]["psk"]["<host>-kleiner"]' secrets/<host>.yaml`:
 
