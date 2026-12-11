@@ -47,33 +47,13 @@ resource "hcloud_server" "servers" {
   }
 }
 
-# Create a Hetzner Network for the servers
-resource "hcloud_network" "main_network" {
-  name     = "main-network"
-  ip_range = "10.0.0.0/8"
-}
-
-resource "hcloud_network_subnet" "main_network_subnet" {
-  network_id   = hcloud_network.main_network.id
-  type         = "server"
-  ip_range     = "10.0.1.0/24"
-  network_zone = "eu-central"
-}
-
-resource "hcloud_server_network" "main_network_server" {
-  for_each  = local.servers
-  server_id = hcloud_server.servers[each.key].id
-  subnet_id = hcloud_network_subnet.main_network_subnet.id
-}
-
 # Save JSON file to be imported in the NixOS installation
 resource "local_file" "nixos_vars" {
   content = jsonencode({
     for name, server in local.servers : name => {
-      ipv4         = hcloud_server.servers[name].ipv4_address
-      ipv6         = hcloud_server.servers[name].ipv6_address
-      hostname     = name
-      network_ipv4 = hcloud_server_network.main_network_server[name].ip
+      ipv4     = hcloud_server.servers[name].ipv4_address
+      ipv6     = hcloud_server.servers[name].ipv6_address
+      hostname = name
     }
   })
   filename        = var.nixos_vars_file

@@ -54,8 +54,6 @@ in {
   # For `wg show`
   environment.systemPackages = [pkgs.wireguard-tools];
 
-  # enp7s0 is for hosts that still dial the private network
-  networking.firewall.interfaces.enp7s0.allowedUDPPorts = [port];
   networking.firewall.interfaces.enp1s0.allowedUDPPorts = [port];
 
   # For clients that can't take an IPv6 address, like Immich

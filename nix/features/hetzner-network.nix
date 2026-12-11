@@ -1,5 +1,4 @@
-# Static public addresses from Terraform on enp1s0, and DHCP on the private network (enp7s0),
-# which only carries the WireGuard mesh
+# Static public addresses from Terraform on enp1s0
 {
   config,
   lib,
@@ -50,11 +49,6 @@ in {
           GatewayOnLink = true;
         }
         ++ [{Gateway = "fe80::1";}];
-    };
-
-    networks."31-lan" = {
-      matchConfig.Name = "enp7s0";
-      networkConfig.DHCP = "ipv4";
     };
   };
 }
