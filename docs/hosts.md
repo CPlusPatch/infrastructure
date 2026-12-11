@@ -34,7 +34,7 @@ Tailscale stays on the servers for admin access. It isn't trusted, so it opens n
 
 ## kleiner
 
-`kleiner` is my machine at home, on the mesh at `fd4b:3012:8da1:1::10` (`kleiner.mesh.internal`). It runs the media services HAProxy forwards to (Jellyfin, Seer, Radarr, Sonarr) and is the second backup target.
+`kleiner` is my machine at home, on the mesh at `fd4b:3012:8da1:1::10` (`kleiner.mesh.internal`). It runs the media services HAProxy forwards to (Jellyfin, Seer, Radarr, Sonarr) and Immich's machine learning, and is the second backup target.
 
 It's behind NAT, so it dials each server's public IPv6 address, and the servers open the mesh's UDP port on `enp1s0` for it.
 
@@ -69,13 +69,22 @@ AllowedIPs = fd4b:3012:8da1:1::3/128
 PersistentKeepalive = 25
 ```
 
-Then `systemctl enable --now wg-quick@wg-mesh`, and open SSH and the media ports on `wg-mesh` in firewalld. Only the servers can send on it.
+Then `systemctl enable --now wg-quick@wg-mesh`, and open SSH to the servers in firewalld. On the mesh, the media services and Immich's machine learning are only open to `faithplate`.
 
 ```bash
 firewall-cmd --permanent --new-zone=mesh
 firewall-cmd --permanent --zone=mesh --add-interface=wg-mesh
 firewall-cmd --permanent --zone=mesh --add-service=ssh
-firewall-cmd --permanent --zone=mesh --add-port={8096,5055,7878,8989}/tcp
+
+firewall-cmd --permanent --new-service=media
+firewall-cmd --permanent --service=media --add-port={8096,5055,7878,8989}/tcp
+firewall-cmd --permanent --new-service=immich-ml
+firewall-cmd --permanent --service=immich-ml --add-port=8262/tcp
+
+for service in media immich-ml; do
+  firewall-cmd --permanent --zone=mesh --add-rich-rule="rule family=ipv6 source address=fd4b:3012:8da1:1::3 service name=$service accept"
+done
+
 firewall-cmd --reload
 ```
 
