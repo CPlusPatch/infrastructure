@@ -33,7 +33,7 @@ Every request HAProxy logs is kept for 30 days in the `haproxy.requests` table o
 
 ## Alerts
 
-The rules are in `nix/services/prometheus.nix`:
+The rules are in `nix/services/prometheus/rules.nix`:
 
 | Alert | Fires when |
 |-------|------------|
