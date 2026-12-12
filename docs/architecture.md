@@ -34,7 +34,7 @@ Terraform writes each server's addresses to `terraform/nixos-vars.json`. The fla
 
 Colmena passes every host's configuration as `nodes`, so a service can read a value from the host that owns it instead of repeating it.
 
-A service that other hosts connect to declares its port in `modules.endpoints.<name>` (`nix/modules/endpoints.nix`). Consumers read its address from the host that runs it, like `nodes.eli.config.modules.endpoints.garage-s3.url`.
+A service that other hosts connect to declares its port in `modules.endpoints.<name>` (`nix/modules/endpoints.nix`). The firewall opens it to the servers, and to the non-server peers in `clients`. Consumers read its address from the host that runs it, like `nodes.eli.config.modules.endpoints.garage-s3.url`.
 
 ## HTTPS
 

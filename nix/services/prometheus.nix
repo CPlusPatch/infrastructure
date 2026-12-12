@@ -78,7 +78,10 @@
       targets;
   }) (lib.groupBy (target: target.endpoint.metrics.job) scraped);
 in {
-  modules.endpoints.prometheus.port = cfg.port;
+  modules.endpoints.prometheus = {
+    port = cfg.port;
+    clients = ["kleiner"];
+  };
 
   sops.templates."alertmanager.env".content = ''
     NTFY_TOPIC=${config.sops.placeholder."ntfy/topic"}

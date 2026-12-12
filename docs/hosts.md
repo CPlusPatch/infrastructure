@@ -28,7 +28,7 @@ Disko only creates datasets at install time. On a running host, create a new one
 
 The hosts talk over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`) between their public IPv6 addresses.
 
-On the mesh, the firewall only opens the ports in `modules.endpoints`, so a service another host connects to must declare one there. Every host resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
+On the mesh, the firewall only opens the ports in `modules.endpoints`, and only to the servers. `kleiner` gets a port when the endpoint lists it in `clients`. Every host resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
 
 Tailscale stays on the servers for admin access. It isn't trusted, so it opens nothing that isn't public.
 

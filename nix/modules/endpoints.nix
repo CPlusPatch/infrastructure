@@ -7,6 +7,7 @@
   ...
 }: let
   hostConfig = config;
+  clientNames = lib.attrNames (removeAttrs infra.mesh (lib.attrNames infra.hosts));
 in {
   options.modules.endpoints = lib.mkOption {
     description = "Services reachable over the WireGuard mesh, by name";
@@ -35,6 +36,12 @@ in {
           readOnly = true;
         };
 
+        clients = lib.mkOption {
+          description = "Mesh peers that aren't servers and may connect; the servers always may";
+          default = [];
+          type = lib.types.listOf (lib.types.enum clientNames);
+        };
+
         metrics = lib.mkOption {
           description = "Scraped by Prometheus as this job; the instance label defaults to the host name";
           default = null;
@@ -55,5 +62,10 @@ in {
     }));
   };
 
-  config.networking.firewall.interfaces.wg-mesh.allowedTCPPorts = lib.mapAttrsToList (name: endpoint: endpoint.port) config.modules.endpoints;
+  # Runs before the final refuse rule, and the firewall flushes nixos-fw on reload
+  config.networking.firewall.extraCommands = lib.concatStrings (lib.mapAttrsToList (name: endpoint:
+    lib.concatMapStrings (address: ''
+      ip6tables -A nixos-fw -i wg-mesh -s ${address}/128 -p tcp --dport ${toString endpoint.port} -j nixos-fw-accept
+    '') (lib.attrValues infra.ips ++ map (client: infra.mesh.${client}) endpoint.clients))
+  config.modules.endpoints);
 }

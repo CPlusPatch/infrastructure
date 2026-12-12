@@ -342,7 +342,10 @@ in {
       };
     };
 
-  modules.endpoints.postgresql.port = config.services.postgresql.settings.port;
+  modules.endpoints.postgresql = {
+    port = config.services.postgresql.settings.port;
+    clients = ["kleiner"];
+  };
 
   services.postgresql = {
     enable = true;
@@ -363,8 +366,8 @@ in {
       # Managed by a Nix module
       host  all       all      127.0.0.1/32     scram-sha-256
       host  all       all      ::1/128          scram-sha-256
-      # kleiner, for admin access
-      host  all       all      ${infra.mesh.kleiner}/128  scram-sha-256
+      # Non-server mesh peers, for admin access
+      ${lib.concatMapStringsSep "\n" (client: "host  all       all      ${infra.mesh.${client}}/128  scram-sha-256") config.modules.endpoints.postgresql.clients}
       # The servers, over the WireGuard mesh
       ${lib.concatMapStringsSep "\n" (ip: "host  all       all      ${ip}/128  scram-sha-256") (lib.attrValues infra.ips)}
     '';
