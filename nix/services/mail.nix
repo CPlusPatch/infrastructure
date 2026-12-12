@@ -108,6 +108,26 @@ in {
         greylist = 4;       # Apply greylisting when reaching this score
       }
     '';
+
+    locals = {
+      # Appended to the module's redis cache setting. Too little mail reaches Junk by hand for Bayes
+      # to train, so it also learns from clear verdicts: rejects score 15 and up, signed mail below 0
+      "classifier-bayes.conf".text = ''
+        autolearn {
+          spam_threshold = 12.0;
+          ham_threshold = -3.0;
+          check_balance = true;
+          min_balance = 0.9;
+        }
+      '';
+
+      # French senders' tracking links trip it (Pickup, Crous, BoursoBank), 4 by default
+      "phishing_group.conf".text = ''
+        symbols {
+          "PHISHING" { weight = 2.0; }
+        }
+      '';
+    };
   };
 
   # HAProxy needs access to the controller socket
