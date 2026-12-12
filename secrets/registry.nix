@@ -60,6 +60,7 @@
       "keycloak/versia"
       "keycloak/verso"
       "nextcloud/secret"
+      "ntfy/admin_password_hash"
       "plausible/secret_key_base"
       "s3/nextcloud/secret_key"
       "s3/versia/access_key_id"

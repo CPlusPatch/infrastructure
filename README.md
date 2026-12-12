@@ -15,7 +15,7 @@ Configuration for my servers on Hetzner Cloud, deployed with [Colmena](https://c
 
 | Host | Data |
 |------|--------------|
-| `faithplate` | Everything public: HAProxy, Email, Matrix, Nextcloud, Immich, Keycloak, Vaultwarden, Grafana... |
+| `faithplate` | Everything public: HAProxy, Email, Matrix, Nextcloud, Immich, Keycloak, Vaultwarden, Grafana, ntfy... |
 | `freeman` | Databases (PostgreSQL, Redis, ClickHouse) and monitoring |
 | `eli` | Minecraft server(s) |
 

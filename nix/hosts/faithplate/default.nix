@@ -11,6 +11,7 @@
     ../../services/mail.nix
     ../../services/grafana.nix
     ../../services/nextcloud.nix
+    ../../services/ntfy.nix
     ../../services/sharkey.nix
     ../../services/immich.nix
     # Off: its idle connection pools crowded PostgreSQL's max_connections
