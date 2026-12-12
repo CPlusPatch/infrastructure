@@ -149,11 +149,21 @@ in [
     rules = [
       {
         alert = "EndpointDown";
-        expr = "probe_success == 0";
+        expr = ''probe_success{job!="blackbox-mesh"} == 0'';
         for = "5m";
         labels.severity = "critical";
         annotations.summary = "{{ $labels.instance }} is down";
         annotations.description = "Probed from freeman";
+      }
+      {
+        # WireGuard can still handshake when the peer has lost its mesh address
+        alert = "MeshPeerDown";
+        expr = ''probe_success{job="blackbox-mesh"} == 0'';
+        for = "5m";
+        # kleiner is sometimes off on purpose
+        labels.severity = "warning";
+        annotations.summary = "{{ $labels.instance }} is unreachable over the mesh";
+        annotations.description = "Check its address: ip -6 addr show wg-mesh";
       }
       {
         alert = "CertificateExpiringSoon";

@@ -13,6 +13,9 @@
   minecraftPort = nodes.eli.config.modules.endpoints.minecraft.port;
   mailHost = faithplate.mailserver.fqdn;
 
+  # Mesh peers probed through SSH
+  meshPeers = ["kleiner"];
+
   # Each probe opens a connection (most with a TLS handshake), so probe less often than the
   # default 15s scrape interval
   probeInterval = "20s";
@@ -147,6 +150,28 @@ in {
           params.module = ["tcp"];
           static_configs = [{targets = ["mc.cpluspatch.com:${toString minecraftPort}"];}];
           relabel_configs = blackboxRelabel;
+        }
+        {
+          job_name = "blackbox-mesh";
+          scrape_interval = probeInterval;
+          metrics_path = "/probe";
+          params.module = ["tcp"];
+          static_configs =
+            map (peer: {
+              targets = ["[${infra.mesh.${peer}}]:22"];
+              labels.instance = peer;
+            })
+            meshPeers;
+          relabel_configs = [
+            {
+              source_labels = ["__address__"];
+              target_label = "__param_target";
+            }
+            {
+              target_label = "__address__";
+              replacement = "127.0.0.1:${toString cfg.exporters.blackbox.port}";
+            }
+          ];
         }
         {
           # Submission and IMAP over TLS, which also checks the mail certificate

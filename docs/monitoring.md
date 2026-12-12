@@ -16,6 +16,7 @@ Probed from `freeman` every 20 seconds:
 - `matrix.cpluspatch.dev`
 - the Minecraft port
 - SMTP (STARTTLS on 25, over the mesh), and submission and IMAP over TLS (465, 993)
+- SSH on `kleiner`, over the mesh
 
 Scraped: node exporters, HAProxy, Garage, PostgreSQL, ClickHouse, every Redis server (through one `redis_exporter`) and Synapse. A service on another host is scraped when its `modules.endpoints` entry sets `metrics`. The PostgreSQL exporter includes the 50 most expensive queries from `pg_stat_statements`.
 
@@ -39,6 +40,7 @@ The rules are in `nix/services/prometheus/rules.nix`:
 |-------|------------|
 | `HostDown` | A node exporter can't be scraped for 3 minutes |
 | `EndpointDown` | A probe has failed for 5 minutes |
+| `MeshPeerDown` | `kleiner` hasn't answered on SSH over the mesh for 5 minutes (a warning, as it's sometimes off) |
 | `DiskSpaceLow` / `DiskSpaceCritical` | Under 15% / 5% free |
 | `DiskFillsWithin24h` | The last 6 hours' trend reaches zero within a day |
 | `MemoryPressure` | Processes spend over 10% of their time waiting for memory, for 15 minutes |

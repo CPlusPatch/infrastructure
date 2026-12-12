@@ -48,6 +48,12 @@ rm "$new"
 sudo systemctl enable --now wg-quick@wg-mesh
 ```
 
+NetworkManager must not manage the interface. It can take it down and drop its address while the tunnel still handshakes, which `MeshPeerDown` reports:
+
+```bash
+nmcli device set wg-mesh managed no
+```
+
 Open SSH to the servers in firewalld. On the mesh, the media services and Immich's machine learning are only open to `faithplate`.
 
 ```bash
