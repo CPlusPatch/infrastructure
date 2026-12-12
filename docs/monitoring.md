@@ -1,6 +1,6 @@
 # Monitoring and alerts
 
-`freeman` runs Prometheus, Alertmanager and the blackbox exporter. Every host runs `node_exporter` on its private address. Prometheus listens on port 9090 on `freeman`, reachable over the mesh, including from `kleiner`.
+`freeman` runs Prometheus, Alertmanager and the blackbox exporter. Every host runs `node_exporter` on its private address. Prometheus listens on port 9090 on `freeman`, reachable over the mesh, including from `kleiner` and `caroline`.
 
 ## Dashboards
 
@@ -40,7 +40,7 @@ The rules are in `nix/services/prometheus/rules.nix`:
 |-------|------------|
 | `HostDown` | A node exporter can't be scraped for 3 minutes |
 | `EndpointDown` | A probe has failed for 5 minutes |
-| `MeshPeerDown` | `kleiner` hasn't answered on SSH over the mesh for 5 minutes (a warning, as it's sometimes off) |
+| `MeshPeerDown` | `kleiner` hasn't answered on SSH over the mesh for 5 minutes (a warning, as it's sometimes off). `caroline` isn't probed, since it's a laptop |
 | `DiskSpaceLow` / `DiskSpaceCritical` | Under 15% / 5% free |
 | `DiskFillsWithin24h` | The last 6 hours' trend reaches zero within a day |
 | `MemoryPressure` | Processes spend over 10% of their time waiting for memory, for 15 minutes |

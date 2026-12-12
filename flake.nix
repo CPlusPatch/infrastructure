@@ -59,6 +59,8 @@
       faithplate = "fd4b:3012:8da1:1::3";
       # Behind NAT, so it dials each server's public IPv6 address
       kleiner = "fd4b:3012:8da1:1::10";
+      # My laptop, also behind NAT and dialing in like kleiner
+      caroline = "fd4b:3012:8da1:1::11";
     };
     infra = {
       inherit hosts mesh;

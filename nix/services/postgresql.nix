@@ -344,7 +344,7 @@ in {
 
   modules.endpoints.postgresql = {
     port = config.services.postgresql.settings.port;
-    clients = ["kleiner"];
+    clients = ["caroline" "kleiner"];
   };
 
   services.postgresql = {

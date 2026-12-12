@@ -28,7 +28,7 @@ Disko only creates datasets at install time. On a running host, create a new one
 
 The hosts talk over a WireGuard mesh (`nix/features/mesh.nix`, interface `wg-mesh`) between their public IPv6 addresses.
 
-On the mesh, the firewall only opens the ports in `modules.endpoints`, and only to the servers. `kleiner` gets a port when the endpoint lists it in `clients`. Every host resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
+On the mesh, the firewall only opens the ports in `modules.endpoints`, and only to the servers. Other peers (`kleiner`, `caroline`) get a port when the endpoint lists them in `clients`. Every host resolves `<host>.mesh.internal` to a mesh address, for clients that can't take an IPv6 address (Immich).
 
 Tailscale stays on the servers for admin access. It isn't trusted, so it opens nothing that isn't public.
 
@@ -71,6 +71,28 @@ for service in media immich-ml; do
 done
 
 firewall-cmd --reload
+```
+
+## caroline
+
+`caroline` is my laptop on EndeavourOS, on the mesh at `fd4b:3012:8da1:1::11`. Like `kleiner`, it is behind NAT and dials the servers. It reaches Prometheus and PostgreSQL only.
+
+NetworkManager manages its tunnel, since the laptop roams. Its private key is in `~/.config/wg-mesh/private.key`. The mesh only works on networks with IPv6, because `freeman` and `eli` have no public IPv4.
+
+From the repo on an admin machine, generate the config on `caroline`:
+
+```bash
+dir=$(ssh caroline mktemp -d)
+ssh caroline cat .config/wg-mesh/private.key \
+  | nix run .#mesh-config -- caroline | ssh caroline "cat > $dir/wg-mesh.conf"
+```
+
+Then on `caroline`, import it into a firewalld zone that drops everything, since the laptop serves nothing over the mesh:
+
+```bash
+nmcli connection import type wireguard file "$dir/wg-mesh.conf"
+nmcli connection modify wg-mesh connection.zone drop
+rm -r "$dir"
 ```
 
 ## Adding a mesh peer

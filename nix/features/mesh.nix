@@ -14,7 +14,7 @@
   secret = name: config.sops.secrets.${name}.path;
   pairSecret = peer: "wireguard/psk/${lib.concatStringsSep "-" (lib.sort lib.lessThan [self peer])}";
 
-  # Peers that aren't servers (kleiner) have no fixed address and dial in instead
+  # Peers that aren't servers (kleiner, caroline) have no fixed address and dial in instead
   peers = lib.mapAttrsToList (peer: address:
     {
       PublicKey = lib.trim (builtins.readFile ../keys/wireguard-${peer}.pub);

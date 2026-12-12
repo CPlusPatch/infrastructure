@@ -81,6 +81,7 @@
       "versia/vapid_private_key"
       "versia/vapid_public_key"
       "wireguard/private_key"
+      "wireguard/psk/caroline-faithplate"
       "wireguard/psk/faithplate-kleiner"
     ];
   };
@@ -93,6 +94,7 @@
       "pgbackrest/repo2_cipher_pass"
       "postgresql/root"
       "wireguard/private_key"
+      "wireguard/psk/caroline-freeman"
       "wireguard/psk/freeman-kleiner"
     ];
   };
@@ -103,6 +105,7 @@
       "garage/rpc_secret"
       "minecraft/rcon_password"
       "wireguard/private_key"
+      "wireguard/psk/caroline-eli"
       "wireguard/psk/eli-kleiner"
     ];
   };

@@ -13,7 +13,7 @@
   minecraftPort = nodes.eli.config.modules.endpoints.minecraft.port;
   mailHost = faithplate.mailserver.fqdn;
 
-  # Mesh peers probed through SSH
+  # Mesh peers probed through SSH. caroline is a laptop, so it isn't
   meshPeers = ["kleiner"];
 
   # Each probe opens a connection (most with a TLS handshake), so probe less often than the
@@ -83,7 +83,7 @@
 in {
   modules.endpoints.prometheus = {
     port = cfg.port;
-    clients = ["kleiner"];
+    clients = ["caroline" "kleiner"];
   };
 
   sops.templates."alertmanager.env".content = ''

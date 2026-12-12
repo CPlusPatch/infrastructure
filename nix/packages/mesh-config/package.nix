@@ -1,4 +1,4 @@
-# Prints a wg-quick config for a mesh peer that isn't a NixOS server, like kleiner
+# Prints a wg-quick config for a mesh peer that isn't a NixOS server, like kleiner or caroline
 {
   lib,
   writeShellApplication,
