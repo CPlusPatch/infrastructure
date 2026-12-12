@@ -8,7 +8,7 @@
   ...
 }: let
   self = config.networking.hostName;
-  port = 51820;
+  port = infra.meshPort;
   others = removeAttrs infra.mesh [self];
 
   secret = name: config.sops.secrets.${name}.path;

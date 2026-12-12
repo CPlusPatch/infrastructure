@@ -62,6 +62,8 @@
     };
     infra = {
       inherit hosts mesh;
+      # UDP port of wg-mesh on every host
+      meshPort = 51820;
       # Mesh addresses of the servers, used for inter-host traffic
       ips = builtins.mapAttrs (name: host: mesh.${name}) hosts;
       # My PC at home, on the mesh. Hosts media services and the second backup target
@@ -152,7 +154,10 @@
       builtins.mapAttrs (host: node: nixpkgs.lib.sort nixpkgs.lib.lessThan (nixpkgs.lib.unique node.config.modules.dns.domains)) self.colmenaHive.nodes
     );
 
-    packages.x86_64-linux.banlist = nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/packages/banlist/package.nix {};
+    packages.x86_64-linux = {
+      banlist = nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/packages/banlist/package.nix {};
+      mesh-config = nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/packages/mesh-config/package.nix {inherit infra;};
+    };
 
     checks.x86_64-linux =
       # Builds every host's system closure, e.g. with `nix flake check`

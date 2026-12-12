@@ -38,38 +38,17 @@ Tailscale stays on the servers for admin access. It isn't trusted, so it opens n
 
 It's behind NAT, so it dials the servers and they have no endpoint for it.
 
-`kleiner` isn't NixOS. Its `/etc/wireguard/wg-mesh.conf` takes the PSKs from `sops -d --extract '["wireguard"]["psk"]["<host>-kleiner"]' secrets/<host>.yaml`:
+`kleiner` isn't NixOS and uses wg-quick. `mesh-config` prints its config, run from the repo root since it decrypts the PSKs with my age key. It reads the private key from stdin, here from the current config:
 
-```ini
-[Interface]
-Address = fd4b:3012:8da1:1::10/64
-PrivateKey = <wg genkey; its wg pubkey goes in nix/keys/wireguard-kleiner.pub>
-
-# Keys from nix/keys/wireguard-<host>.pub, endpoints from terraform/nixos-vars.json.
-# Each peer's AllowedIPs must be its own address: WireGuard gives an address to one peer only
-[Peer] # freeman
-PublicKey = 54yX2vetpo1SzH/d8TR9i6ldsd5EY9oJXX6KTavX2Ec=
-PresharedKey = <freeman-kleiner PSK>
-Endpoint = [2a01:4f8:1c17:738a::1]:51820
-AllowedIPs = fd4b:3012:8da1:1::1/128
-PersistentKeepalive = 25
-
-[Peer] # eli
-PublicKey = wsBvBvGSxbsYv4/ZRP3KkkNYnJX5XBqWfbyemyE0sFM=
-PresharedKey = <eli-kleiner PSK>
-Endpoint = [2a01:4f8:c013:e721::1]:51820
-AllowedIPs = fd4b:3012:8da1:1::2/128
-PersistentKeepalive = 25
-
-[Peer] # faithplate
-PublicKey = +uXPXh2R+6aeTyYRgrTEjh1d8+exz5h10JjOgTinpD4=
-PresharedKey = <faithplate-kleiner PSK>
-Endpoint = [2a01:4f8:c013:3f17::1]:51820
-AllowedIPs = fd4b:3012:8da1:1::3/128
-PersistentKeepalive = 25
+```bash
+new=$(mktemp)
+sudo sed -n 's/^PrivateKey = //p' /etc/wireguard/wg-mesh.conf | nix run .#mesh-config -- kleiner > "$new" \
+  && sudo install -m 600 "$new" /etc/wireguard/wg-mesh.conf
+rm "$new"
+sudo systemctl enable --now wg-quick@wg-mesh
 ```
 
-Then `systemctl enable --now wg-quick@wg-mesh`, and open SSH to the servers in firewalld. On the mesh, the media services and Immich's machine learning are only open to `faithplate`.
+Open SSH to the servers in firewalld. On the mesh, the media services and Immich's machine learning are only open to `faithplate`.
 
 ```bash
 firewall-cmd --permanent --new-zone=mesh
@@ -87,6 +66,16 @@ done
 
 firewall-cmd --reload
 ```
+
+## Adding a mesh peer
+
+For a peer that isn't a NixOS server:
+
+1. Add its address to `mesh` in `flake.nix`.
+2. Put its public key (`wg pubkey`) in `nix/keys/wireguard-<name>.pub`.
+3. For each server, add a `wg genpsk` key to its sops file and to `secrets/registry.nix`, named `wireguard/psk/<a>-<b>` with the two host names sorted.
+4. Deploy the servers with `colmena apply`.
+5. Generate its config with `mesh-config` as above.
 
 ## Adding a host
 
