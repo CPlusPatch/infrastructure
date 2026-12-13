@@ -18,6 +18,8 @@ in {
       behind-proxy = true;
       auth-default-access = "deny-all";
       enable-login = true;
+      # ntfy advises 4K for FCM/APNs, but the upstream relay only gets poll requests, not bodies
+      message-size-limit = "16K";
       # Self-hosted servers can only reach iOS devices through ntfy.sh's push relay
       upstream-base-url = "https://ntfy.sh";
     };
