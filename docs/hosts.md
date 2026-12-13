@@ -4,7 +4,7 @@ Three Hetzner Cloud servers in Falkenstein (`fsn1`), all NixOS on a single ZFS p
 
 | Host | Type | Mesh IP | Role |
 |------|------|---------|------|
-| `freeman` | cx23 | `fd4b:3012:8da1:1::1` | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager |
+| `freeman` | cx23 | `fd4b:3012:8da1:1::1` | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager, Atuin |
 | `eli` | cx33 | `fd4b:3012:8da1:1::2` | Minecraft |
 | `faithplate` | cx33 | `fd4b:3012:8da1:1::3` | HAProxy and every public service |
 
@@ -79,7 +79,7 @@ firewall-cmd --reload
 
 ## caroline
 
-`caroline` is my laptop on EndeavourOS, on the mesh at `fd4b:3012:8da1:1::11`. Like `kleiner`, it is behind NAT and dials the servers. It reaches Prometheus and PostgreSQL only.
+`caroline` is my laptop on EndeavourOS, on the mesh at `fd4b:3012:8da1:1::11`. Like `kleiner`, it is behind NAT and dials the servers. It reaches Prometheus, PostgreSQL and Atuin only.
 
 NetworkManager manages its tunnel, since the laptop roams. Its private key is in `~/.config/wg-mesh/private.key`. The mesh only works on networks with IPv6, because `freeman` and `eli` have no public IPv4.
 
