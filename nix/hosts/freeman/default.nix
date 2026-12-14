@@ -6,6 +6,7 @@
     ../../services/prometheus.nix
     ../../services/redis.nix
     ../../services/request-log-db.nix
+    ../../services/screenshots.nix
   ];
 
   # 4 GiB of RAM shared by every database. PostgreSQL has its own 1 GiB buffer cache, so cap

@@ -4,7 +4,7 @@ Three Hetzner Cloud servers in Falkenstein (`fsn1`), all NixOS on a single ZFS p
 
 | Host | Type | Mesh IP | Role |
 |------|------|---------|------|
-| `freeman` | cx23 | `fd4b:3012:8da1:1::1` | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager, Atuin |
+| `freeman` | cx23 | `fd4b:3012:8da1:1::1` | PostgreSQL 18, Redis, ClickHouse, Prometheus, Alertmanager, Atuin, screenshots (public through `faithplate`) |
 | `eli` | cx33 | `fd4b:3012:8da1:1::2` | Minecraft |
 | `faithplate` | cx33 | `fd4b:3012:8da1:1::3` | HAProxy and every public service |
 

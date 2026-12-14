@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  infra,
   ...
 }: {
   services.nginx.virtualHosts."static.cpluspatch.com" = {
@@ -15,6 +16,9 @@
         add_header 'Access-Control-Allow-Headers' 'Content-Type';
       '';
     };
+
+    # Screenshots live on freeman, see nix/services/screenshots.nix
+    locations."/shots/".proxyPass = "http://[${infra.ips.freeman}]:8890/";
   };
 
   modules.haproxy.vhosts.static = {
