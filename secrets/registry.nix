@@ -57,7 +57,6 @@
       "grafana/secret_key"
       "keycloak/grafana"
       "keycloak/synapse"
-      "keycloak/versia"
       "keycloak/verso"
       "nextcloud/secret"
       "ntfy/admin_password_hash"

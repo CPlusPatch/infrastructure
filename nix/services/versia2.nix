@@ -35,7 +35,6 @@ in {
       "s3/versia/access_key_id".owner = config.services.versia-server.user;
       "s3/versia/secret_key".owner = config.services.versia-server.user;
       "versia/sonic_password".owner = config.services.versia-server.user;
-      "keycloak/versia".owner = config.services.versia-server.user;
       "versia/instance_public_key".owner = config.services.versia-server.user;
       "versia/instance_private_key".owner = config.services.versia-server.user;
       "versia/vapid_public_key".owner = config.services.versia-server.user;
@@ -264,16 +263,6 @@ in {
       };
       authentication = {
         key = "PATH:${config.sops.secrets."versia/authentication_key".path}";
-        openid_providers = [
-          {
-            name = "CPlusPatch ID";
-            id = "cpluspatch-id";
-            url = "https://id.cpluspatch.com/realms/default";
-            client_id = "versia";
-            client_secret = "PATH:${config.sops.secrets."keycloak/versia".path}";
-            icon = "https://cpluspatch.com/images/icons/logo.svg";
-          }
-        ];
       };
     };
   };
