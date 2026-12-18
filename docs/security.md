@@ -37,7 +37,7 @@ rspamd signs mail from `cpluspatch.com` with an RSA 3072 DKIM key (`nix/services
 
 ## Single sign-on
 
-Keycloak (`nix/services/keycloak.nix`) signs the `default` realm's tokens with ES384, on a P-384 key, and its internal AES key is 256-bit. The realm keys live in Keycloak's database, not this repository. The OpenID Connect clients here don't support post-quantum signatures yet.
+Keycloak (`nix/services/keycloak.nix`) signs the `default` realm's tokens with ES384, on a P-384 key, and its internal AES key is 256-bit. Clients that ask for RS256 get tokens signed with an RSA 2048 key (`fallback-RS256`), which Keycloak generated for them. The realm keys live in Keycloak's database, not this repository. The OpenID Connect clients here don't support post-quantum signatures yet.
 
 ## Secrets
 
